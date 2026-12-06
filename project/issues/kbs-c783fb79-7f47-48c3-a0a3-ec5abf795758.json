@@ -3,17 +3,25 @@
   "title": "kbsc serves misleading 'built without embedded assets' 500 when an embedded asset is missing",
   "description": "In rust/src/bin/console_local.rs, serve_asset() falls back to serve_asset_from_filesystem() whenever the embedded bundle lacks the requested path. With no CONSOLE_ASSETS_ROOT set, that fallback tries <repo>/apps/console/dist, fails to canonicalize, and returns a 500 JSON saying \"This binary was built without embedded assets ... cargo install kanbus --bin kbsc --features embed-assets\".\n\nObserved (2026-12-06, Papyrus-board): kbsc was correctly built with embedded assets and logs \"(embedded assets)\", `GET /` returned 200, but `GET /assets/index-OLDHASH.js` and `GET /some/route` returned that 500. A browser tab/cache holding an older index.html (hashed asset names from a previous build) therefore shows the \"no embedded assets\" error even though the binary is fine. This sent a user chasing a rebuild twice.\n\nFix:\n- When the embed-assets feature is on and CONSOLE_ASSETS_ROOT is not set, never fall back to the filesystem: return 404 \"asset not found\" for missing /assets/* paths, and serve embedded index.html for non-asset SPA routes.\n- Reserve the \"built without embedded assets\" message for builds actually lacking the feature.\n- Related install hazard: `make build` ends with `cargo install` using whatever cargo is first on PATH; an old /usr/local/bin/cargo (1.81) failed after the UI build, leaving an asset-less kbsc in place. Make the Makefile/sync script fail loudly (check rustc version, and verify rust/embedded_assets/console/index.html exists before cargo install; consider a build.rs error when embed-assets is on and the folder is missing).\n- Add a regression test: embedded miss returns 404, not 500.",
   "type": "bug",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
   "parent": null,
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "62e46fca-6641-4bc8-8485-8a0498c22004",
+      "author": "home",
+      "text": "Fixed in a4f39984 and 68e624c5",
+      "created_at": "2026-12-06T18:05:59.387257Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-06T17:59:47.559192Z",
-  "updated_at": "2026-12-06T17:59:47.627863Z",
-  "closed_at": null,
+  "updated_at": "2026-12-06T18:05:59.674266Z",
+  "closed_at": "2026-12-06T18:05:59.608306Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
