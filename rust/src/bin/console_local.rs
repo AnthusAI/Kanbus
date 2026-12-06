@@ -2088,7 +2088,23 @@ fn serve_asset(state: &AppState, asset_path: &str) -> Response {
         }
     }
 
-    // Fallback to filesystem (development or asset not found in embedded)
+    // With embedded assets compiled in, never fall back to the filesystem: a
+    // miss is either a stale asset name (404) or a client-side route (SPA index).
+    #[cfg(feature = "embed-assets")]
+    {
+        let looks_like_file = asset_path.starts_with("assets/")
+            || asset_path
+                .rsplit('/')
+                .next()
+                .is_some_and(|name| name.contains('.'));
+        if !looks_like_file && asset_path != "index.html" {
+            return serve_asset(state, "index.html");
+        }
+        return error_response("asset not found", StatusCode::NOT_FOUND);
+    }
+
+    // Fallback to filesystem (builds without embedded assets)
+    #[cfg(not(feature = "embed-assets"))]
     serve_asset_from_filesystem(state, asset_path)
 }
 
@@ -3011,6 +3027,31 @@ mod tests {
 
         let response = serve_asset(&state, "missing-asset.js");
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[cfg(feature = "embed-assets")]
+    #[test]
+    fn serve_asset_embedded_miss_never_reports_missing_assets_directory() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let (telemetry_tx, _) = broadcast::channel(8);
+        let (notification_tx, _) = broadcast::channel(8);
+        let state = AppState {
+            base_root: temp.path().to_path_buf(),
+            assets_root: temp.path().join("missing-assets"),
+            multi_tenant: false,
+            assets_root_explicit: false,
+            telemetry_tx,
+            telemetry_log: None,
+            notification_tx,
+            snapshot_feeds: SnapshotFeedRegistry::new(),
+            tenant_notifications: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
+            ui_state: Arc::new(tokio::sync::RwLock::new(ConsoleUiState::default())),
+        };
+
+        let stale = serve_asset(&state, "assets/index-OLDHASH.js");
+        assert_eq!(stale.status(), StatusCode::NOT_FOUND);
+        let route = serve_asset(&state, "initiatives");
+        assert_eq!(route.status(), StatusCode::OK);
     }
 
     #[test]
