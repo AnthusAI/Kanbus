@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "d02b7722-65ae-4648-8e14-b9c5a37c86fa",
+  "issue_id": "kbs-c783fb79-7f47-48c3-a0a3-ec5abf795758",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-06T17:59:47.627Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "kbsc serves misleading 'built without embedded assets' 500 when an embedded asset is missing",
+    "description": "In rust/src/bin/console_local.rs, serve_asset() falls back to serve_asset_from_filesystem() whenever the embedded bundle lacks the requested path. With no CONSOLE_ASSETS_ROOT set, that fallback tries <repo>/apps/console/dist, fails to canonicalize, and returns a 500 JSON saying \"This binary was built without embedded assets ... cargo install kanbus --bin kbsc --features embed-assets\".\n\nObserved (2026-12-06, Papyrus-board): kbsc was correctly built with embedded assets and logs \"(embedded assets)\", `GET /` returned 200, but `GET /assets/index-OLDHASH.js` and `GET /some/route` returned that 500. A browser tab/cache holding an older index.html (hashed asset names from a previous build) therefore shows the \"no embedded assets\" error even though the binary is fine. This sent a user chasing a rebuild twice.\n\nFix:\n- When the embed-assets feature is on and CONSOLE_ASSETS_ROOT is not set, never fall back to the filesystem: return 404 \"asset not found\" for missing /assets/* paths, and serve embedded index.html for non-asset SPA routes.\n- Reserve the \"built without embedded assets\" message for builds actually lacking the feature.\n- Related install hazard: `make build` ends with `cargo install` using whatever cargo is first on PATH; an old /usr/local/bin/cargo (1.81) failed after the UI build, leaving an asset-less kbsc in place. Make the Makefile/sync script fail loudly (check rustc version, and verify rust/embedded_assets/console/index.html exists before cargo install; consider a build.rs error when embed-assets is on and the folder is missing).\n- Add a regression test: embedded miss returns 404, not 500.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": []
+  }
+}
