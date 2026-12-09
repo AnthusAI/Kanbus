@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           ref: refs/heads/main
 
@@ -39,6 +39,7 @@ jobs:
           --docs docs --out _site --name Kanbus
           --tagline "Git-backed project management for people and AI agents."
           --source-url https://github.com/AnthusAI/Kanbus
+          --site-url https://anthusai.github.io/Kanbus/
           --redirect-former-urls
 
       - name: Upload Pages artifact
