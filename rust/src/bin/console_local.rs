@@ -2100,7 +2100,7 @@ fn serve_asset(state: &AppState, asset_path: &str) -> Response {
         if !looks_like_file && asset_path != "index.html" {
             return serve_asset(state, "index.html");
         }
-        return error_response("asset not found", StatusCode::NOT_FOUND);
+        error_response("asset not found", StatusCode::NOT_FOUND)
     }
 
     // Fallback to filesystem (builds without embedded assets)
