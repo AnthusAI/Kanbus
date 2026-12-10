@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "event_id": "9e16b27f-07cf-47e5-85ab-b1afd8296f23",
+  "issue_id": "kbs-c94bc008-c9e5-43da-bfa3-c23225e5002f",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:53.956Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Resolve @wip and @skip scenarios and stop documenting their features as finished",
+    "description": "Several scenarios never run, while the docs describe the same behavior as working.\n\nEvidence:\n- `features/issues/virtual_project_creation.feature:14-61`: 5 of 8 scenarios are `@wip` (`new_issue_project`), documented as working in `docs/CONFIGURATION.md:41,122`.\n- `features/coordination/provider_selection.feature:30` (`@wip`, MQTT fast path) while `docs/CONFIGURATION.md:150-163` documents `[mqtt, git]`.\n- `features/discovery/virtual_projects.feature:50` (`@wip`).\n- `features/console/console_ui_state.feature:85-113` (4 `@skip` scenarios); `features/content/rich_text_signals.feature:30` (`@skip`).\n- `features/standup/standup_time_windows.feature:167` is `@python-parity` and runs in Python only.\n- `packages/ui/features` (10 files) is outside `tools/check_spec_parity.py`.\n\nChange: for each scenario either implement it in both implementations and remove the tag, or delete it. Where the behavior is not finished, mark the config key as not yet supported in the configuration reference generator source. Decide and document whether `packages/ui/features` is in or out of the parity check.\n\nDone when: `grep -rn \"@wip\\|@skip\" features` returns only scenarios linked to an open board issue in a comment-free way (issue id in the scenario tag, for example `@wip-kbs-xxxx`), and no doc describes a wip behavior as available.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "specs",
+      "docs"
+    ]
+  }
+}

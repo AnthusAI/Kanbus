@@ -1,0 +1,23 @@
+{
+  "id": "kbs-d0e1a693-2033-40ef-8784-4170c535ea35",
+  "title": "Rewrite the stale MIGRATION, GITHUB_SYNC and ARCHITECTURE docs",
+  "description": "Three docs describe shipped things as plans or use retired names.\n\nEvidence:\n- `docs/MIGRATION.md:12-15,57`: \"command to be provided in Epic 14\". `kanbus migrate [--into-existing]` ships and has 12 scenarios in `features/migration/beads_migration.feature` (`docs/CLI_REFERENCE.md:496-509`). The scenario \"Migration is idempotent\" (`beads_migration.feature:31`) actually asserts failure with \"already initialized\"; rename it.\n- `docs/GITHUB_SYNC.md:1,3,31,44`: \"Epic 15 adds...\", a literal `<blob-url>` placeholder, and a workflow `.github/workflows/sync-github-issues.yml` that does not exist. It documents `tools/sync_github_issues.py`, which has no spec.\n- `docs/ARCHITECTURE.md:11` \"exactly one storage path: the JSON files in the repository\" contradicts the S3 and DynamoDB mode in `README.md:29-37`; `:46` uses `kanbusr`; `:68-70` uses `tskl-` ids; `:83` says ids are \"hash plus nonce\" while `rust/src/ids.rs` generates UUIDs.\n- Old names in specs: `tskl-*` ids and status \"done\" in `features/issues/lifecycle_management.feature:12-60`; \"Kanbusr shim\" and key \"tsk\" in `features/python/pytest_migration.feature:9,19-26`; \"Virtuus daemon\" in `features/index/daemon_fallback.feature:3`; \"Taskulus Wiki\" in `features/console/wiki_panel.feature:202,211,297,301`.\n\nChange: rewrite MIGRATION.md around the real command using the feature file as the source; relabel GITHUB_SYNC.md as a repository tool (or delete it together with the tool if unused) and remove placeholders; update ARCHITECTURE.md names, id scheme and scope the storage statement to the file modes; rename the leftovers in the feature files.\n\nDone when: no doc under `docs/` contains \"Epic 14\", \"Epic 15\", `<blob-url>`, `kanbusr`, or describes a shipped command as planned, and both spec suites pass after the renames.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "docs"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:16:54.187242425Z",
+  "updated_at": "2026-12-10T20:16:54.247454421Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

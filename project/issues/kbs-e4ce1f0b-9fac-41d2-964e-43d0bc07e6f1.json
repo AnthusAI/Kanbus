@@ -1,0 +1,22 @@
+{
+  "id": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "title": "Overall review follow-ups (December 2026)",
+  "description": "Follow-up work from the December 2026 overall review of Kanbus (code, specs, docs, website, repository hygiene).\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q\n\nEach child issue is self-contained: it lists the evidence, what to change, and how to know it is done. Standing constraints for every child: Python stays a full independent implementation (never a wrapper over kbs); router.workflow must not be removed; keep both implementations in parity; prefer long descriptive names over code comments.\n\nSuggested order: (1) quick fixes outsiders see first, (2) fake and contradictory specs, then the stale docs, (3) cruft removal, (4) owner decisions on hook trust, merge story and release verification, (5) missing guides.",
+  "type": "epic",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "overall-review"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:16:53.263662045Z",
+  "updated_at": "2026-12-10T20:16:53.335186654Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

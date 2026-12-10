@@ -1,0 +1,24 @@
+{
+  "id": "kbs-5e562c8a-b4de-47c2-a2fa-59654eb0b4ff",
+  "title": "Decide the docstring policy and remove boilerplate doc comments accordingly",
+  "description": "Owner decision needed before implementation.\n\n`AGENTS.md:260,326` says \"NO line-level comments\", but `AGENTS.md:220,282` requires a docstring on every public item. That requirement is the main source of comment volume and conflicts with the owner's stated preference that comments are technical debt and names should carry meaning.\n\nEvidence:\n- `rust/src`: 61,039 code lines, 3,966 doc-comment lines (484 \"# Arguments/Returns/Errors\" headers, 438 parameter bullets). Example: `rust/src/issue_files.rs:222-229` restates the signature of `write_issue_to_file`.\n- `python/src`: about 30,000 code lines, 5,293 docstring lines, of which 3,023 are `:param/:type/:return/:rtype/:raises` and 1,414 are `:type/:rtype` lines that duplicate the annotations. These leak into `--help` for 18 commands.\n- `python/features` 1,627 and `tools` 1,780 docstring lines.\n\nQuestion for the owner: should docstrings be required only where they state a concept or contract the name and types cannot (module-level and non-obvious public API), with signature-restating docstrings removed?\n\nIf yes: update the rule in AGENTS.md, CONTRIBUTING_AGENT.md and its template; remove `:type`/`:rtype` lines and Arguments/Returns sections that restate the signature in both implementations (mechanical, one module family per pull request); keep rationale blocks such as those in `rust/src/router.rs`; adjust any lint that enforces docstrings.\n\nDone when: the rule is stated once and consistently, and the lint configuration matches it.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "comments",
+    "needs-owner-decision"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:16:55.466680349Z",
+  "updated_at": "2026-12-10T20:16:55.524782934Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "kbs-62f1b7ae-07f8-4727-a57a-8d0aaeee1788",
+  "title": "Budget list, show and create performance at 10,000 issues and decide event retention",
+  "description": "The October regression (65 seconds for `kbs list`) was in commands that still have no performance budget, and the events directory grows without bound.\n\nEvidence:\n- `tools/perf_baseline.json` budgets ready, dep tree, dep add and move at 2,000 issues with 10 s (Rust) and 30 s (Python) ceilings; `list`, `show` and `create` are unbudgeted.\n- Measured on a 10,000-issue scratch board with policy files (Rust 0.41.0): list 0.9 s, show 0.4 s, ready 0.6 s, create 0.9 s. Python was not measured.\n- `project/events` holds 540 files since late August; no archive or prune code exists (`rust/src/event_history.rs`, `rust/src/maintenance.rs`). `lifecycle compact` summarizes issues, not events.\n\nChange: add list, show and create at 10,000 issues to the baseline for both CLIs with ceilings close to today's measurements (for example 3 times the measured value), wired into the existing `tools/check_benchmarks.py` job; measure Python and file bugs for anything over budget. Propose an event retention approach to the owner (for example a `kbs maintenance` subcommand that archives events older than a configured age into one file per month) and specify it once agreed.\n\nDone when: CI fails if `kbs list` on 10,000 issues regresses past its budget, and an event retention decision is recorded on this issue.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "performance"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:16:56.603672199Z",
+  "updated_at": "2026-12-10T20:16:56.671151119Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
