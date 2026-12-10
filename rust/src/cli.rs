@@ -1685,6 +1685,41 @@ fn execute_setup_ai(
     )
 }
 
+const LLM_PROVIDER_DISCLOSURE: &str =
+    "Kanbus sends issue text to your LLM provider to write summaries; see docs/DATA_FLOW.md.";
+
+/// Offers to store an LLM provider key right after `init`. Non-interactive runs only print a
+/// one-line hint so scripts and CI never block.
+fn offer_llm_provider_setup(root: &Path) -> Result<(), KanbusError> {
+    let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+    if !interactive {
+        eprintln!(
+            "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env."
+        );
+        return Ok(());
+    }
+    eprintln!("{LLM_PROVIDER_DISCLOSURE}");
+    eprint!("Set up your LLM provider now? [Y/n] ");
+    let mut answer = String::new();
+    std::io::stdin()
+        .read_line(&mut answer)
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
+    if matches!(answer.trim().to_ascii_lowercase().as_str(), "n" | "no") {
+        eprintln!("Skipped. Run \"kbs setup ai\" whenever you are ready.");
+        return Ok(());
+    }
+    if let Some(message) = execute_setup_ai(
+        root,
+        None,
+        false,
+        crate::ai_credentials::DEFAULT_API_KEY_VARIABLE.to_string(),
+        false,
+    )? {
+        println!("{message}");
+    }
+    Ok(())
+}
+
 fn execute_setup_env(
     root: &Path,
     name: String,
@@ -1921,9 +1956,7 @@ fn execute_command(
                 crate::ai_credentials::DEFAULT_API_KEY_VARIABLE,
             ) == crate::ai_credentials::CredentialSource::None
             {
-                eprintln!(
-                    "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env."
-                );
+                offer_llm_provider_setup(root)?;
             }
             Ok(None)
         }

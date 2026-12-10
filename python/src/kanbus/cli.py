@@ -676,13 +676,37 @@ def _print_credential_status(variable: str, not_set_hint: str) -> None:
         click.echo(not_set_hint)
 
 
-def _maybe_print_ai_credentials_hint(root: Path) -> None:
-    if resolve_api_key_source(root) is CredentialSource.NONE:
+LLM_PROVIDER_DISCLOSURE = (
+    "Kanbus sends issue text to your LLM provider to write summaries; "
+    "see docs/DATA_FLOW.md."
+)
+
+
+def _offer_llm_provider_setup(root: Path) -> None:
+    """Offer to store an LLM provider key right after `init`.
+
+    Non-interactive runs only print a one-line hint so scripts and CI never block.
+    """
+    if resolve_api_key_source(root) is not CredentialSource.NONE:
+        return
+    if not _terminal_is_interactive():
         click.echo(
             'Hint: no OPENAI_API_KEY found. Run "kanbus setup ai" to store one '
             "in ~/.kanbus.env.",
             err=True,
         )
+        return
+    click.echo(LLM_PROVIDER_DISCLOSURE, err=True)
+    if not click.confirm("Set up your LLM provider now?", default=True):
+        click.echo('Skipped. Run "kanbus setup ai" whenever you are ready.', err=True)
+        return
+    _store_congregation_value(
+        DEFAULT_API_KEY_VARIABLE,
+        None,
+        False,
+        no_value_message="no key provided",
+        empty_message="API key value is empty",
+    )
 
 
 @cli.command("init")
@@ -706,7 +730,7 @@ def init(create_local: bool) -> None:
     except InitializationError as error:
         raise click.ClickException(str(error)) from error
     _maybe_run_setup_agents(root)
-    _maybe_print_ai_credentials_hint(root)
+    _offer_llm_provider_setup(root)
 
 
 def _maybe_run_setup_agents(root: Path) -> None:
