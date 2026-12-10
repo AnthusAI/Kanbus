@@ -1,6 +1,6 @@
 # Migration from Beads
 
-Kanbus includes a migration path from Beads (JSONL format) to the Kanbus JSON-per-issue format. This guide explains the intended workflow and the field mapping.
+`kanbus migrate` converts a Beads (JSONL format) repository to the Kanbus JSON-per-issue format. This guide explains the workflow and the field mapping. The behavior is specified in `features/migration/beads_migration.feature`.
 
 ## Summary
 
@@ -9,16 +9,29 @@ Kanbus includes a migration path from Beads (JSONL format) to the Kanbus JSON-pe
 - Only one direction is stored for dependencies (outbound only)
 - Validation is strict; invalid data must be corrected before import
 
-## Planned workflow
+## Workflow
 
-1. Export or locate your Beads JSONL data file.
-2. Run the Kanbus migration command (to be provided in Epic 14).
-3. Review the migration report for errors and warnings.
-4. Validate the resulting project with `kanbus validate`.
+1. Work in a git repository that has a `.beads/` directory containing `issues.jsonl`.
+2. Run the migration:
+
+   ```bash
+   kanbus migrate
+   ```
+
+   This initializes a Kanbus project and converts every Beads issue. It fails with `no .beads directory`, `no issues.jsonl`, or `not a git repository` when the source is missing, and with `already initialized` when a Kanbus project already exists.
+3. To import into a project that already exists, add `--into-existing`. It is safe to re-run: matching issue files are overwritten with the converted content.
+
+   ```bash
+   kanbus migrate --into-existing
+   ```
+4. If the migration reports errors, correct the source data and run it again. Errors name the problem, such as `missing id`, `unknown issue type`, `invalid status`, or `missing dependency`.
+5. Validate the result with `kanbus validate`.
+
+Blank lines in `issues.jsonl` are ignored, timestamps with fractional seconds are accepted, and a Beads issue type that maps to a different Kanbus type (for example `feature` to `story`) keeps the original in its metadata.
 
 ## Field mapping
 
-The following table describes the intended mapping between Beads and Kanbus fields.
+The following table describes the mapping between Beads and Kanbus fields.
 
 | Beads field | Kanbus field | Notes |
 |-------------|----------------|-------|
@@ -51,7 +64,3 @@ The following table describes the intended mapping between Beads and Kanbus fiel
 - Run `kanbus validate` to check integrity.
 - Review a sample of migrated issues in `project/issues/`.
 - Commit the migrated files to git.
-
-## Notes
-
-Migration behavior will be finalized as part of Epic 14. This document will be updated when the command and exact flags are defined.

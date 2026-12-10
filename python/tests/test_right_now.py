@@ -628,7 +628,7 @@ def test_require_display_right_now_summary_fail_closed() -> None:
         require_display_right_now_summary(issue)
 
     issue.right_now_summary = mock_right_now_summary_text("kanbus-display")
-    with pytest.raises(RightNowError, match="persisted test mock"):
+    with pytest.raises(RightNowError, match="persisted placeholder summary"):
         require_display_right_now_summary(issue)
 
     issue.right_now_summary = "Production summary."

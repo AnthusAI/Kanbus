@@ -1,68 +1,40 @@
 # Kanbus (Rust crate)
 
-Kanbus is a high-performance command-line interface and console server for the Kanbus issue tracker.
+Kanbus tracks issues as ordinary files next to your code, so people and coding agents share one board that travels with the repository. This crate is the Rust implementation of the command line and the board console.
 
 ## Install
 
 ```bash
-cargo install kanbusr
+cargo install kanbus
 ```
 
-This installs two binaries:
-- `kanbusr` - The CLI for creating, listing, and managing issues
-- `kanbus-console` - The web UI server with embedded frontend assets
+This installs three binaries:
+- `kbs` and `kanbus`: the command line for creating, listing, and managing issues
+- `kbsc`: the console server, a web board with embedded frontend assets
 
-## Shortcuts (Optional)
+Prebuilt `kbs` archives for macOS, Linux and Windows are on [GitHub Releases](https://github.com/AnthusAI/Kanbus/releases).
 
-For convenience, you can create short command shortcuts:
+## Quick start
 
 ```bash
-# Run the installer script
-curl -sSL https://raw.githubusercontent.com/AnthusAI/Kanbus/main/rust/install-aliases.sh | bash
-
-# Or manually create symlinks in ~/.cargo/bin/:
-cd ~/.cargo/bin
-ln -s kanbusr kbs
-ln -s kanbus-console kbsc
+kbs init
+kbs create "Fix the login flow"
+kbs list --status open
+kbs commit
 ```
 
-These shortcuts work in all shells and scripts.
-
-## Usage
-
-**CLI:**
-```bash
-kanbusr --help          # or: kbs --help
-kanbusr init
-kanbusr create "Fix the login flow"
-kanbusr list
-```
-
-**Console Server:**
-```bash
-kanbus-console         # or: kbsc
-# Opens web UI at http://127.0.0.1:5174/
-```
-
-## System-wide install (agent-friendly PATH)
-
-Use the repo helper to install or symlink binaries into a system PATH like
-`/usr/local/bin` or `/opt/homebrew/bin`:
+To open the board in a browser:
 
 ```bash
-tools/install-system.sh
+kbsc
 ```
 
-To avoid re-installing after every build, use symlinks:
+## Learn more
 
-```bash
-tools/install-system.sh --mode symlink
-```
-
-For full guidance, see the Kanbus documentation:
-
-- Homepage: https://kanb.us
-- Documentation: https://kanb.us/docs
+- [Getting Started](https://github.com/AnthusAI/Kanbus/blob/main/docs/GETTING_STARTED.md)
+- [CLI reference](https://github.com/AnthusAI/Kanbus/blob/main/docs/CLI_REFERENCE.md)
+- [Configuration](https://github.com/AnthusAI/Kanbus/blob/main/docs/CONFIGURATION.md)
+- Project site: https://kanb.us
 
 ## License
 

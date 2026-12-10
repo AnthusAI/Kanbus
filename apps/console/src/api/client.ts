@@ -22,7 +22,6 @@ export type UiControlAction =
   | { action: "restore_detail" }
   | { action: "close_detail" }
   | { action: "toggle_settings" }
-  | { action: "set_setting"; key: string; value: string }
   | { action: "collapse_column"; column_name: string }
   | { action: "expand_column"; column_name: string }
   | { action: "select_issue"; issue_id: string }
@@ -557,12 +556,6 @@ export function subscribeToRealtimeFeed(
       const password = useCustomAuthorizer
         ? mqttToken
         : bootstrap.password;
-      console.info("[realtime] mqtt auth mode", {
-        useCustomAuthorizer,
-        hasMqttToken: Boolean(mqttToken),
-        hasIdToken: Boolean(idToken),
-        customAuthorizerName: customAuthorizerName ?? null,
-      });
 
       const mqtt = (await import("mqtt")) as MqttModule & {
         default?: unknown;
@@ -601,11 +594,6 @@ export function subscribeToRealtimeFeed(
             startSseFallback("mqtt-subscribe-error");
             return;
           }
-          console.info("[realtime] mqtt subscribed", {
-            topic: bootstrap.topic,
-            endpoint: bootstrap.iot_endpoint,
-            region: bootstrap.region,
-          });
         });
       });
 
@@ -617,20 +605,6 @@ export function subscribeToRealtimeFeed(
               ? new TextDecoder().decode(payload)
               : String(payload);
           const event = JSON.parse(raw) as NotificationEvent;
-          const logData: Record<string, unknown> = {
-            type: event.type,
-            receivedAt: new Date().toISOString()
-          };
-          if (event.type === "ui_control") {
-            logData.action = event.action.action;
-          } else if ("issue_id" in event) {
-            logData.issueId = event.issue_id;
-          }
-          console.info("[notifications] received", logData);
-          console.info("[notifications] full payload", {
-            notification: event,
-            hasIssueData: "issue_data" in event && Boolean(event.issue_data)
-          });
           onNotification(event);
         } catch (error) {
           console.warn("[realtime] mqtt payload parse failed", error);
@@ -667,13 +641,6 @@ export function subscribeToRealtimeFeed(
       if (disposed) {
         return;
       }
-      console.info("[realtime] bootstrap", {
-        mode: bootstrap.mode,
-        region: bootstrap.region,
-        topic: bootstrap.topic,
-        account: bootstrap.account,
-        project: bootstrap.project,
-      });
       if (bootstrap.mode === "mqtt_iot") {
         void startMqtt(bootstrap);
         return;

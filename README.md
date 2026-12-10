@@ -15,9 +15,11 @@ Kanbus keeps issues, events, and wiki pages as ordinary files next to your code,
 ## Quick start
 
 ```bash
-pip install kanbus        # or: cargo install kanbus, or download kbs from GitHub Releases
+pip install kanbus        # installs the `kanbus` command
+cargo install kanbus      # installs `kbs`, `kanbus` and the `kbsc` console
+                          # or download kbs from GitHub Releases
 
-kbs init                  # or: kanbus init
+kbs init                  # with pip, use `kanbus` in place of `kbs`
 kbs create "Implement the login flow"
 kbs list --status open
 kbs show <id>

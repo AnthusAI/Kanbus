@@ -26,7 +26,6 @@ Terminal 1:
 
 ```bash
 kbsc
-# or: kanbus-console
 ```
 
 Terminal 2:

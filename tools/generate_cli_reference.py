@@ -67,6 +67,8 @@ def render_command(path: list[str], command: click.Command) -> str:
     invocation = " ".join(path)
     lines = [f"{heading_level} `{invocation}`", ""]
     help_text = (command.help or "").strip()
+    if command.deprecated:
+        lines.extend(["Deprecated: this command only reports that it is unavailable.", ""])
     if help_text:
         lines.extend([help_text.split("\n\n")[0].replace("\n", " "), ""])
     if not isinstance(command, click.Group):

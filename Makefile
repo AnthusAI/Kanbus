@@ -3,8 +3,7 @@
 LANGS ?= python,javascript-typescript
 NO_FAIL ?= 0
 
-# Fail before the slow UI build if the first cargo on PATH is too old (an old
-# /usr/local/bin/cargo once left an asset-less kbsc installed).
+# Fail before the slow UI build if the first cargo on PATH is older than rust-version.
 check-toolchain:
 	@need=$$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' rust/Cargo.toml); have=$$(cargo --version | awk '{print $$2}'); \
 	if [ "$$(printf '%s\n%s\n' "$$need" "$$have" | sort -V | head -1)" != "$$need" ]; then \

@@ -441,7 +441,6 @@ mod tests {
 
         let project_dir = TempDir::new().expect("project tempdir");
 
-        // Nothing set anywhere.
         assert_eq!(
             classify_api_key_source(
                 &congregation_path,
@@ -452,7 +451,6 @@ mod tests {
             CredentialSource::None
         );
 
-        // Congregation file only.
         fs::write(
             home_dir.path().join(".kanbus.env"),
             "KANBUS_TEST_RESOLVE_VAR=congregation-value\n",
@@ -468,7 +466,6 @@ mod tests {
             CredentialSource::CongregationFile
         );
 
-        // Project file only (remove congregation file).
         fs::remove_file(home_dir.path().join(".kanbus.env")).expect("remove congregation env");
         fs::write(
             project_dir.path().join(".env"),

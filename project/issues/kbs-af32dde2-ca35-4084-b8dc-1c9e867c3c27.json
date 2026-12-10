@@ -1,0 +1,23 @@
+{
+  "id": "kbs-af32dde2-ca35-4084-b8dc-1c9e867c3c27",
+  "title": "Route sync issue writes through persist_issue_mutation",
+  "description": "The Snyk, GitHub security and Jira sync paths (rust/src/{snyk_sync,github_security_sync,jira_sync}.rs and python/src/kanbus/{snyk_sync,github_security_sync,jira_sync}.py) write issues directly with write_issue_to_file. A pull creates and updates many issues without per-issue events. Route them through persist_issue_mutation with sync-specific mutation handling, in both implementations, without breaking the sync specs. Replaces the TODO(Epic 4) comments removed under kbs-7cc2f8.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "sync"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:42:51.137621279Z",
+  "updated_at": "2026-12-10T20:51:10.761336139Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

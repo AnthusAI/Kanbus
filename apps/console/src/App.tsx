@@ -328,9 +328,6 @@ export default function App() {
       case "toggle_settings":
         toggleSettings();
         break;
-      case "set_setting":
-        console.info("[ui_control] set_setting not yet implemented", action);
-        break;
       case "collapse_column":
         setCollapsedColumns((prev) => new Set([...prev, action.column_name]));
         break;
@@ -354,7 +351,6 @@ export default function App() {
         }
         break;
       case "reload_page":
-        console.info("[ui_control] reloading page");
         window.location.reload();
         break;
     }

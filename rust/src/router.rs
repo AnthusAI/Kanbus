@@ -577,10 +577,8 @@ fn read_router_state_ref_events(
             "could not read shared router state".to_string(),
         ));
     }
-    // A router-state branch can contain thousands of immutable records.  One
-    // `git show` process per record made claim acquisition look like a hung
-    // worker and prevented Codex from ever starting.  Ask Git for every blob
-    // in one batch instead.
+    // Router state holds thousands of immutable records, so read every blob
+    // in one batched git invocation instead of one process per record.
     let paths = String::from_utf8_lossy(&listed.stdout)
         .lines()
         .map(str::to_owned)

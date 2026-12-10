@@ -142,7 +142,6 @@ fn validate_external(block: &CodeBlock, tool: &str) -> Result<(), KanbusError> {
         .unwrap_or(false);
 
     if !available {
-        // Provide helpful installation suggestion
         let (language, install_hint) = match tool {
             "mmdc" => ("mermaid", "npm install -g @mermaid-js/mermaid-cli"),
             "plantuml" => (

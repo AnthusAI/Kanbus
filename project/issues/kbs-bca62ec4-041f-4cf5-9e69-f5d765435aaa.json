@@ -3,7 +3,7 @@
   "title": "Delete orphan scripts, unused tools, dead configuration and unused dependencies",
   "description": "Files that nothing references (verified with `git grep -lF <name> -- ':!project'`, excluding the file itself).\n\nOrphan scripts and tools:\n- `scripts/demo-realtime.sh` and `scripts/realtime-demo.sh` (near duplicates; keep one and link it from `docs/REALTIME.md`, or delete both)\n- `tools/run_specs.py` (348 lines, superseded by the Makefile and CI)\n- `tools/coverage_gate.py` (superseded by `coverage_ratchet.py` and `coverage_changed_files_gate.py`)\n- `tools/benchmark_cli_latency.py`, `tools/setup_beads_test_projects.py`\n- `tools/verify_installation_suite.py` and `tools/verify_rust_binary.py` (used only by it)\n- `apps/console/scripts/measureConsolePerformance.mjs`, `generatePerformanceFixture.mjs`\n- `rust/console_lambda.Dockerfile` and `rust/src/bin/console_lambda.rs` (929 lines, no longer a `[[bin]]` in `rust/Cargo.toml:92-102`; existing issue kbs-10953815 covers its removal, close that with this), plus the `lambda_http` dependency if nothing else uses it\n- `services/kanbus-api/EVIDENCE.md` (one-off verification log naming an internal AWS profile, stack, bucket and table)\n\nDead configuration:\n- `.shared-hooks` submodule (declared in `.gitmodules`, empty, zero references): remove or document\n- `.vscode/settings.json` (entirely commented out)\n- root `.coveragerc` and `pytest.ini` (CI runs from `python/` with `python/.coveragerc`; the root copy has drifted)\n- `specs/fixtures/`: only `agents_project/` and `beads_repo/` are used; delete `config_with_epic_workflow.yaml`, `default_config.yaml`, `expected_config.json`, `expected_issue.json`, `sample_issues/` and consider moving the two used fixtures under `features/`\n- `apps/console/tests/fixtures/project/config.yaml` (\"Legacy Taskulus-era snapshot\")\n- `.gitignore`: `.taskulus.override.yml`, the \"# Taskulus\" header, `setup-paths.sh`, `update-node-path.sh`, `parse_transcripts.py`, `recover_files.py`, `search_history.py`, `examples/`, duplicate `tools/tmp/*`\n- `.github/workflows/ruleset-sync.yml:6` still lists the nonexistent `dev` branch\n- root `rust-toolchain.toml` is 1.88.0 but `services/kanbus-api/rust-toolchain.toml` is 1.98.1: confirm intended or align\n\nDependencies with zero imports (grep-based; confirm with `cargo machete` or `cargo udeps`, `deptry`, and `depcheck` before removing):\n- Python: `pydantic-settings` (runtime), `sphinx` (dev)\n- Rust: `http-body`, `http-body-util`\n- apps/console: `@radix-ui/react-scroll-area`, `@radix-ui/react-tabs`, `clsx`, `marked`, `plantuml-encoder`, `@types/plantuml-encoder`, `tailwind-merge`\n\nDone when: each listed item is deleted or has a reference added that justifies it, and CI is green.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
   "type": "chore",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -13,10 +13,18 @@
     "cruft"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "a12e4b08-686e-41a0-ab7e-e313c322fef6",
+      "author": "unknown",
+      "text": "Done: orphan scripts and tools, console_lambda (binary, Dockerfile, coverage entries, env docs), EVIDENCE.md, .shared-hooks, .vscode/settings.json, root pytest.ini, unused spec fixtures, stale .gitignore entries, the dev branch in ruleset-sync, and the unused Python (pydantic-settings, sphinx), Rust (lambda_http, http-body, http-body-util) and console (react-scroll-area, react-tabs, clsx, marked, plantuml-encoder, tailwind-merge) dependencies; console typecheck passes. Kept: root .coveragerc (referenced by coverage_changed_files_gate.py) and the root rust-toolchain.toml 1.88.0, which intentionally differs from services/kanbus-api (1.98.1, its own workspace). The examples/ ignore entry stays because the test suite writes there.",
+      "created_at": "2026-12-10T20:58:54.370422089Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:55.077870276Z",
-  "updated_at": "2026-12-10T20:16:55.148010338Z",
-  "closed_at": null,
+  "updated_at": "2026-12-10T20:58:54.504812501Z",
+  "closed_at": "2026-12-10T20:58:54.435414405Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}

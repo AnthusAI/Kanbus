@@ -829,7 +829,6 @@ pub fn update_beads_issue(
             .insert("assignee".to_string(), json!(new_assignee));
         updated = true;
     }
-    // Labels
     if set_labels.is_some() || !add_labels.is_empty() || !remove_labels.is_empty() {
         let labels_value = record.get_mut("labels");
         let mut labels: Vec<String> = labels_value

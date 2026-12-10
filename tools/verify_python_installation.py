@@ -107,6 +107,23 @@ def ensure_success(result: CommandResult, label: str) -> None:
         raise RuntimeError(f"{label} failed: {details}")
 
 
+def ensure_no_hook_warning(result: CommandResult, label: str) -> None:
+    """Ensure the command output carries no hook warning.
+
+    :param result: Command result.
+    :type result: CommandResult
+    :param label: Human-readable label for the command.
+    :type label: str
+    :raises RuntimeError: If any output line begins with ``Hook warning``.
+    """
+    combined_output_lines = (result.stdout + "\n" + result.stderr).splitlines()
+    warning_lines = [
+        line for line in combined_output_lines if line.startswith("Hook warning")
+    ]
+    if warning_lines:
+        raise RuntimeError(f"{label} printed hook warnings: {warning_lines}")
+
+
 def verify_installation(repo_root: Path, keep_venv: bool, base_python: str) -> None:
     """Verify Kanbus installation via pip in an isolated venv.
 
@@ -171,6 +188,14 @@ def verify_installation(repo_root: Path, keep_venv: bool, base_python: str) -> N
             run_command([str(tsk_path), "doctor"], cwd=repo_dir, env=env),
             "kanbus doctor",
         )
+
+        issue_creation_result = run_command(
+            [str(tsk_path), "create", "Installation check issue"],
+            cwd=repo_dir,
+            env=env,
+        )
+        ensure_success(issue_creation_result, "kanbus create")
+        ensure_no_hook_warning(issue_creation_result, "kanbus create")
 
         if keep_venv:
             preserved = repo_root / "tools" / "tmp" / "venv-install-check"

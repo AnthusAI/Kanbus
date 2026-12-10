@@ -1,5 +1,7 @@
 # Local files
 
+**Status: Stable.** This is how Kanbus is used every day.
+
 In this setup the board is a folder in your repository. The CLI reads and writes it directly, the console serves it on your machine, and nothing leaves the machine until you push. Start here even if you plan to share the board later: the [files in the cloud](cloud-files.md) guide picks up where this one ends.
 
 You need Git and one Kanbus CLI. See [Install the CLI](../GETTING_STARTED.md#install-the-cli).
@@ -145,11 +147,9 @@ Kanbus's own guidance covers only the board. How your team writes specifications
 
 ## Optional: a private board next to the shared one
 
-```bash
-kbs init --local
-```
+Run `kbs init --local` in place of `kbs init`, at the start, to add a `project-local/` folder. If the project is already initialized, create the folder by creating an issue with `kbs create --local`; the command adds it when it is missing.
 
-This adds `project-local/`, which is gitignored, for personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
+`project-local/` is gitignored and holds personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
 
 ## Optional: require a minimum CLI version
 

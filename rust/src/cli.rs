@@ -104,7 +104,7 @@ use crate::wiki_markus::convert_wiki_markdown_to_html;
   kbs close <id> --comment \"Summary\"            close an issue with a comment
 
 Issue types:  initiative > epic > story / task / bug > sub-task
-Statuses:     open  in_progress  blocked  done  closed
+Statuses:     backlog  open  in_progress  blocked  closed
 Priorities:   0=critical  1=high  2=medium(default)  3=low  4=trivial"
 )]
 pub struct Cli {
@@ -2247,7 +2247,6 @@ fn execute_command(
             )?;
             let (issue, configuration) = if beads_mode {
                 let mut beads_issue = load_beads_issue_by_id(&beads_root_for_show, &identifier)?;
-                // Normalize comment ids for display consistency
                 let (normalized, _) = crate::issue_comment::ensure_comment_ids(&beads_issue);
                 beads_issue = normalized;
 

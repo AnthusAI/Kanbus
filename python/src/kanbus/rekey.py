@@ -241,7 +241,6 @@ def execute_rekey(root: Path, plan: RekeyPlan) -> None:
 
         if "comments" in issue_data and issue_data["comments"]:
             for comment in issue_data["comments"]:
-                # Comments use "text" field, not "body"
                 text_field = "text" if "text" in comment else "body"
                 if text_field in comment and comment[text_field]:
                     rewritten, count = _rewrite_id_references(

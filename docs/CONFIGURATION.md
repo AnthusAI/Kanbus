@@ -38,7 +38,7 @@ Every key accepted at the top level of `.kanbus.yml`. Unknown keys are errors. T
 | --- | --- | --- | --- |
 | `project_directory` | `str` | required | Relative path to the primary project directory. |
 | `virtual_projects` | `Dict[str, VirtualProjectConfig]` | `{}` | Map of label to virtual project configuration. |
-| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. |
+| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. Not yet supported: the label is validated but `create` does not route by it (kbs-c8a17dab). |
 | `ignore_paths` | `List[str]` | `[]` | Paths to exclude from project discovery. |
 | `console_port` | `Optional[int]` | `None` | Optional port for the web console server. |
 | `project_key` | `str` | required | Issue ID project key (prefix). |
@@ -158,7 +158,7 @@ coordination:
 Coordination durations are positive integer values followed by `s`, `m`, or
 `h` (for example `5s`, `2m`, or `1h`). The provider lists are ordered strongest
 first: `[git]`, `[mqtt, git]`, or `[mutex_api, mqtt, git]`. Git records remain
-the durable coordination history. Git-only claims are soft; MQTT adds shared
+the durable coordination history. The MQTT fast path for claims is not yet covered by a passing scenario (kbs-e1939c). Git-only claims are soft; MQTT adds shared
 visibility; the Mutex API adds hard exclusion for live leases. The Mutex API
 client uses `POST`, `PUT`, `DELETE`, and `GET` on
 `{endpoint}/api/coordination/leases/{resource}` with bearer authentication.

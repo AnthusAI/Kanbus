@@ -1,0 +1,23 @@
+{
+  "id": "kbs-6783c140-025f-4dca-afae-b62e10c303a6",
+  "title": "Make console status and console get report an offline server",
+  "description": "features/console/console_ui_state.feature has four @skip scenarios for kbs console status and kbs console get focus, view and search when the console server is not running. Implement the offline report in both implementations and remove the skip tags.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "specs"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:51:10.493750989Z",
+  "updated_at": "2026-12-10T20:51:10.562938033Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

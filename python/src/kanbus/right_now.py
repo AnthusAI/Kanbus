@@ -492,7 +492,7 @@ def require_display_right_now_summary(issue: IssueData) -> str:
     if is_persisted_mock_right_now_summary(summary, issue.identifier):
         if read_test_hook("KANBUS_TEST_AI_MOCK") != "1":
             raise RightNowError(
-                "persisted test mock right-now summary for "
+                "persisted placeholder summary for "
                 f"{issue.identifier} must be regenerated"
             )
     return summary

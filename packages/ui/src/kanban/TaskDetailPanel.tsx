@@ -9,7 +9,6 @@ import {
   Send
 } from "lucide-react";
 import gsap from "gsap";
-// Mermaid imports removed
 import plantumlEncoder from "plantuml-encoder";
 import { Board } from "./Board";
 import {
@@ -587,12 +586,10 @@ function TaskDetailPanelContent({
   const [eventLoading, setEventLoading] = useState(false);
   const [eventError, setEventError] = useState<string | null>(null);
 
-  // Flash effects for real-time updates
   const statusFlashRef = useFlashEffect(task?.status, isOpen);
   const titleFlashRef = useFlashEffect(task?.title, isOpen);
   const descriptionFlashRef = useFlashEffect(task?.description, isOpen);
 
-  // Typing effect for new descriptions
   // Track comment count to detect new comments
   const previousCommentCountRef = useRef<number>(0);
 
@@ -889,9 +886,6 @@ function TaskDetailPanelContent({
       node.dataset.processed = "true";
     };
 
-    // We will render mermaid via API next
-    console.log("Found mermaid divs:", nodes.length);
-
     Promise.allSettled(
       nodes.map(async (node) => {
         const source = node.textContent ?? "";
@@ -912,7 +906,6 @@ function TaskDetailPanelContent({
     if (d2Divs.length === 0) return;
     const nodes = Array.from(d2Divs) as HTMLElement[];
 
-    // Detect current theme (light or dark)
     const isDark = document.documentElement.classList.contains("dark");
     const theme = isDark ? "dark" : "light";
 
@@ -971,7 +964,6 @@ function TaskDetailPanelContent({
     if (plantumlDivs.length === 0) return;
     const nodes = Array.from(plantumlDivs) as HTMLElement[];
 
-    // Detect current theme (light or dark)
     const isDark = document.documentElement.classList.contains("dark");
 
     nodes.forEach((node) => {
@@ -979,7 +971,6 @@ function TaskDetailPanelContent({
       if (!encoded) return;
       const source = decodeURIComponent(encoded);
 
-      // Add theme directive to PlantUML source
       let themedSource = source;
       if (isDark) {
         // For dark mode, add comprehensive skinparam styling
@@ -1016,7 +1007,6 @@ skinparam SequenceDividerFontColor white`
         }
       }
 
-      // Encode the themed source
       const finalEncoded = plantumlEncoder.encode(themedSource);
       const img = document.createElement("img");
       img.src = `https://www.plantuml.com/plantuml/svg/${finalEncoded}`;
@@ -1086,7 +1076,6 @@ skinparam SequenceDividerFontColor white`
     const hasChildren = allIssues.some((i) => i.parent === taskToRender.id);
     const isFocused = focusedIssueId === taskToRender.id;
 
-    // Collect ALL descendants recursively
     const allDescendantIds = new Set<string>();
     const queue = [taskToRender.id];
     while (queue.length > 0) {
@@ -1132,7 +1121,6 @@ skinparam SequenceDividerFontColor white`
         current = allIssues.find(i => i.id === current!.parent);
       }
 
-      // Calculate depth of the root task
       let rootDepth = 0;
       let rootCurrent: TaskDetailIssue | undefined = taskToRender;
       const rootVisited = new Set<string>();
