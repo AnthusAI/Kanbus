@@ -29,11 +29,9 @@ def run_lifecycle_compaction(
     eligible = []
 
     for issue in issues:
-        # Check if already summarized
         if issue.comments and issue.comments[-1].comment_type == "summary":
             continue
 
-        # Check archived only
         if archived_only:
             if issue.status not in ("closed", "done", "backlog"):
                 continue

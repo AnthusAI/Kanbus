@@ -9,53 +9,53 @@ Feature: Issue Lifecycle Management System
     And mock AI is enabled
 
   Scenario: Dry-run batch compaction (shows what would be compacted)
-    Given an issue "tskl-1" of type "bug" in status "closed"
-    And issue "tskl-1" was updated 40 days ago
-    And issue "tskl-1" has 3 comments
+    Given an issue "kbs-1" of type "bug" in status "closed"
+    And issue "kbs-1" was updated 40 days ago
+    And issue "kbs-1" has 3 comments
     When I run "kanbus lifecycle compact --archived-only --dry-run"
     Then the command should succeed
     And stdout should contain "Dry-run mode: no issues were modified"
-    And stdout should contain "Would summarize tskl-1"
+    And stdout should contain "Would summarize kbs-1"
 
   Scenario: Batch compact all eligible archived issues
-    Given an issue "tskl-2" of type "task" in status "done"
-    And issue "tskl-2" was updated 35 days ago
-    And issue "tskl-2" has 5 comments
-    Given an issue "tskl-3" of type "epic" in status "in_progress"
-    And issue "tskl-3" was updated 2 days ago
-    And issue "tskl-3" has 2 comments
+    Given an issue "kbs-2" of type "task" in status "closed"
+    And issue "kbs-2" was updated 35 days ago
+    And issue "kbs-2" has 5 comments
+    Given an issue "kbs-3" of type "epic" in status "in_progress"
+    And issue "kbs-3" was updated 2 days ago
+    And issue "kbs-3" has 2 comments
     When I run "kanbus lifecycle compact --archived-only"
     Then the command should succeed
-    And stdout should contain "Summary saved for tskl-2"
-    And stdout should not contain "Summary saved for tskl-3"
+    And stdout should contain "Summary saved for kbs-2"
+    And stdout should not contain "Summary saved for kbs-3"
     And stdout should contain "Total cost:"
 
   Scenario: Respecting the --max-items limit
-    Given an issue "tskl-4" of type "bug" in status "closed"
-    And issue "tskl-4" was updated 40 days ago
-    Given an issue "tskl-5" of type "bug" in status "closed"
-    And issue "tskl-5" was updated 40 days ago
+    Given an issue "kbs-4" of type "bug" in status "closed"
+    And issue "kbs-4" was updated 40 days ago
+    Given an issue "kbs-5" of type "bug" in status "closed"
+    And issue "kbs-5" was updated 40 days ago
     When I run "kanbus lifecycle compact --archived-only --max-items 1"
     Then the command should succeed
     And stdout should contain "Summary saved for"
     And stdout should contain "Processed 1 issues"
 
   Scenario: Skipping issues that are already summarized
-    Given an issue "tskl-6" of type "task" in status "closed"
-    And issue "tskl-6" was updated 40 days ago
-    And issue "tskl-6" has a summary comment
+    Given an issue "kbs-6" of type "task" in status "closed"
+    And issue "kbs-6" was updated 40 days ago
+    And issue "kbs-6" has a summary comment
     When I run "kanbus lifecycle compact --archived-only"
     Then the command should succeed
-    And stdout should not contain "Summary saved for tskl-6"
+    And stdout should not contain "Summary saved for kbs-6"
 
   Scenario: Recursive backfill during compaction
-    Given an issue "tskl-parent" of type "epic" in status "closed"
-    And issue "tskl-parent" was updated 40 days ago
-    Given an issue "tskl-child" of type "task" in status "in_progress"
-    And issue "tskl-child" has parent "tskl-parent"
-    And issue "tskl-child" was updated 2 days ago
-    And issue "tskl-child" has 2 comments
+    Given an issue "kbs-parent" of type "epic" in status "closed"
+    And issue "kbs-parent" was updated 40 days ago
+    Given an issue "kbs-child" of type "task" in status "in_progress"
+    And issue "kbs-child" has parent "kbs-parent"
+    And issue "kbs-child" was updated 2 days ago
+    And issue "kbs-child" has 2 comments
     When I run "kanbus lifecycle compact --archived-only"
     Then the command should succeed
-    And stdout should contain "Summary saved for tskl-child"
-    And stdout should contain "Summary saved for tskl-parent"
+    And stdout should contain "Summary saved for kbs-child"
+    And stdout should contain "Summary saved for kbs-parent"

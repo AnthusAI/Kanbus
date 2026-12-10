@@ -1,0 +1,23 @@
+{
+  "id": "kbs-09833db4-4b0c-4bdd-a830-3a2ce087531b",
+  "title": "Make the clean-text newline warning scenario runnable",
+  "description": "features/content/rich_text_signals.feature has a @skip scenario, 'No warning is emitted for clean text with real newlines'. Find out why it is skipped, fix the behavior or the step in both implementations, and remove the skip tag.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "specs"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:51:07.434741065Z",
+  "updated_at": "2026-12-10T20:51:07.530110525Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

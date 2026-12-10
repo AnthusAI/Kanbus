@@ -459,12 +459,10 @@ pub fn validate_project_configuration(configuration: &ProjectConfiguration) -> V
         }
     }
 
-    // Validate statuses
     if configuration.statuses.is_empty() {
         errors.push("statuses must not be empty".to_string());
     }
 
-    // Check for duplicate status keys/names
     let mut status_keys = std::collections::HashSet::new();
     let mut status_names = std::collections::HashSet::new();
     for status in &configuration.statuses {
@@ -485,11 +483,9 @@ pub fn validate_project_configuration(configuration: &ProjectConfiguration) -> V
         }
     }
 
-    // Build set of valid status keys
     let valid_statuses: std::collections::HashSet<&String> =
         configuration.statuses.iter().map(|s| &s.key).collect();
 
-    // Validate that initial_status exists in statuses
     if !valid_statuses.contains(&configuration.initial_status) {
         errors.push(format!(
             "initial_status '{}' must exist in statuses",
@@ -517,7 +513,6 @@ pub fn validate_project_configuration(configuration: &ProjectConfiguration) -> V
         }
     }
 
-    // Validate transition labels match workflows
     for (workflow_name, workflow) in &configuration.workflows {
         let Some(workflow_labels) = configuration.transition_labels.get(workflow_name) else {
             errors.push(format!(

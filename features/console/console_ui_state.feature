@@ -82,7 +82,7 @@ Feature: Console UI state commands
   # kbs console status (server offline)
   # ---------------------------------------------------------------------------
 
-  @skip
+  @skip @kbs-6783c1
   Scenario: Status command reports server offline when console server is not running
     Given a Kanbus project with default configuration
     And the console server is not running
@@ -94,7 +94,7 @@ Feature: Console UI state commands
   # kbs console get (server offline)
   # ---------------------------------------------------------------------------
 
-  @skip
+  @skip @kbs-6783c1
   Scenario: Get focus reports server offline when console server is not running
     Given a Kanbus project with default configuration
     And the console server is not running
@@ -102,7 +102,7 @@ Feature: Console UI state commands
     Then the command should succeed
     And stdout should contain "Console server is not running"
 
-  @skip
+  @skip @kbs-6783c1
   Scenario: Get view reports server offline when console server is not running
     Given a Kanbus project with default configuration
     And the console server is not running
@@ -110,7 +110,7 @@ Feature: Console UI state commands
     Then the command should succeed
     And stdout should contain "Console server is not running"
 
-  @skip
+  @skip @kbs-6783c1
   Scenario: Get search reports server offline when console server is not running
     Given a Kanbus project with default configuration
     And the console server is not running

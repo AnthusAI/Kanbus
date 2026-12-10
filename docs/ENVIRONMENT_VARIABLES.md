@@ -10,7 +10,7 @@ Classifications:
 - **test hook**: only honoured by the test suites. Python ignores these unless `KANBUS_ENABLE_TEST_HOOKS=1`; Rust ignores them unless built with `cfg(test)` or the `test-hooks` cargo feature (`rust/src/test_hooks.rs`). A release `kbs`/`kbsc` built with default features ignores every `KANBUS_TEST_*` variable, and the `*_for_testing` and `set_test_daemon_*` helpers in `daemon_client.rs` and `daemon_server.rs` are compiled only with the same gate. `tools/check_test_switch_gating.py` (run in CI) fails on any `KANBUS_TEST_*` read outside the gates and on any use of `PYTEST_CURRENT_TEST`.
 - **single-runtime**: only one runtime has the feature, on purpose.
 - **gap**: user-facing behaviour that one runtime lacks and that has not been closed.
-- **legacy-cloud**: serves only the retired Cognito/IoT cloud console (its AWS stacks were deleted under kbs-14a848). The code is still present and slated for removal in a follow-up.
+- **legacy-cloud**: serves only the `kbs cloud token` commands for the retired Cognito/IoT cloud console (its AWS stacks were deleted under kbs-14a848). The code is slated for removal under kbs-10953815.
 
 Settings that map to `.kanbus.yml` keys (the realtime, coordination, and overlay groups) are
 described in [Configuration](CONFIGURATION.md); an environment value always wins over the YAML
@@ -47,30 +47,16 @@ value. Any variable can also live in `~/.kanbus.env` (`kbs setup env NAME --valu
 | `KANBUS_REALTIME_WARN_MOSQUITTO` | Control the warning when no Mosquitto broker is reachable | `gossip.rs:1913` | `gossip.py:1105` | shared | |
 | `KANBUS_STANDUP_REPORT_TIME` | Default stand-up report time of day | `standup_window.rs:17` | `standup_window.py:19` | shared | |
 | `KANBUS_USER` | Override the acting user name (blank is ignored) | `users.rs:7` | `users.py:14` | shared | Falls back to `USER` |
-| `KANBUS_SNYK_DEBUG` | `1` prints debug lines during Snyk sync | `snyk_sync.rs:100` | none | gap | Debug output only; not ported, see Gaps |
 | `KANBUS_ROUTER_MQTT_DIAGNOSTICS` | `1` prints MQTT transport diagnostics when the router listener fails to connect | none | `coordination_runtime.py:68` | gap | Consumed only by `tools/issue_router_integration_harness.py`; not ported, see Gaps |
 
 ## Legacy-cloud variables
 
-All read by Rust only. They configure the retired Cognito/IoT cloud console (`console_lambda`
-binary and `kbs cloud token` commands). Remove together with that code.
+All read by Rust only. They configure the `kbs cloud token` commands.
 
 | Name | Purpose | Rust | Python | Class |
 | --- | --- | --- | --- | --- |
-| `KANBUS_API_STAGE` | API Gateway stage prefix stripped from request paths | `bin/console_lambda.rs:127` | none | legacy-cloud |
-| `KANBUS_AUTH_MODE` | `none` or Cognito PKCE | `bin/console_lambda.rs:170`, `:225` | none | legacy-cloud |
 | `KANBUS_CLOUD_API_BASE_URL` | Base URL for `kbs cloud token` | `cli.rs:4838` | none | legacy-cloud |
 | `KANBUS_CLOUD_ID_TOKEN` | Admin ID token for `kbs cloud token` | `cli.rs:4856` | none | legacy-cloud |
-| `KANBUS_COGNITO_CLIENT_ID` | Cognito app client | `bin/console_lambda.rs:189` | none | legacy-cloud |
-| `KANBUS_COGNITO_DOMAIN_URL` | Cognito hosted UI domain | `bin/console_lambda.rs:188` | none | legacy-cloud |
-| `KANBUS_COGNITO_ISSUER` | Token issuer | `bin/console_lambda.rs:192` | none | legacy-cloud |
-| `KANBUS_COGNITO_LOGOUT_URI` | Logout redirect | `bin/console_lambda.rs:191` | none | legacy-cloud |
-| `KANBUS_COGNITO_REDIRECT_URI` | Login redirect | `bin/console_lambda.rs:190` | none | legacy-cloud |
-| `KANBUS_IDENTITY_POOL_ID` | Cognito identity pool | `bin/console_lambda.rs:193` | none | legacy-cloud |
-| `KANBUS_IOT_DATA_ENDPOINT` | AWS IoT data endpoint for realtime presigning | `bin/console_lambda.rs:330` | none | legacy-cloud |
-| `KANBUS_MQTT_CUSTOM_AUTHORIZER_NAME` | IoT custom authorizer name | `bin/console_lambda.rs:345` | none | legacy-cloud |
-| `KANBUS_TENANT_ACCOUNT_CLAIM_KEY` | Token claim holding the account (default `custom:account`) | `bin/console_lambda.rs:202` | none | legacy-cloud |
-| `KANBUS_TENANT_PROJECT_CLAIM_KEY` | Token claim holding the project (default `custom:project`) | `bin/console_lambda.rs:207` | none | legacy-cloud |
 
 ## Console server variables
 
@@ -149,5 +135,4 @@ undocumented; they do not need Rust/Python parity.
 ## Gaps
 
 - **`KANBUS_NON_INTERACTIVE` and `KANBUS_FORCE_INTERACTIVE`** (closed): Rust ignored `KANBUS_NON_INTERACTIVE` and prompted on a piped stdin. Scenarios in `features/agents/agents_management.feature` now cover non-interactive mode ignoring a piped confirmation, piped stdin without forced interactivity refusing to prompt, and forced interactivity accepting a piped confirmation. The first two failed in Rust before the fix. `kbs setup agents` now refuses to prompt, with Python's exact message and exit code, when `KANBUS_NON_INTERACTIVE=1` or when stdin is not a terminal and `KANBUS_FORCE_INTERACTIVE` is not `1`. The Rust steps spawn `kbs` with a piped stdin (never a TTY) and add or remove `KANBUS_FORCE_INTERACTIVE`, the same mechanism the Python steps use through `CliRunner`.
-- **`KANBUS_SNYK_DEBUG`** (not ported): Rust prints developer debug lines while syncing Snyk (the sample project line depends on `HashMap` iteration order and the format uses Rust `Debug` quoting), and Python has a Snyk sync without them. No spec covers Snyk output and exercising it needs a fake Snyk server in both runtimes, so it stays listed as a gap.
 - **`KANBUS_ROUTER_MQTT_DIAGNOSTICS`** (not ported): Python emits a JSON snapshot of its MQTT transport state when the router listener cannot connect. It is harness diagnostics, consumed only by `tools/issue_router_integration_harness.py`. The Rust router has MQTT coordination but no transport-diagnostics model, so porting needs new Rust state plus harness changes.

@@ -301,7 +301,6 @@ async fn main() {
                 .map(|root| root.join("apps/console/dist"))
         })
         .or_else(|| {
-            // Try Kanbus repo location as fallback
             let kanbus_dist = repo_root.join("apps/console/dist");
             if kanbus_dist.exists() {
                 Some(kanbus_dist)
@@ -1326,8 +1325,6 @@ fn build_telemetry_payload(payload: JsonValue, tenant: Option<(String, String)>)
     JsonValue::Object(map).to_string()
 }
 
-// Notification handlers for real-time issue updates
-
 async fn post_notification(
     State(state): State<AppState>,
     selection: TenantSelection,
@@ -1431,7 +1428,6 @@ async fn get_realtime_events(
                 events.push(Ok(Event::default().data(data)));
             }
         } else if ui_state.view_mode.is_some() || ui_state.search_query.is_some() {
-            // Replay view mode if set
             if let Some(ref mode) = ui_state.view_mode {
                 let notification = NotificationEvent::UiControl {
                     action: UiControlAction::SetViewMode { mode: mode.clone() },
@@ -1440,7 +1436,6 @@ async fn get_realtime_events(
                     events.push(Ok(Event::default().data(data)));
                 }
             }
-            // Replay search query if set
             if let Some(ref query) = ui_state.search_query {
                 let notification = NotificationEvent::UiControl {
                     action: UiControlAction::SetSearch {
@@ -1458,13 +1453,10 @@ async fn get_realtime_events(
     let replay_stream = stream::iter(replay_events);
     let live_stream = BroadcastStream::new(receiver).filter_map(|event| async move {
         match event {
-            Ok(notification) => {
-                // Serialize the notification event to JSON
-                match serde_json::to_string(&notification) {
-                    Ok(data) => Some(Ok(Event::default().data(data))),
-                    Err(_) => None,
-                }
-            }
+            Ok(notification) => match serde_json::to_string(&notification) {
+                Ok(data) => Some(Ok(Event::default().data(data))),
+                Err(_) => None,
+            },
             Err(_) => None,
         }
     });
@@ -1728,7 +1720,6 @@ async fn post_render_d2(body: Bytes) -> Response {
 }
 
 fn render_d2_diagram_blocking(body: Bytes) -> Response {
-    // Check if d2 is installed
     let d2_available = Command::new("which")
         .arg("d2")
         .output()
@@ -1805,7 +1796,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
     let input_path = temp_dir.join(format!("kanbus_d2_{}.d2", unique_id));
     let output_path = temp_dir.join(format!("kanbus_d2_{}.svg", unique_id));
 
-    // Write D2 source to temp file
     if let Err(e) = std::fs::write(&input_path, &full_source) {
         return error_response(
             format!("Failed to write temp file: {}", e),
@@ -1828,27 +1818,23 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
     cmd.arg(output_path.to_str().unwrap_or(""));
     let output = cmd.output();
 
-    // Clean up input file
     let _ = std::fs::remove_file(&input_path);
 
     match output {
-        Ok(result) if result.status.success() => {
-            // Read the SVG output
-            match std::fs::read_to_string(&output_path) {
-                Ok(svg) => {
-                    let _ = std::fs::remove_file(&output_path);
-                    let response_json = serde_json::json!({ "svg": svg });
-                    Json(response_json).into_response()
-                }
-                Err(e) => {
-                    let _ = std::fs::remove_file(&output_path);
-                    error_response(
-                        format!("Failed to read SVG output: {}", e),
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                    )
-                }
+        Ok(result) if result.status.success() => match std::fs::read_to_string(&output_path) {
+            Ok(svg) => {
+                let _ = std::fs::remove_file(&output_path);
+                let response_json = serde_json::json!({ "svg": svg });
+                Json(response_json).into_response()
             }
-        }
+            Err(e) => {
+                let _ = std::fs::remove_file(&output_path);
+                error_response(
+                    format!("Failed to read SVG output: {}", e),
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                )
+            }
+        },
         Ok(result) => {
             let _ = std::fs::remove_file(&output_path);
             let stderr = String::from_utf8_lossy(&result.stderr);
@@ -2564,9 +2550,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_reply_to_a_blocked_package_requeues_it_to_open_not_in_progress() {
-        // Regression test: #332's first Node implementation requeued to
-        // "in_progress", which the router never schedules from (only "open"
-        // is polled as ready-to-run), silently stranding the human's reply.
+        // The router schedules work only from "open", so a reply must requeue there.
         let _guard = env_guard();
         let temp = tempfile::tempdir().expect("tempdir");
         let root = temp.path().canonicalize().expect("canonical root");

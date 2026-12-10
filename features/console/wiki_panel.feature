@@ -199,7 +199,7 @@ Feature: Console wiki workspace
     Given the console is open
     And a wiki page "index.md" exists with content:
       """
-      # Taskulus Wiki
+      # Kanbus Wiki
       Welcome.
       """
     And a wiki page "blocked_issues.md" exists with content:
@@ -208,7 +208,7 @@ Feature: Console wiki workspace
       Open items that cannot move.
       """
     When I switch to the "Wiki" view
-    Then the wiki directory listing should show "Taskulus Wiki"
+    Then the wiki directory listing should show "Kanbus Wiki"
     And the wiki directory listing should show "Blocked issues"
     And the wiki directory listing should not show "index.md"
     And the wiki directory listing should not show "blocked_issues.md"
@@ -294,9 +294,9 @@ Feature: Console wiki workspace
     Given the console is open
     And a wiki page "index.md" exists with content:
       """
-      # Taskulus Wiki
+      # Kanbus Wiki
       Welcome.
       """
     When I switch to the "Wiki" view
-    And I select the wiki page titled "Taskulus Wiki"
+    And I select the wiki page titled "Kanbus Wiki"
     Then the wiki editor path should be "index.md"

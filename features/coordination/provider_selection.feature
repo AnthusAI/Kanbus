@@ -27,7 +27,7 @@ Feature: Strongest-available coordination provider
     Then the command should succeed
     And stderr should not contain "mutex api required"
 
-  @wip
+  @wip @kbs-e1939c
   Scenario: Git plus MQTT uses MQTT for fast-path coordination when configured
     Given coordination providers are configured as "mqtt,git"
     And realtime MQTT gossip is available per docs REALTIME.md

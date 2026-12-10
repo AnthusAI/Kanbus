@@ -2247,7 +2247,6 @@ fn execute_command(
             )?;
             let (issue, configuration) = if beads_mode {
                 let mut beads_issue = load_beads_issue_by_id(&beads_root_for_show, &identifier)?;
-                // Normalize comment ids for display consistency
                 let (normalized, _) = crate::issue_comment::ensure_comment_ids(&beads_issue);
                 beads_issue = normalized;
 

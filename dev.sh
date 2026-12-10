@@ -2,9 +2,10 @@
 # Kanbus Development Mode - Runs all necessary watchers for frontend and backend
 # Usage: ./dev.sh
 # This script will:
-# 1. Run the console Vite dev server (apps/console)
-# 2. Run the console dev API server (apps/console)
-# 3. Exit cleanly when interrupted
+# 1. Run the UI package watchers (packages/ui)
+# 2. Run the console Vite dev server (apps/console)
+# 3. Run the console dev API server (apps/console)
+# 4. Exit cleanly when interrupted
 # Works with any POSIX shell (sh, bash, zsh, etc.)
 
 # Ensure we have a login shell environment with all tools available

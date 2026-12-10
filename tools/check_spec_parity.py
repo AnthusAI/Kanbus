@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
 Verify parity between shared Gherkin steps and both implementations.
+
+Only the Gherkin features under the repository `features/` directory are checked.
+The features under `packages/ui/features` specify the shared React components,
+are executed by the UI package tests, and are deliberately outside this check.
 """
 
 from __future__ import annotations

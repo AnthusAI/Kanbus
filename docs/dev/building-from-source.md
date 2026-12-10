@@ -64,8 +64,8 @@ sudo apt-get install -y build-essential perl pkg-config libssl-dev
 Run the CLI:
 
 ```bash
-./target/debug/kanbusr --version
-./target/debug/kanbusr doctor
+./target/debug/kbs --version
+./target/debug/kbs doctor
 ```
 
 ## Verify

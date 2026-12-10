@@ -470,7 +470,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f'"{class_name}"'
                 )
 
-    # Validate categories
     if not configuration.categories:
         errors.append("categories must not be empty")
     else:
@@ -481,13 +480,11 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                 break
             category_names.add(category.name)
 
-    # Validate statuses
     if not configuration.statuses:
         errors.append("statuses must not be empty")
         _validate_sort_order(configuration, errors)
         return errors
 
-    # Validate status categories
     if configuration.categories:
         category_names = {category.name for category in configuration.categories}
         for status in configuration.statuses:
@@ -496,7 +493,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f"status '{status.key}' references undefined category '{status.category}'"
                 )
 
-    # Check for duplicate status keys
     status_keys = set()
     status_names = set()
     for status in configuration.statuses:
@@ -509,7 +505,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
             break
         status_names.add(status.name)
 
-    # Build set of valid status keys
     valid_statuses = {s.key for s in configuration.statuses}
 
     if router is not None and router.enabled and router.workflow is not None:
@@ -525,7 +520,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f'router.workflow.terminal references undefined status "{status}"'
                 )
 
-    # Validate that initial_status exists in statuses
     if configuration.initial_status not in valid_statuses:
         errors.append(
             f"initial_status '{configuration.initial_status}' must exist in statuses"
@@ -544,7 +538,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                         f"workflow '{workflow_name}' references undefined status '{to_status}'"
                     )
 
-    # Validate transition labels
     if not configuration.transition_labels:
         errors.append("transition_labels must not be empty")
         _validate_sort_order(configuration, errors)

@@ -33,12 +33,6 @@ from kanbus.issue_files import (
 )
 from kanbus.models import IssueData, SnykConfiguration
 
-"""
-TODO(Epic 4): Route Snyk sync issue writes through persist_issue_mutation.
-Sync creates and updates many issues in one pull without per-issue events;
-routing requires sync-specific mutation handling without breaking sync specs.
-"""
-
 SNYK_API_BASE = os.environ.get("KANBUS_SNYK_API_BASE", "https://api.snyk.io")
 SNYK_API_VERSION = "2025-11-05"
 SNYK_INITIATIVE_TITLE = "Snyk Vulnerability Remediation"
@@ -95,7 +89,6 @@ def pull_from_snyk(
     # Fetch projects map: project_id → target_file (filtered to this repo)
     project_map = _fetch_snyk_projects(snyk_config.org_id, token, repo_filter)
 
-    # Fetch all vulnerabilities
     vulns = _fetch_all_snyk_issues(
         snyk_config.org_id, token, min_priority, ["package_vulnerability", "code"]
     )
@@ -108,7 +101,6 @@ def pull_from_snyk(
     # Resolve or auto-create the parent epic(s) after we know which categories exist.
     all_existing: Set[str] = set(list_issue_identifiers(issues_dir))
 
-    # Build indexes for idempotency
     snyk_key_index = _build_snyk_key_index(all_existing, issues_dir)
     file_task_index = _build_file_task_index(all_existing, issues_dir)
 
@@ -210,7 +202,6 @@ def pull_from_snyk(
             issue = _map_snyk_to_kanbus(vuln, task_id, v1_data, target_file, root)
             issue = issue.model_copy(update={"identifier": kanbus_id})
 
-            # Preserve created_at for updates
             issue_path = _issue_path(issues_dir, kanbus_id)
             if action == "updated" and issue_path.exists():
                 try:
@@ -621,7 +612,7 @@ def _resolve_file_task(
 def _detect_repo_from_git(root: Path) -> Optional[str]:
     """Detect the GitHub repo slug from git remote origin URL.
 
-    Returns e.g. "AnthusAI/Primus" from https or SSH remote URLs.
+    Returns e.g. "acme/widgets" from https or SSH remote URLs.
     """
     try:
         result = subprocess.run(
@@ -658,7 +649,7 @@ def _fetch_snyk_projects(
 ) -> Dict[str, str]:
     """Fetch all projects, returning a map of project_id → target_file.
 
-    If ``repo_filter`` is set (e.g. "AnthusAI/Primus"), only projects whose
+    If ``repo_filter`` is set (e.g. "acme/widgets"), only projects whose
     Snyk name starts with ``"{repo_filter}:"`` are included.
     """
     headers = {
@@ -1036,7 +1027,6 @@ def _map_snyk_to_kanbus(
             else f"[Snyk] {snyk_key}"
         )
 
-        # Prefer v1 human-readable title
         issue_data = (v1 or {}).get("issueData", {})
         vuln_title = issue_data.get("title") or snyk_key
 
@@ -1070,7 +1060,6 @@ def _map_snyk_to_kanbus(
         else:
             fix_advice = "**Fix:** No automatic fix available. Review manually."
 
-        # Extra metadata from v1
         cvss_score = issue_data.get("cvssScore")
         exploit_maturity = issue_data.get("exploitMaturity", "")
         priority_score = (v1 or {}).get("priorityScore")

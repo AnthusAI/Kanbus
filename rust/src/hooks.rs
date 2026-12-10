@@ -648,17 +648,14 @@ mod tests {
             "kanbus_version": "1.0",
         });
 
-        // Spawn error
         let result = run_external_hook(&hook, root, &payload, 1000);
         assert!(!result.succeeded);
         assert!(result.message.contains("No such file") || result.message.contains("not found"));
 
-        // Absolute cwd
         hook.cwd = Some(root.to_path_buf().to_string_lossy().to_string());
         hook.command = vec!["echo".to_string()];
         let _ = run_external_hook(&hook, root, &payload, 1000);
 
-        // Stdin write error & stderr capture
         hook.command = vec![
             "sh".to_string(),
             "-c".to_string(),
@@ -667,7 +664,6 @@ mod tests {
         let result = run_external_hook(&hook, root, &payload, 1000);
         assert!(!result.succeeded);
 
-        // Timeout
         hook.command = vec!["sleep".to_string(), "2".to_string()];
         let result = run_external_hook(&hook, root, &payload, 50);
         assert!(result.timed_out);

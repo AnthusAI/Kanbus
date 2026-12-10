@@ -252,10 +252,8 @@ pub fn load_child_issues(
     root: &Path,
     issue_identifier: &str,
 ) -> Result<Vec<IssueData>, KanbusError> {
-    // JIT summary backfill must use the same file-backed data that the
-    // console response renders. The general issue-listing path may query a
-    // daemon index, which can be stale or unavailable and previously caused
-    // visible descendant branches to be silently skipped.
+    // Backfill must use the file-backed data the console renders; the daemon
+    // index can be stale or unavailable.
     let store = crate::console_backend::FileStore::new(root);
     let configuration = store.load_config()?;
     Ok(store
@@ -601,7 +599,7 @@ pub fn require_display_right_now_summary(issue: &IssueData) -> Result<String, Ka
         && crate::test_hooks::var("KANBUS_TEST_AI_MOCK").as_deref() != Ok("1")
     {
         return Err(KanbusError::IssueOperation(format!(
-            "persisted test mock right-now summary for {} must be regenerated",
+            "persisted placeholder summary for {} must be regenerated",
             issue.identifier
         )));
     }

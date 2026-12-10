@@ -51,10 +51,8 @@ export function WikiPanel({ apiBase, isActive, onDirtyChange, initialRoutePath, 
   const [historyIndex, setHistoryIndex] = useState(0);
   const currentRoute = history[historyIndex] ?? "";
   
-  // View mode
   const [viewMode, setViewMode] = useState<"read" | "edit">("read");
 
-  // File state
   const [savedContent, setSavedContent] = useState("");
   const [draftContent, setDraftContent] = useState("");
   const [renderedHtml, setRenderedHtml] = useState("");

@@ -78,7 +78,6 @@ def _resolve_status_color(
         categories = {
             category.name: category.color for category in configuration.categories
         }
-        # Look up color from statuses list
         for status_def in configuration.statuses:
             if status_def.key != status:
                 continue

@@ -1257,7 +1257,6 @@ def update(
         except ContentValidationError as error:
             raise click.ClickException(str(error)) from error
 
-    # Parse set_labels if provided
     parsed_set_labels = None
     if set_labels:
         parsed_set_labels = [label.strip() for label in set_labels.split(",")]
@@ -1424,7 +1423,6 @@ def update(
         )
         return
 
-    # Regular Kanbus mode
     project_context = _project_context(context)
     before_issue_snapshot: IssueData | None = None
     try:
@@ -2302,7 +2300,6 @@ def comment(
     if beads_mode:
         reject_agent_metadata_in_beads_mode(agent_metadata is not None)
 
-    # Handle body-file input
     comment_text = text or ""
     if body_file is not None:
         comment_text = body_file.read()
@@ -3519,7 +3516,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
     # Check if this is a tree command - handle it separately since it needs options
     if args[0] == "tree":
-        # Redirect to separate tree implementation
         if len(args) < 2:
             raise click.ClickException("tree requires an identifier")
 
@@ -3530,7 +3526,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
         if not tree_identifier:
             raise click.ClickException("tree requires an identifier")
 
-        # Simple option parsing
         depth = None
         output_format = "text"
         i = 1
