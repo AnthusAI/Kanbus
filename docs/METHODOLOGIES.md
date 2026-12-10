@@ -119,3 +119,7 @@ The tool runs from the repository root. Arguments after the tool name pass throu
 The command must be executable, and it cannot be absolute, empty, or leave the bundle folder with `..`. A tool name can appear once per bundle. Only configured methodologies can run tools, and the built-ins declare none.
 
 This repository includes `methodologies/crap` as a working example: a CRAP score is cyclomatic complexity squared times the untested fraction cubed, plus complexity, and its report ranks the functions you changed by that score.
+
+## Trust and executed code
+
+Bundles that declare tool commands cause commands from the repository to run. Review a bundle before enabling it in a repository you did not write. Lifecycle hooks follow a stricter rule: they run only after `kbs hooks trust`; see [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code).

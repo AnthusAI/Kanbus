@@ -13,3 +13,10 @@ Security fixes are made on the latest release of the Python package (`kanbus` on
 ## Scope
 
 In scope: the `kbs`, `kbsc` and `kanbus` command-line tools, the Kanbus API service, and the shared board UI. Credentials for AI features are stored by `kbs setup ai` in `~/.kanbus.env` with mode `600`; reports about how Kanbus stores or transmits them are welcome.
+
+## Trust and executed code
+
+- **Hooks.** Lifecycle hooks in `.kanbus.yml` run arbitrary commands. They do not run until you approve them for that clone with `kbs hooks trust`; the approval lives in `~/.kanbus/trusted-hooks.json` and is invalidated when the hook configuration changes. See [Lifecycle Hooks](docs/LIFECYCLE_HOOKS.md#trust-and-executed-code).
+- **Methodology bundles and tools.** Project bundles can declare tool commands. Treat a bundle like a hook: review it before enabling it in a repository you did not write.
+- **Console server.** `kbsc` binds `0.0.0.0` by default, so other machines on the network can read the board; writes are accepted from localhost only. Set `CONSOLE_HOST=127.0.0.1` to keep it local.
+- **LLM features.** Right-now summaries are on by default and send issue text to the configured LLM provider. `kbs setup ai` stores the provider key in `~/.kanbus.env`.

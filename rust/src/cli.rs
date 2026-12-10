@@ -1338,6 +1338,10 @@ enum HooksCommands {
     List,
     /// Validate hook commands, IDs, and event bindings.
     Validate,
+    /// Approve the hooks this repository defines so they may run on this machine.
+    Trust,
+    /// Withdraw approval of this repository's hooks.
+    Untrust,
 }
 
 #[derive(Debug, Subcommand)]
@@ -4274,6 +4278,27 @@ fn execute_command(
                     })
                     .collect::<Vec<_>>();
                 Ok(Some(lines.join("\n")))
+            }
+            HooksCommands::Trust => {
+                let (configuration, repository_root) =
+                    crate::hooks::resolve_hook_configuration(root)?;
+                crate::hook_trust::trust_repository_hooks(&repository_root, &configuration)?;
+                Ok(Some(format!(
+                    "Hooks are now trusted for {}.",
+                    repository_root.display()
+                )))
+            }
+            HooksCommands::Untrust => {
+                let (_, repository_root) = crate::hooks::resolve_hook_configuration(root)?;
+                let removed = crate::hook_trust::untrust_repository_hooks(&repository_root)?;
+                Ok(Some(if removed {
+                    format!(
+                        "Hooks are no longer trusted for {}.",
+                        repository_root.display()
+                    )
+                } else {
+                    format!("Hooks were not trusted for {}.", repository_root.display())
+                }))
             }
             HooksCommands::Validate => {
                 let issues = validate_hooks(root)?;

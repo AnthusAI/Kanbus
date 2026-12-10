@@ -175,11 +175,13 @@ from kanbus.overlay import (
     install_overlay_hooks,
     reconcile_overlay_for_projects,
 )
+from kanbus.hook_trust import trust_repository_hooks, untrust_repository_hooks
 from kanbus.hooks import (
     HookEvent,
     HookExecutionError,
     HookPhase,
     list_hooks,
+    resolve_hook_configuration,
     run_lifecycle_hooks_with_context,
     serialize_issue,
     validate_hooks,
@@ -2664,6 +2666,24 @@ def hooks_validate_command() -> None:
         lines.extend([f"- {issue}" for issue in issues])
         raise click.ClickException("\n".join(lines))
     click.echo("Hook configuration is valid.")
+
+
+@hooks_group.command("trust")
+def hooks_trust_command() -> None:
+    """Approve the hooks this repository defines so they may run on this machine."""
+    configuration, repository_root = resolve_hook_configuration(Path.cwd())
+    trust_repository_hooks(repository_root, configuration)
+    click.echo(f"Hooks are now trusted for {repository_root}.")
+
+
+@hooks_group.command("untrust")
+def hooks_untrust_command() -> None:
+    """Withdraw approval of this repository's hooks."""
+    _, repository_root = resolve_hook_configuration(Path.cwd())
+    if untrust_repository_hooks(repository_root):
+        click.echo(f"Hooks are no longer trusted for {repository_root}.")
+    else:
+        click.echo(f"Hooks were not trusted for {repository_root}.")
 
 
 @cli.group("wiki")

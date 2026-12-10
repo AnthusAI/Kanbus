@@ -10,6 +10,7 @@ use chrono::{SecondsFormat, Utc};
 use serde_json::{json, Value};
 
 use crate::error::KanbusError;
+use crate::hook_trust::hooks_are_trusted;
 use crate::models::{HookDefinition, HooksConfiguration, IssueData};
 use crate::project_context::ProjectContext;
 use crate::rich_text_signals::emit_stderr_line;
@@ -326,6 +327,17 @@ pub fn run_lifecycle_hooks_with_context(
     });
 
     let hooks = hooks_for_event(&hooks_config, phase, event);
+    if !hooks.is_empty() && !hooks_are_trusted(&project_root, &hooks_config) {
+        emit_untrusted_hooks_notice(&project_root);
+        return run_policy_provider_after_hooks(
+            &project_root,
+            context,
+            phase,
+            event,
+            issues_for_policy,
+            options,
+        );
+    }
     for hook in hooks {
         let timeout_ms = hook
             .timeout_ms
@@ -356,9 +368,27 @@ pub fn run_lifecycle_hooks_with_context(
         ));
     }
 
+    run_policy_provider_after_hooks(
+        &project_root,
+        context,
+        phase,
+        event,
+        issues_for_policy,
+        options,
+    )
+}
+
+fn run_policy_provider_after_hooks(
+    project_root: &Path,
+    context: Option<&ProjectContext>,
+    phase: HookPhase,
+    event: HookEvent,
+    issues_for_policy: &[IssueData],
+    options: HookExecutionOptions,
+) -> Result<(), KanbusError> {
     if phase == HookPhase::After {
         run_policy_provider(
-            &project_root,
+            project_root,
             context,
             event,
             issues_for_policy,
@@ -366,8 +396,21 @@ pub fn run_lifecycle_hooks_with_context(
             options.no_guidance,
         )?;
     }
-
     Ok(())
+}
+
+fn emit_untrusted_hooks_notice(project_root: &Path) {
+    static NOTICE_REPOSITORIES: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+    let mut notified = NOTICE_REPOSITORIES
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if notified.iter().any(|path| path == project_root) {
+        return;
+    }
+    notified.push(project_root.to_path_buf());
+    emit_stderr_line(
+        "Hooks defined in .kanbus.yml were not run because this repository is not trusted on this machine. Review them with `kbs hooks list`, then approve them with `kbs hooks trust`.",
+    );
 }
 
 fn run_policy_provider(
@@ -420,7 +463,9 @@ fn hook_configuration_from_context(
     }
 }
 
-fn resolve_hook_configuration(root: &Path) -> Result<(HooksConfiguration, PathBuf), KanbusError> {
+pub fn resolve_hook_configuration(
+    root: &Path,
+) -> Result<(HooksConfiguration, PathBuf), KanbusError> {
     let context = ProjectContext::discover(root)?;
     Ok(hook_configuration_from_context(root, context.as_ref()))
 }

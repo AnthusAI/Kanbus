@@ -17,6 +17,11 @@ from typing import Any, Protocol
 import click
 
 from kanbus.config_loader import ConfigurationError
+from kanbus.hook_trust import (
+    hooks_are_trusted,
+    trust_repository_hooks,
+    untrust_repository_hooks,
+)
 from kanbus.models import HookDefinition, HooksConfiguration, IssueData
 from kanbus.project_context import ProjectContext
 
@@ -231,7 +236,7 @@ def serialize_issue(issue: IssueData | None) -> dict[str, Any] | None:
 
 def list_hooks(root: Path) -> list[dict[str, Any]]:
     """List configured hooks for CLI inspection."""
-    hooks_config, _ = _resolve_hook_configuration(root)
+    hooks_config, _ = resolve_hook_configuration(root)
     rows: list[dict[str, Any]] = []
     for phase, event_map in (
         (HookPhase.BEFORE, hooks_config.before),
@@ -271,7 +276,7 @@ def list_hooks(root: Path) -> list[dict[str, Any]]:
 
 def validate_hooks(root: Path) -> list[str]:
     """Return validation problems for configured hooks."""
-    hooks_config, project_root = _resolve_hook_configuration(root)
+    hooks_config, project_root = resolve_hook_configuration(root)
     issues: list[str] = []
 
     for phase_name, event_map in (
@@ -403,6 +408,9 @@ def run_lifecycle_hooks_with_context(
 
     handler = ExternalCommandHookHandler()
     hook_definitions = _hooks_for_event(hooks_config, phase, event)
+    if hook_definitions and not hooks_are_trusted(project_root, hooks_config):
+        _emit_untrusted_hooks_notice(project_root)
+        hook_definitions = []
     for hook in hook_definitions:
         timeout_ms = hook.timeout_ms or hooks_config.default_timeout_ms
         result = handler.run(
@@ -437,6 +445,21 @@ def run_lifecycle_hooks_with_context(
         )
 
 
+_repositories_with_untrusted_hooks_notice: set[str] = set()
+
+
+def _emit_untrusted_hooks_notice(project_root: Path) -> None:
+    if str(project_root) in _repositories_with_untrusted_hooks_notice:
+        return
+    _repositories_with_untrusted_hooks_notice.add(str(project_root))
+    click.echo(
+        "Hooks defined in .kanbus.yml were not run because this repository is not "
+        "trusted on this machine. Review them with `kbs hooks list`, then approve "
+        "them with `kbs hooks trust`.",
+        err=True,
+    )
+
+
 def _hook_configuration_from_context(
     root: Path, context: ProjectContext | None
 ) -> tuple[HooksConfiguration, Path]:
@@ -445,7 +468,7 @@ def _hook_configuration_from_context(
     return context.configuration.hooks, context.repository_root
 
 
-def _resolve_hook_configuration(root: Path) -> tuple[HooksConfiguration, Path]:
+def resolve_hook_configuration(root: Path) -> tuple[HooksConfiguration, Path]:
     return _hook_configuration_from_context(root, ProjectContext.discover(root))
 
 

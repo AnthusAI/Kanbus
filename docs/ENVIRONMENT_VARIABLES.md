@@ -34,6 +34,8 @@ value. Any variable can also live in `~/.kanbus.env` (`kbs setup env NAME --valu
 | `KANBUS_METHODOLOGY_DIRECTORY` | Exported to methodology tools with the bundle directory | `methodology_bundles.rs:32` | `methodology_bundles.py:29` | shared | Set by Kanbus, read by the tool |
 | `KANBUS_NO_GUIDANCE` | Disable policy guidance output (`1`, `true`, `yes`, `on`) | `policy_guidance.rs:25` | `policy_guidance.py:35` | shared | |
 | `KANBUS_NO_HOOKS` | Disable lifecycle hooks (`1`, `true`, `yes`, `on`) | `hooks.rs:131` | `hooks.py:199` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md) |
+| `KANBUS_TRUST_HOOKS` | Treat every repository's hooks as approved (`1`, `true`, `yes`, `on`); for CI that runs repositories you control | `hook_trust.rs` | `hook_trust.py` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code) |
+| `KANBUS_HOOK_TRUST_FILE` | Location of the hook approval store; default `~/.kanbus/trusted-hooks.json` | `hook_trust.rs` | `hook_trust.py` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code) |
 | `KANBUS_OVERLAY_ENABLED` | Enable the overlay | `config_loader.rs:933` | `config_loader.py:181` | shared | Overrides `overlay.enabled` |
 | `KANBUS_OVERLAY_TTL_S` | Overlay time to live in seconds | `config_loader.rs:938` | `config_loader.py:185` | shared | Overrides `overlay.ttl_s` |
 | `KANBUS_REALTIME_AUTOSTART` | Start the local broker automatically (console and `gossip watch` only; the CLI never autostarts) | `config_loader.rs:887` | `config_loader.py:155` | shared | See [Realtime](REALTIME.md) |
