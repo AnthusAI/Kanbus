@@ -749,7 +749,6 @@ def given_human_replied(context: object, reply: str, issue_id: str) -> None:
 def _set_issue_status(context: object, issue_id: str, status: str) -> None:
     project_dir = load_project_directory(context)
     issue = read_issue_file(Path(project_dir), issue_id)
-    # A human's status change is newer than the router's last lifecycle event.
     write_issue_file(
         Path(project_dir),
         issue.model_copy(update={"status": status, "updated_at": datetime.now(UTC)}),

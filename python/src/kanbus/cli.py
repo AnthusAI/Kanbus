@@ -815,7 +815,6 @@ def rekey(new_key: str, dry_run: bool) -> None:
         raise click.ClickException(str(error)) from error
 
     if not plan.issue_renames:
-        # Already rekeyed to this key - print message to stderr and succeed
         click.echo("Project is already rekeyed to this key", err=True)
         return
 
@@ -3600,7 +3599,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
     identifier = args[0]
 
-    # Check if this is a remove operation
     if len(args) > 1 and args[1] == "remove":
         if len(args) < 4:
             raise click.ClickException("dependency target is required")

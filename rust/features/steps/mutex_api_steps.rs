@@ -45,7 +45,6 @@ impl MutexApiFixture {
             while !thread_shutdown.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((stream, _)) => {
-                        // Accepted sockets inherit the listener's non-blocking mode on macOS.
                         if stream.set_nonblocking(false).is_ok() {
                             handle_request(stream, &thread_leases, &thread_response);
                         }

@@ -83,28 +83,23 @@ def pull_from_snyk(
 
     min_priority = _severity_to_priority(snyk_config.min_severity)
 
-    # Resolve repo filter: use config value or auto-detect from git remote
     repo_filter = snyk_config.repo or _detect_repo_from_git(root)
 
-    # Fetch projects map: project_id → target_file (filtered to this repo)
     project_map = _fetch_snyk_projects(snyk_config.org_id, token, repo_filter)
 
     vulns = _fetch_all_snyk_issues(
         snyk_config.org_id, token, min_priority, ["package_vulnerability", "code"]
     )
 
-    # Fetch enrichment data (fixedIn, description, cvssScore, etc.) from v1 API
     enrichment = _fetch_v1_enrichment(
         snyk_config.org_id, token, list(project_map.keys())
     )
 
-    # Resolve or auto-create the parent epic(s) after we know which categories exist.
     all_existing: Set[str] = set(list_issue_identifiers(issues_dir))
 
     snyk_key_index = _build_snyk_key_index(all_existing, issues_dir)
     file_task_index = _build_file_task_index(all_existing, issues_dir)
 
-    # Group vulnerabilities by category + target_file, deduplicating by (project_id, key).
     file_to_vulns: Dict[tuple[str, str], List[Dict[str, Any]]] = defaultdict(list)
     has_code = False
     has_dependency = False
@@ -157,7 +152,6 @@ def pull_from_snyk(
         epic_id = epic_ids.get(category) or epic_ids.get("dependency")
         if not epic_id:
             continue
-        # Highest priority (lowest number) among this file's vulnerabilities
         file_priority = min(
             (
                 _severity_to_priority(
@@ -168,7 +162,6 @@ def pull_from_snyk(
             default=3,
         )
 
-        # Resolve or create a task for this file
         task_id = _resolve_file_task(
             issues_dir,
             project_key,
@@ -179,7 +172,6 @@ def pull_from_snyk(
             all_existing,
         )
 
-        # Create/update sub-tasks for each vulnerability in this file
         for vuln in file_vulns:
             snyk_key = _vuln_key(vuln)
 
@@ -625,7 +617,6 @@ def _detect_repo_from_git(root: Path) -> Optional[str]:
         url = result.stdout.strip()
         return _github_repo_slug(url)
     except Exception as exc:
-        # Best-effort detection; if git is unavailable or misconfigured, just return None.
         logging.getLogger(__name__).debug(
             "Failed to detect GitHub repo from git remote for %s: %s", root, exc
         )

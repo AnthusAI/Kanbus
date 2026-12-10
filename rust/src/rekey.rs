@@ -24,7 +24,6 @@ pub fn plan_rekey(
 ) -> Result<RekeyPlan, KanbusError> {
     validate_project_key(new_key)?;
 
-    // If already rekeyed to this key, return empty plan
     if old_key == new_key {
         return Ok(RekeyPlan {
             old_key: old_key.to_string(),
@@ -149,7 +148,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
             .and_then(|c| c.as_array_mut())
         {
             for comment in comments {
-                // Try "text" first (the correct field name), then fall back to "body"
                 let text_field = if comment.get("text").is_some() {
                     "text"
                 } else {
@@ -219,12 +217,10 @@ fn rewrite_id_references(
 
     let result = re.replace_all(text, |caps: &regex::Captures| {
         let full_match = caps.get(0).unwrap().as_str();
-        // Check if this is a full ID in valid_ids
         if valid_ids.contains(full_match) {
             count += 1;
             full_match.replacen(&format!("{}-", old_key), &format!("{}-", new_key), 1)
         } else {
-            // Check if this could be a short ID that matches a full ID prefix
             for valid_id in valid_ids {
                 if valid_id.starts_with(full_match) {
                     count += 1;

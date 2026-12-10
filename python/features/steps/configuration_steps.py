@@ -763,9 +763,6 @@ def then_sort_order_category_preset(
     assert categories.get(category) == preset
 
 
-# Configuration standardization steps
-
-
 def given_kanbus_project_key_not_set(context: object) -> None:
     """Ensure KANBUS_PROJECT_KEY environment variable is not set."""
     import os
@@ -782,7 +779,6 @@ def when_update_issue_to_status(context: object, identifier: str, status: str) -
     try:
         run_cli(context, f"kanbus update {identifier} --status {status}")
     except Exception as error:
-        # Capture error for validation
         context.result = SimpleNamespace(exit_code=1, stdout="", stderr=str(error))
 
 

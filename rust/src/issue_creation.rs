@@ -79,7 +79,6 @@ pub fn create_issue_with_context(
 
     let resolved_type = request.issue_type.as_deref().unwrap_or("task");
     let resolved_priority = request.priority.unwrap_or(configuration.default_priority);
-    // Resolve parent: accept full id or unique short id (projectkey-<prefix>).
     let mut resolved_parent = request.parent.clone();
     if let Some(parent_identifier) = resolved_parent.clone() {
         let full_id =
@@ -265,7 +264,6 @@ pub fn resolve_issue_identifier(
     _project_key: &str,
     candidate: &str,
 ) -> Result<String, KanbusError> {
-    // First, try exact match on filename.
     let exact_path = issue_path_for_identifier(issues_dir, candidate);
     if exact_path.exists() {
         return Ok(candidate.to_string());

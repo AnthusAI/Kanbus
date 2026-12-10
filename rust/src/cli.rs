@@ -787,7 +787,6 @@ fn is_help_request(kind: ErrorKind) -> bool {
 }
 
 fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
-    // Dependencies: keep beads as source of truth and union in any extras from project.
     let mut dependency_keys: HashSet<(String, String)> = beads
         .dependencies
         .iter()
@@ -832,7 +831,6 @@ fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
     }
     beads.comments.sort_by_key(|comment| comment.created_at);
 
-    // Fill in empty descriptive fields from the project copy when beads lacks them.
     if beads.description.is_empty() && !project.description.is_empty() {
         beads.description = project.description;
     }
@@ -846,12 +844,10 @@ fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
         beads.creator = project.creator;
     }
 
-    // Custom fields: prefer beads, add any missing keys from project.
     for (key, value) in project.custom {
         beads.custom.entry(key).or_insert(value);
     }
 
-    // Updated timestamp: reflect the newest change across both representations.
     if project.updated_at > beads.updated_at {
         beads.updated_at = project.updated_at;
     }
@@ -2287,7 +2283,6 @@ fn execute_command(
                 let (normalized, _) = crate::issue_comment::ensure_comment_ids(&beads_issue);
                 beads_issue = normalized;
 
-                // Merge data from project copy if present to surface cross-mode changes
                 if let Ok(project_lookup) =
                     load_issue_from_project_with_context(root, context, &identifier)
                 {
@@ -3690,7 +3685,6 @@ fn execute_command(
                 return Err(KanbusError::IssueOperation(DEP_USAGE.to_string()));
             }
 
-            // Tree handling: kanbus dep tree <id> [--depth N] [--format FORMAT]
             if args[0] == "tree" {
                 if args.len() < 2 {
                     return Err(KanbusError::IssueOperation(
@@ -3963,7 +3957,6 @@ fn execute_command(
                 let base_config = configuration.snyk.as_ref().ok_or_else(|| {
                     KanbusError::Configuration("no snyk configuration in .kanbus.yml".to_string())
                 })?;
-                // Allow CLI flags to override .kanbus.yml values
                 let mut snyk_config = base_config.clone();
                 if let Some(sev) = min_severity {
                     snyk_config.min_severity = sev;

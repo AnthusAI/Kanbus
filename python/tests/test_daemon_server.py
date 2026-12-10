@@ -330,7 +330,6 @@ def test_daemon_request_handler_handle_writes_response_and_shutdown(
     assert '"status": "ok"' in payload
     assert shutdown_called.get("shutdown") is True
 
-    # no-op when empty raw payload
     handler_empty = object.__new__(daemon_server.DaemonRequestHandler)
     handler_empty.server = handler.server
     handler_empty.rfile = io.BytesIO(b"")

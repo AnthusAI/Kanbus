@@ -173,7 +173,6 @@ class RouterExecutionRequest(BaseModel):
     package_issue_ids: list[str]
     checkpoint: RouterCheckpoint | None = None
     worktree_path: str
-    # Set when a human replied to a blocked agent: continue that saved session.
     resume_session_id: str | None = None
     reply: str | None = None
 
@@ -429,7 +428,6 @@ class OpenCodeRunAdapter(_SubprocessAdapter):
             self._data_home = None
 
     def _popen_extras(self) -> dict[str, Any]:
-        # `opencode run` appends piped stdin to the prompt and waits for EOF.
         return {"stdin": subprocess.DEVNULL}
 
     def _build_command(self, request: RouterExecutionRequest) -> list[str]:

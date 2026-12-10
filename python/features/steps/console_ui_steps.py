@@ -921,20 +921,15 @@ def when_open_console_route(context: object, route: str) -> None:
     if "/issues/kanbus-epic-1/kanbus-task-1" in route:
         state.selected_tab = None
         state.selected_task_title = "Add structured logging"
-    # Handle parent-all routes - no tab selected
     elif "/all" in route:
         state.selected_tab = None
-    # Handle specific epic routes
     elif "/issues/kanbus-epic" in route:
         state.selected_tab = "Epics"
         state.selected_task_title = "Observability overhaul"
-    # Handle general epics routes
     elif "/epics/" in route or route.endswith("/epics"):
         state.selected_tab = "Epics"
-    # Handle general issues route
     elif "/issues/" in route and not any(x in route for x in ["/kanbus-", "/acme/"]):
         state.selected_tab = "Issues"
-    # Handle prefixed routes like /acme/widgets/epics/
     elif "/acme/" in route and "/epics/" in route:
         state.selected_tab = "Epics"
 
@@ -1418,7 +1413,6 @@ def then_metrics_view_inactive(context: object) -> None:
 @then("the metrics view should intersect the viewport")
 def then_metrics_view_intersects_viewport(context: object) -> None:
     state = _require_console_state(context)
-    # Behave console steps use a logical state model rather than browser layout geometry.
     if state.panel_mode != "metrics":
         raise AssertionError("expected metrics view in viewport while active")
 

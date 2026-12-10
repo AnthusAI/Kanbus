@@ -134,7 +134,6 @@ fn validate_external(block: &CodeBlock, tool: &str) -> Result<(), KanbusError> {
             return Ok(());
         }
     }
-    // Check if the external tool is available on PATH.
     let available = Command::new("which")
         .arg(tool)
         .output()
@@ -159,7 +158,6 @@ fn validate_external(block: &CodeBlock, tool: &str) -> Result<(), KanbusError> {
         return Ok(());
     }
 
-    // Write content to a temp file and invoke the tool.
     let extension = match tool {
         "mmdc" => "mmd",
         "plantuml" => "puml",

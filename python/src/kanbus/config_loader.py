@@ -525,7 +525,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
             f"initial_status '{configuration.initial_status}' must exist in statuses"
         )
 
-    # Validate that all workflow states exist in statuses
     for workflow_name, workflow in configuration.workflows.items():
         for from_status, transitions in workflow.items():
             if from_status not in valid_statuses:

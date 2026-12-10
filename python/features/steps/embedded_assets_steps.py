@@ -83,35 +83,30 @@ def then_startup_shows_embedded_assets(context: object) -> None:
 @then("I can access http://127.0.0.1:5174/")
 def then_can_access_server(context: object) -> None:
     """Verify the server URL is accessible."""
-    # For testing purposes, just verify the URL was set
     assert context.server_url == "http://127.0.0.1:5174", "Server URL not set correctly"
 
 
 @then("the UI index.html loads")
 def then_index_loads(context: object) -> None:
     """Verify index.html loads successfully."""
-    # Simulated check - in real tests would make HTTP request
     assert context.server_started, "Server not started"
 
 
 @then("JavaScript assets load from /assets/")
 def then_javascript_assets_load(context: object) -> None:
     """Verify JavaScript assets load from /assets/ path."""
-    # Simulated check
     assert context.server_started, "Server not started"
 
 
 @then("CSS assets load from /assets/")
 def then_css_assets_load(context: object) -> None:
     """Verify CSS assets load from /assets/ path."""
-    # Simulated check
     assert context.server_started, "Server not started"
 
 
 @then("API endpoint /api/config responds")
 def then_api_config_responds(context: object) -> None:
     """Verify /api/config endpoint responds."""
-    # Simulated check
     assert context.server_started, "Server not started"
 
 

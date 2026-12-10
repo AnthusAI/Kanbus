@@ -735,7 +735,6 @@ mod tests {
         assert!(command_on_path("sh") || command_on_path("bash"));
         assert!(!command_on_path("does-not-exist-123456789"));
 
-        // Remove PATH temporarily to test the var_os("PATH") == None branch
         let old_path = std::env::var_os("PATH");
         std::env::remove_var("PATH");
         assert!(!command_on_path("sh"));

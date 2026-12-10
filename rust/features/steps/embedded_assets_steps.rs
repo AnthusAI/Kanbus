@@ -11,7 +11,6 @@ use reqwest::blocking::Client;
 
 use crate::step_definitions::initialization_steps::KanbusWorld;
 
-// Helper to start console server
 fn start_console_server(
     world: &KanbusWorld,
     binary_name: &str,
@@ -29,7 +28,6 @@ fn start_console_server(
         .map(PathBuf::from)
         .unwrap_or_else(|| rust_dir.join("target"));
 
-    // Prefer the configured target_dir, but fall back to the default rust/target layout.
     let candidate_paths = if with_embed_features {
         vec![
             target_dir.join("release").join(binary_name),
@@ -112,7 +110,6 @@ fn wait_for_server_ready(port: u16, timeout_secs: u64) -> bool {
     .unwrap_or(false)
 }
 
-// Helper to make blocking HTTP requests from async contexts.
 fn blocking_get(url: &str) -> Result<(u16, String), String> {
     let url = url.to_string();
     thread::spawn(move || {
@@ -139,7 +136,6 @@ async fn given_kanbus_console_binary_with_embedded_assets(world: &mut KanbusWorl
             .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
         world.working_directory = Some(repo_root);
     }
-    // Build the console binary with embed-assets feature
     let rust_dir = world
         .working_directory
         .as_ref()
@@ -154,7 +150,6 @@ async fn given_kanbus_console_binary_with_embedded_assets(world: &mut KanbusWorl
         .join("apps")
         .join("console");
 
-    // Skip if no console app (for simpler test environments)
     if !console_dir.exists() {
         panic!("Console app not found at {}", console_dir.display());
     }
@@ -234,7 +229,6 @@ async fn given_kanbus_console_binary_with_embedded_assets(world: &mut KanbusWorl
     // Ensure CONSOLE_ASSETS_ROOT points at the dist we will embed.
     env::set_var("CONSOLE_ASSETS_ROOT", &prebuilt_dist);
 
-    // Now build Rust binary with embed-assets feature
     let output = Command::new("cargo")
         .args([
             "build",
@@ -255,7 +249,6 @@ async fn given_kanbus_console_binary_with_embedded_assets(world: &mut KanbusWorl
         );
     }
 
-    // Store that we have embedded binary ready
     world.stdout = Some("embedded binary ready".to_string());
 }
 
@@ -366,7 +359,6 @@ async fn when_start_console_server(world: &mut KanbusWorld) {
             // For now, just check if it starts
             world.daemon_spawned = true;
 
-            // Wait for server to be ready
             if !wait_for_server_ready(port, 30) {
                 panic!("Console server failed to become ready");
             }
@@ -434,13 +426,11 @@ async fn then_javascript_assets_load(world: &mut KanbusWorld) {
         .as_ref()
         .expect("No HTML content captured");
 
-    // Look for script tags with src matching the pattern
     assert!(
         html.contains("/assets/") || html.contains("/assets/index-"),
         "Should contain JavaScript asset references"
     );
 
-    // Try to fetch one JS asset
     let js_url = format!("{}/assets/index-CqkOfnBn.js", console_base_url(world)); // Example hash
     let _ = blocking_get(&js_url); // Just verify we can attempt to fetch
 }
@@ -452,7 +442,6 @@ async fn then_css_assets_load(world: &mut KanbusWorld) {
         .as_ref()
         .expect("No HTML content captured");
 
-    // Look for link tags with href matching the pattern
     assert!(
         html.contains("/assets/") || html.contains("/assets/index-"),
         "Should contain CSS asset references"

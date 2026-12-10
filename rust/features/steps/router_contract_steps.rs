@@ -733,7 +733,6 @@ fn start_fake_forge(world: &mut KanbusWorld) -> String {
             while !stop_thread.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
-                        // Accepted sockets inherit the listener's non-blocking mode on macOS.
                         let _ = stream.set_nonblocking(false);
                         let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
                         let mut request = Vec::new();
@@ -1729,7 +1728,6 @@ fn given_package_ready_again(world: &mut KanbusWorld, issue: String) {
     ensure_routed_issue(world, &issue, "blocked");
     let mut record = load_issue(world, &issue);
     record.status = "open".to_string();
-    // A human's status change is newer than the router's last lifecycle event.
     record.updated_at = Utc::now();
     write_issue_fixture(world, &record);
 }
@@ -1970,7 +1968,6 @@ fn then_created_pull_request(world: &mut KanbusWorld, issue: String) {
 
 #[then("the command should stay running until stopped")]
 fn then_watch_still_running(world: &mut KanbusWorld) {
-    // A Git-backed startup claim waits through its configured contention window.
     let deadline = std::time::Instant::now() + Duration::from_secs(15);
     loop {
         if local_router_state(world)["watch_pid"]

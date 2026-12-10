@@ -425,7 +425,6 @@ def when_autostart_mosquitto(context: object) -> None:
     startup = ensure_mosquitto(endpoint)
     context.mosquitto_startup = startup
     if startup is not None:
-        # allow broker.json to flush
         time.sleep(0.1)
 
 
@@ -468,7 +467,6 @@ def when_subscriber_sends_invalid_json(context: object) -> None:
 
 @then("the broker should remain running")
 def then_broker_remains_running(context: object) -> None:
-    # Give the thread a moment to process or crash
     time.sleep(0.1)
     assert context.uds_thread.is_alive()
 
@@ -479,7 +477,6 @@ def given_config_broker_disabled(context: object) -> None:
     root = context.working_directory
     config_path = root / "project" / "config.yaml"
     if not config_path.exists():
-        # Re-use common steps if possible, or just generate it.
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text("project_key: kanbus\nrealtime:\n  broker: off\n")
     else:

@@ -30,7 +30,6 @@ PRIORITY_COLORS = {
     4: "white",
 }
 
-# Temporary type color mapping; will be replaced with config-driven values.
 TYPE_COLORS = {
     "epic": "magenta",
     "initiative": "bright_magenta",

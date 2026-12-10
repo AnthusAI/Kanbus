@@ -382,7 +382,6 @@ def test_validate_hooks_reports_all_validation_problems(
 def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Globally disabled
     monkeypatch.setattr(hooks, "hooks_globally_disabled", lambda _no_hooks: True)
     hooks.run_lifecycle_hooks(
         root=tmp_path,
@@ -394,7 +393,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
 
     monkeypatch.setattr(hooks, "hooks_globally_disabled", lambda _no_hooks: False)
 
-    # Config disabled
     monkeypatch.setattr(
         hooks,
         "_hook_configuration_from_context",
@@ -408,7 +406,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
         beads_mode=False,
     )
 
-    # Beads mode blocked
     monkeypatch.setattr(
         hooks,
         "_hook_configuration_from_context",
@@ -422,7 +419,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
         beads_mode=True,
     )
 
-    # Blocking failure on before/mutating event raises.
     cfg = _hooks_config(before={HookEvent.ISSUE_CREATE.value: [_hook("b1", ["echo"])]})
     monkeypatch.setattr(
         hooks,
@@ -545,7 +541,6 @@ def test_run_policy_guidance_provider_all_paths(
 ) -> None:
     issue = build_issue("kanbus-1")
 
-    # No-op cases.
     hooks._run_policy_guidance_provider(
         project_root=Path("/repo"),
         context=None,
@@ -630,7 +625,6 @@ def test_parse_and_path_and_now_helpers() -> None:
 def test_validate_hooks_path_executable_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cover branch where executable is a path and exists.
     script = tmp_path / "bin" / "hook.sh"
     script.parent.mkdir(parents=True)
     script.write_text("echo ok", encoding="utf-8")

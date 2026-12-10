@@ -152,7 +152,6 @@ def pull_dependabot_from_github(
                     existing = read_issue_from_file(issue_path)
                     issue = issue.model_copy(update={"created_at": existing.created_at})
                 except Exception:
-                    # Keep pull flow best-effort; continue while surfacing failure details.
                     LOGGER.exception(
                         "Failed to preserve created_at from existing issue at %s",
                         issue_path,

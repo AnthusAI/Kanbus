@@ -74,7 +74,6 @@ def test_build_dependency_tree_and_depth_and_cycles(
     assert tree.identifier == "a"
     assert tree.dependencies[0].identifier == "b"
     assert tree.dependencies[0].dependencies[0].identifier == "c"
-    # cycle returns node with no children
     assert tree.dependencies[0].dependencies[0].dependencies[0].dependencies == []
 
     depth_limited = dependency_tree.build_dependency_tree(Path("/repo"), "a", 1)

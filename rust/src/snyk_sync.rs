@@ -78,13 +78,11 @@ pub fn pull_from_snyk(
 
     let min_priority = severity_to_priority(&snyk_config.min_severity);
 
-    // Resolve repo filter: use config value or auto-detect from git remote
     let repo_filter = snyk_config
         .repo
         .clone()
         .or_else(|| detect_repo_from_git(root));
 
-    // Fetch projects map: project_id → target_file name (filtered to this repo)
     let project_map = fetch_snyk_projects(&snyk_config.org_id, &token, repo_filter.as_deref())?;
 
     let issue_types = ["package_vulnerability", "code"];
@@ -98,13 +96,11 @@ pub fn pull_from_snyk(
         project_map.keys().cloned().collect(),
     )?;
 
-    // Resolve or auto-create the parent epic(s) after we know which categories exist.
     let mut all_existing = list_issue_identifiers(&issues_dir)?;
 
     let snyk_key_index = build_snyk_key_index(&all_existing, &issues_dir);
     let file_task_index = build_file_task_index(&all_existing, &issues_dir);
 
-    // Group vulnerabilities by target_file, deduplicating by (project_id, key).
     let mut file_to_vulns: BTreeMap<(String, String), Vec<&Value>> = BTreeMap::new();
     let mut has_code = false;
     let mut has_dependency = false;
@@ -178,7 +174,6 @@ pub fn pull_from_snyk(
             .cloned()
             .or_else(|| epic_ids.get("dependency").cloned())
             .unwrap_or_else(|| epic_ids.values().next().cloned().unwrap_or_default());
-        // Highest priority (lowest number) among this file's vulnerabilities
         let file_priority = file_vulns
             .iter()
             .map(|v| {
@@ -190,7 +185,6 @@ pub fn pull_from_snyk(
             .min()
             .unwrap_or(3);
 
-        // Resolve or create a task for this file
         let task_id = resolve_file_task(
             &issues_dir,
             project_key,
@@ -205,7 +199,6 @@ pub fn pull_from_snyk(
             &mut all_existing,
         )?;
 
-        // Create/update sub-tasks for each vulnerability in this file
         for vuln in file_vulns {
             let snyk_key = vuln_key(vuln);
 
@@ -816,7 +809,6 @@ fn fetch_v1_enrichment(
             .map_err(|e| KanbusError::IssueOperation(format!("Snyk v1 request failed: {e}")))?;
 
         if !response.status().is_success() {
-            // Non-fatal: skip this project if v1 call fails
             continue;
         }
 
@@ -1254,7 +1246,6 @@ fn map_snyk_to_kanbus(
             .as_bool()
             .unwrap_or(false);
 
-        // Get exact fixed version from v1 if available
         let fixed_in: Vec<String> = v1
             .and_then(|v| v["fixInfo"]["fixedIn"].as_array())
             .map(|arr| {

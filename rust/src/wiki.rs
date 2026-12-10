@@ -1385,7 +1385,6 @@ mod tests {
     /// (a `&[u8]` slice) which never panics on byte boundaries.
     #[test]
     fn code_excluded_ranges_handles_multibyte_utf8() {
-        // Content with an em-dash before a code fence — this is the panic case.
         let content = "# Title — Heading\n\n```\ncode\n```\n";
         let ranges = markdown_code_excluded_ranges(content);
         assert!(!ranges.is_empty(), "should detect the code fence");

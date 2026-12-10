@@ -482,7 +482,6 @@ mod tests {
             CredentialSource::ProjectFile
         );
 
-        // Process env set and matches congregation file.
         fs::write(
             home_dir.path().join(".kanbus.env"),
             "KANBUS_TEST_RESOLVE_VAR=congregation-value\n",
@@ -511,7 +510,6 @@ mod tests {
             CredentialSource::ProjectFile
         );
 
-        // Process env set to something matching neither file.
         process_value = Some("shell-value".to_string());
         assert_eq!(
             classify_api_key_source(
@@ -523,7 +521,6 @@ mod tests {
             CredentialSource::ProcessEnv
         );
 
-        // No repository root at all, env set.
         assert_eq!(
             classify_api_key_source(
                 &congregation_path,

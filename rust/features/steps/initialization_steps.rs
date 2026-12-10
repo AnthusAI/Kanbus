@@ -341,7 +341,6 @@ impl Drop for KanbusWorld {
         if let Some(tx) = self.fake_jira_shutdown_tx.take() {
             let _ = tx.send(());
         }
-        // Restore explicitly-unset vars first so their recorded original values win.
         let explicitly_unset: std::collections::HashSet<String> = self
             .jira_unset_env_vars
             .iter()

@@ -493,7 +493,6 @@ pub fn validate_project_configuration(configuration: &ProjectConfiguration) -> V
         ));
     }
 
-    // Validate that all workflow states exist in statuses
     for (workflow_name, workflow) in &configuration.workflows {
         for (from_status, transitions) in workflow {
             if !valid_statuses.contains(from_status) {
