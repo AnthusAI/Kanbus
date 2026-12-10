@@ -170,21 +170,6 @@ def test_load_override_configuration_handles_missing_invalid_and_non_mapping(
         raise AssertionError("expected ConfigurationError")
 
 
-def test_validate_canonical_config_overrides_rejects_hierarchy_override(
-    tmp_path: Path,
-) -> None:
-    cfg = tmp_path / "kanbus.yml"
-    cfg.write_text("project_key: k\n", encoding="utf-8")
-    try:
-        config_loader._validate_canonical_config_overrides(
-            cfg, {"hierarchy": ["epic", "task"]}
-        )
-    except config_loader.ConfigurationError as error:
-        assert "hierarchy is fixed" in str(error)
-    else:
-        raise AssertionError("expected ConfigurationError")
-
-
 def test_apply_environment_overrides_populates_nested_realtime_overlay(
     monkeypatch,
 ) -> None:

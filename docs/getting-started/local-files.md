@@ -145,11 +145,9 @@ Kanbus's own guidance covers only the board. How your team writes specifications
 
 ## Optional: a private board next to the shared one
 
-```bash
-kbs init --local
-```
+Run `kbs init --local` in place of `kbs init`, at the start, to add a `project-local/` folder. If the project is already initialized, create the folder by creating an issue with `kbs create --local`; the command adds it when it is missing.
 
-This adds `project-local/`, which is gitignored, for personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
+`project-local/` is gitignored and holds personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
 
 ## Optional: require a minimum CLI version
 

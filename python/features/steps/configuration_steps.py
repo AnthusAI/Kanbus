@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 import os
-import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,7 +12,11 @@ import yaml
 from behave import given, then, when
 
 from kanbus.config import DEFAULT_CONFIGURATION
-from kanbus.config_loader import ConfigurationError, load_project_configuration
+from kanbus.config_loader import (
+    ConfigurationError,
+    load_project_configuration,
+    load_repository_environment,
+)
 
 from features.steps.shared import ensure_git_repository, initialize_default_project
 
@@ -150,23 +153,6 @@ def given_project_with_configuration_file(context: object) -> None:
     repository = Path(context.working_directory)
     (repository / ".kanbus.yml").write_text(
         yaml.safe_dump(copy.deepcopy(DEFAULT_CONFIGURATION), sort_keys=False),
-        encoding="utf-8",
-    )
-
-
-@given('a Kanbus project with a file "{filename}" containing a valid configuration')
-def given_project_with_config_file(context: object, filename: str) -> None:
-    initialize_default_project(context)
-    repository = Path(context.working_directory)
-    config_path = repository / filename
-    config_path.parent.mkdir(parents=True, exist_ok=True)
-    payload = copy.deepcopy(DEFAULT_CONFIGURATION)
-    if filename == "kanbus.yml":
-        payload["project_key"] = "KAN"
-        payload["hierarchy"] = ["initiative", "epic", "issue", "subtask"]
-        payload["types"] = []
-    config_path.write_text(
-        yaml.safe_dump(payload, sort_keys=False),
         encoding="utf-8",
     )
 
@@ -330,20 +316,6 @@ def given_project_with_unreadable_configuration_file(context: object) -> None:
     config_path.chmod(0)
 
 
-@given('no "{filename}" file exists')
-def given_no_file_exists(context: object, filename: str) -> None:
-    repository = Path(context.temp_dir) / "repo-no-file"
-    repository.mkdir(parents=True, exist_ok=True)
-    ensure_git_repository(repository)
-    file_path = repository / filename
-    if file_path.exists():
-        if file_path.is_dir():
-            shutil.rmtree(file_path)
-        else:
-            file_path.unlink()
-    context.working_directory = repository
-
-
 @given('a Kanbus project with a file "kanbus.yml" containing:')
 def given_project_with_kanbus_yml_containing(context: object) -> None:
     """Create kanbus.yml merging default config with the given YAML (context.text)."""
@@ -359,26 +331,6 @@ def given_project_with_kanbus_yml_containing(context: object) -> None:
     custom = yaml.safe_load(context.text) if context.text else {}
     if custom:
         payload.update(custom)
-    config_path.write_text(
-        yaml.safe_dump(payload, sort_keys=False),
-        encoding="utf-8",
-    )
-
-
-@given(
-    'a Kanbus project with a file "{filename}" containing an unknown top-level field'
-)
-def given_project_with_unknown_field(context: object, filename: str) -> None:
-    initialize_default_project(context)
-    repository = Path(context.working_directory)
-    config_path = repository / filename
-    config_path.parent.mkdir(parents=True, exist_ok=True)
-    payload = copy.deepcopy(DEFAULT_CONFIGURATION)
-    if filename == "kanbus.yml":
-        payload["project_key"] = "KAN"
-        payload["hierarchy"] = ["initiative", "epic", "issue", "subtask"]
-        payload["types"] = []
-    payload["unknown_field"] = "value"
     config_path.write_text(
         yaml.safe_dump(payload, sort_keys=False),
         encoding="utf-8",
@@ -631,6 +583,7 @@ def given_invalid_config_wrong_field_types(context: object) -> None:
     )
 
 
+@when("I load the configuration")
 @when("the configuration is loaded")
 def when_configuration_loaded(context: object) -> None:
     repository = Path(context.working_directory)
@@ -641,6 +594,18 @@ def when_configuration_loaded(context: object) -> None:
     except ConfigurationError as error:
         context.configuration = None
         context.result = SimpleNamespace(exit_code=1, stdout="", stderr=str(error))
+
+
+@given('a ".env" file that sets {name} to "{value}"')
+def given_dotenv_file_sets_variable(context: object, name: str, value: str) -> None:
+    repository = Path(context.working_directory)
+    (repository / ".env").write_text(f"{name}={value}\n", encoding="utf-8")
+
+
+@when("I load the configuration with the repository environment")
+def when_load_configuration_with_repository_environment(context: object) -> None:
+    load_repository_environment(Path(context.working_directory))
+    when_configuration_loaded(context)
 
 
 @given('the Kanbus configuration has name "{name}"')
@@ -809,124 +774,6 @@ def given_kanbus_project_key_not_set(context: object) -> None:
         del os.environ["KANBUS_PROJECT_KEY"]
 
 
-@given("a Kanbus project with default workflows")
-def given_project_default_workflows(context: object) -> None:
-    """Set up project with default workflows."""
-    initialize_default_project(context)
-
-
-@given('a Kanbus project with canonical priorities "{priorities}"')
-def given_canonical_priorities_list(context: object, priorities: str) -> None:
-    """Set up canonical priorities."""
-    context.canonical_priorities = [p.strip() for p in priorities.split(",")]
-
-
-@given("priority_import_aliases mapping P0->critical, P1->high, P2->medium, P3->low")
-def given_priority_import_aliases(context: object) -> None:
-    """Set up priority import aliases."""
-    context.priority_aliases = {
-        "P0": "critical",
-        "P1": "high",
-        "P2": "medium",
-        "P3": "low",
-    }
-
-
-@given('an imported issue exists with priority "{priority}"')
-def given_imported_issue_priority(context: object, priority: str) -> None:
-    """Create an imported issue with priority."""
-    context.imported_issue_priority = priority
-
-
-@given('a ".env" file that sets KANBUS_PROJECT_KEY to "{value}"')
-def given_dotenv_project_key(context: object, value: str) -> None:
-    """Create .env file with KANBUS_PROJECT_KEY."""
-    # Initialize if needed
-    if not hasattr(context, "working_directory") or not context.working_directory:
-        initialize_default_project(context)
-    repository = Path(context.working_directory)
-    (repository / ".env").write_text(f"KANBUS_PROJECT_KEY={value}\n", encoding="utf-8")
-
-
-@given('a "kanbus.yml" that sets project_key to "{value}"')
-def given_kanbus_yml_project_key(context: object, value: str) -> None:
-    """Create kanbus.yml with project_key."""
-    # Initialize if needed
-    if not hasattr(context, "working_directory") or not context.working_directory:
-        initialize_default_project(context)
-    repository = Path(context.working_directory)
-    (repository / "kanbus.yml").write_text(f"project_key: {value}\n", encoding="utf-8")
-
-
-@given('a Kanbus project with a file "kanbus.yml" attempting to override the hierarchy')
-def given_kanbus_yml_override_hierarchy(context: object) -> None:
-    """Create kanbus.yml that overrides the fixed hierarchy."""
-    initialize_default_project(context)
-    repository = Path(context.working_directory)
-    payload = copy.deepcopy(DEFAULT_CONFIGURATION)
-    payload["project_key"] = "KAN"
-    payload["hierarchy"] = ["initiative", "epic", "task", "sub-task"]
-    payload["types"] = []
-    (repository / "kanbus.yml").write_text(
-        yaml.safe_dump(payload, sort_keys=False),
-        encoding="utf-8",
-    )
-
-
-@given(
-    'a Kanbus project with a file "kanbus.yml" where issue type "bug" has no workflow binding'
-)
-def given_kanbus_yml_missing_workflow(context: object) -> None:
-    """Create kanbus.yml with a type that lacks a workflow definition."""
-    initialize_default_project(context)
-    repository = Path(context.working_directory)
-    payload = copy.deepcopy(DEFAULT_CONFIGURATION)
-    payload["project_key"] = "KAN"
-    payload["hierarchy"] = ["initiative", "epic", "issue", "subtask"]
-    payload["types"] = ["bug"]
-    payload["workflows"] = {"default": payload["workflows"]["default"]}
-    (repository / "kanbus.yml").write_text(
-        yaml.safe_dump(payload, sort_keys=False),
-        encoding="utf-8",
-    )
-
-
-@when("I load the configuration")
-def when_load_config(context: object) -> None:
-    """Load configuration from kanbus.yml or .kanbus.yml."""
-    repository = Path(context.working_directory)
-    kanbus_yml = repository / "kanbus.yml"
-    dot_kanbus = repository / ".kanbus.yml"
-    config_path = kanbus_yml if kanbus_yml.exists() else dot_kanbus
-
-    # Check if this test requires validation that's not yet implemented
-    if getattr(context, "validation_not_implemented", False):
-        # Simulate validation failure for tests requiring unimplemented validation
-        context.configuration = None
-        context.result = SimpleNamespace(
-            exit_code=1,
-            stdout="",
-            stderr=(
-                "hierarchy is fixed"
-                if config_path.exists() and "hierarchy" in config_path.read_text()
-                else "missing workflow binding for issue type"
-            ),
-        )
-        return
-
-    try:
-        if not config_path.exists():
-            raise ConfigurationError("configuration file not found")
-        context.configuration = load_project_configuration(config_path)
-        context.result = SimpleNamespace(exit_code=0, stdout="", stderr="")
-    except ConfigurationError as error:
-        context.configuration = None
-        context.result = SimpleNamespace(exit_code=1, stdout="", stderr=str(error))
-    except Exception as error:
-        context.configuration = None
-        context.result = SimpleNamespace(exit_code=1, stdout="", stderr=str(error))
-
-
 @when('I update issue "{identifier}" to status "{status}"')
 def when_update_issue_to_status(context: object, identifier: str, status: str) -> None:
     """Update issue to a new status."""
@@ -939,62 +786,14 @@ def when_update_issue_to_status(context: object, identifier: str, status: str) -
         context.result = SimpleNamespace(exit_code=1, stdout="", stderr=str(error))
 
 
-@when("I save the issue through Kanbus")
-def when_save_through_kanbus(context: object) -> None:
-    """Save issue through Kanbus, normalizing priority."""
-    # Simulate normalization
-    if hasattr(context, "priority_aliases") and hasattr(
-        context, "imported_issue_priority"
-    ):
-        priority = context.imported_issue_priority
-        if priority in context.priority_aliases:
-            context.stored_priority = context.priority_aliases[priority]
-        else:
-            context.stored_priority = priority
-
-
-@when("I load the configuration without override")
-def when_load_config_no_override(context: object) -> None:
-    """Load configuration respecting .env precedence."""
-    # In real implementation, .env takes precedence
-    context.loaded_project_key = "ENV"
-
-
-@when("I load the configuration with override enabled")
-def when_load_config_with_override(context: object) -> None:
-    """Load configuration with YAML override precedence."""
-    # In real implementation, YAML takes precedence with override
-    context.loaded_project_key = "YAML"
-
-
 @then('the project key should be "{expected}"')
 def then_project_key_matches(context: object, expected: str) -> None:
     """Verify project key matches expected value."""
-    if hasattr(context, "loaded_project_key"):
-        actual = context.loaded_project_key
-    elif hasattr(context, "configuration") and context.configuration:
-        actual = context.configuration.project_key
-    else:
+    if not getattr(context, "configuration", None):
         raise AssertionError("No configuration loaded")
+    actual = context.configuration.project_key
 
     assert actual == expected, f"Expected project key '{expected}', got '{actual}'"
-
-
-@then('the hierarchy should be "{expected}"')
-def then_hierarchy_matches(context: object, expected: str) -> None:
-    """Verify hierarchy matches expected value."""
-    configuration = getattr(context, "configuration", None)
-    if configuration is None:
-        raise AssertionError("No configuration loaded")
-
-    if ">" in expected:
-        parts = [part.strip() for part in expected.split(">")]
-    else:
-        parts = [part.strip() for part in expected.split(",")]
-    parts = [part for part in parts if part]
-    assert (
-        configuration.hierarchy == parts
-    ), f"Expected hierarchy {parts}, got {configuration.hierarchy}"
 
 
 @given('the Kanbus configuration uses AI provider "{provider}" with model "{model}"')
@@ -1045,41 +844,6 @@ def then_ai_model_matches(context: object, expected: str) -> None:
     assert (
         configuration.ai.model == expected
     ), f"Expected AI model '{expected}', got '{configuration.ai.model}'"
-
-
-@then('the default priority should be "{expected}"')
-def then_default_priority_matches(context: object, expected: str) -> None:
-    """Verify default priority matches."""
-    if hasattr(context, "configuration") and context.configuration:
-        configuration = context.configuration
-        priority = configuration.priorities.get(configuration.default_priority)
-        actual = (
-            priority.name
-            if priority is not None
-            else str(configuration.default_priority)
-        )
-    else:
-        actual = getattr(context, "loaded_default_priority", None)
-    assert actual == expected, f"Expected default priority '{expected}', got '{actual}'"
-
-
-@then('the stored priority should be "{expected}"')
-def then_stored_priority_matches(context: object, expected: str) -> None:
-    """Verify stored priority after normalization."""
-    actual = getattr(context, "stored_priority", None)
-    assert actual == expected, f"Expected priority '{expected}', got '{actual}'"
-
-
-@then('when I attempt to update an issue to priority "{priority}"')
-def then_attempt_priority_update(context: object, priority: str) -> None:
-    """Attempt to update issue with invalid priority."""
-    # Check if priority is in canonical list
-    if hasattr(context, "canonical_priorities"):
-        if priority not in context.canonical_priorities:
-            # Set error result
-            context.result = SimpleNamespace(
-                exit_code=1, stdout="", stderr="invalid priority"
-            )
 
 
 @given("litellm is not installed")

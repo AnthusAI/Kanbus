@@ -78,7 +78,6 @@ def load_project_configuration(path: Path) -> ProjectConfiguration:
         raise ConfigurationError("configuration file not found")
 
     data = _load_configuration_data(path)
-    _validate_canonical_config_overrides(path, data)
     override = _load_override_configuration(path.parent / ".kanbus.override.yml")
     # Nested defaults are mutated by normalization and environment overrides;
     # keep each loaded project isolated from the process-wide template.
@@ -331,15 +330,6 @@ def load_dotenv_file(path: Path) -> None:
 
 def _load_dotenv(path: Path) -> None:
     load_dotenv_file(path)
-
-
-def _validate_canonical_config_overrides(path: Path, data: dict) -> None:
-    if path.name != "kanbus.yml":
-        return
-    if "hierarchy" in data:
-        canonical = ["initiative", "epic", "issue", "subtask"]
-        if data["hierarchy"] != canonical:
-            raise ConfigurationError("hierarchy is fixed")
 
 
 def _validate_type_workflow_bindings(
