@@ -14,9 +14,17 @@
     "needs-owner-decision"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "ea046f40-23bd-4ed0-8805-ff253a320392",
+      "author": "unknown",
+      "text": "Owner decision (Ryan, 2026-12-10): approved the recommended option (a), per-clone opt-in recorded outside the repository. Remove the needs-owner-decision label when starting.",
+      "created_at": "2026-12-10T20:32:15.557036499Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:55.587417829Z",
-  "updated_at": "2026-12-10T20:16:55.666633075Z",
+  "updated_at": "2026-12-10T20:32:15.557926150Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
