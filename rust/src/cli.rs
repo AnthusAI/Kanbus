@@ -104,7 +104,7 @@ use crate::wiki_markus::convert_wiki_markdown_to_html;
   kbs close <id> --comment \"Summary\"            close an issue with a comment
 
 Issue types:  initiative > epic > story / task / bug > sub-task
-Statuses:     open  in_progress  blocked  done  closed
+Statuses:     backlog  open  in_progress  blocked  closed
 Priorities:   0=critical  1=high  2=medium(default)  3=low  4=trivial"
 )]
 pub struct Cli {

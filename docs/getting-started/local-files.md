@@ -1,5 +1,7 @@
 # Local files
 
+**Status: Stable.** This is how Kanbus is used every day.
+
 In this setup the board is a folder in your repository. The CLI reads and writes it directly, the console serves it on your machine, and nothing leaves the machine until you push. Start here even if you plan to share the board later: the [files in the cloud](cloud-files.md) guide picks up where this one ends.
 
 You need Git and one Kanbus CLI. See [Install the CLI](../GETTING_STARTED.md#install-the-cli).

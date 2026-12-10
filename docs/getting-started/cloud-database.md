@@ -1,5 +1,7 @@
 # S3 and DynamoDB in the cloud
 
+**Status: Preview.** The API and its storage work, but the CLI and the local console cannot read a board stored in S3, and the deployment steps below are manual.
+
 In this setup there is no git repository behind the board. The Kanbus API service runs as an AWS Lambda function and stores the board in a private S3 bucket, with a DynamoDB table as a query index. A web application signs users in and renders the board with the shared Kanbus UI. This is how you put a Kanbus board inside a product, for people who will never run `kbs`.
 
 ```mermaid
@@ -21,12 +23,16 @@ The service is in `services/kanbus-api`. Its full contract is in the [service RE
 
 ## What the API supports today
 
-- Create, read, update, and delete issues; add comments; read an issue's event history.
+- Create, read, update, and delete issues; add comments; read an issue's event history, which stays readable after an issue is deleted.
+- Set a parent and add or remove dependency links. A missing parent or a forbidden hierarchy is rejected, and deleting an issue is refused while other issues still reference it as a parent or dependency; a hierarchical issue with no children can be deleted.
 - Filter by project, type, status, assignee, label, parent, text search, and custom fields.
 - Optimistic concurrency: every edit sends the revision it last read and fails with a conflict if someone changed the issue in between.
 - Safe retries: every write carries an operation id, and repeating it does not apply the change twice.
+- Many tenants and boards in one deployment. Each board is addressed as `/{tenant}/{project}/api/...`, a Cognito group `kanbus:<tenant>/<project>` grants one board and `kanbus:<tenant>/*` grants a whole tenant, and a new board needs no redeploy. A cross-board list covers up to 8 named boards in one query.
+- Service callers. A trusted backend in the same AWS account can call the API with signed requests under a mapped IAM role instead of a user token, and a role marked as delegating records the acting user or bot on each write.
+- Board lifecycle for provisioning roles: provision a board with the default or a custom configuration, archive it (hidden from members, read-only for provisioning services), restore it, and purge it once archived.
 
-It does not yet support setting or changing parents, dependency links, or deleting issues that have children. Projects with policy files or lifecycle hooks configured are refused rather than run without them. A deployment serves at most 8 projects, and a single query may consider at most 1,000 issues, so large boards need narrow filters.
+Projects with policy files or lifecycle hooks configured are refused rather than run without them. A single query may consider at most 1,000 issues, so large boards need narrow filters. The scenarios in [`services/kanbus-api/features/writable_api.feature`](https://github.com/AnthusAI/Kanbus/blob/main/services/kanbus-api/features/writable_api.feature) are the specification for every statement here.
 
 ## 1. Try the API on your machine
 
