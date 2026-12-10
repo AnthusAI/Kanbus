@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "03c35155-cc86-4a9c-921d-f6722c929cc7",
+  "issue_id": "kbs-547120e9-4012-4b89-b27f-80d34058b5da",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:57.183Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Website: correct product claims that no longer match kbs 0.41.0",
+    "description": "Repository: AnthusAI/Kanbus-web (content under `content/`). The site builds cleanly, but several pages describe the product inaccurately.\n\nEvidence:\n- Hosted board that was removed: `content/ways-to-run/files-in-the-cloud.md:14-17,65,69,75`, `content/use-cases/board-for-stakeholders.md` (whole page), `content/index.md:49`, `content/pricing.md:45` describe deploying `infra/cloud`, a push webhook and Cognito attributes. `infra/cloud` does not exist in Kanbus (`python/CHANGELOG.md:50-56` records its removal). The runbook link to `docs/CLOUD_CONSOLE_RUNTIME.md` (`files-in-the-cloud.md:69`) is a 404.\n- `content/ways-to-run/s3-and-dynamodb.md:32,41` uses `KANBUS_NAMESPACE` and a single Cognito group; `services/kanbus-api/README.md:126,161-166` says these were replaced by `KANBUS_TENANT`, `KANBUS_PROJECT` and `kanbus:<tenant>/<project>` groups. `:21` and `content/use-cases/board-in-your-product.md:22` say parents and dependencies are refused; the API spec supports them. The page omits the per-query limits and that `@kanbus/ui` is not on npm.\n- `content/docs/commands.md:3` and `content/architecture.md:34`: \"every command accepts --json\" (false; only about seven do).\n- `content/features/kanban-board.md:27,43-44` and `content/features/vscode-plugin.md:32` say the console cannot comment or change status; it can (`features/console/issue_write_controls.feature`, `rust/src/bin/console_local.rs:432-434`).\n- `content/features/git-native-storage.md:59` says the daemon starts on demand and is disabled with `KANBUS_NO_DAEMON=1`; it is opt-in via `KANBUS_DAEMON=1`. `:18-20,41` shows file names like `kanbus-a1b2c3.json`; real file names are full UUIDs.\n- `content/ways-to-run/local-files.md:82` and `content/docs/commands.md:41` say `kbs commit` commits `project/issues/` only; it also commits `project/events/` (`rust/src/issue_commit.rs:33-34`).\n- `content/features/realtime-collaboration.md:28` says \"no exclusive task claiming\" while `files-in-the-cloud.md:74` recommends `kbs coordination` for that.\n- Status labels are \"Available now / Preview / Preview\" (`web/projection.json:44-47`) versus the product README's \"Stable / Early / Preview\".\n- `content/features/pluggable-methodologies.md:82-83` links to `develop`; all other links target `main`.\n- `content/index.md:102` shows only the Apple Silicon archive; Windows and Linux binaries exist.\n\nChange: rewrite or remove the hosted-board step and the stakeholders use case to match what ships; update the S3 and DynamoDB page from `services/kanbus-api/README.md` and `writable_api.feature`; correct each remaining item; align status labels with the product README. Where the product docs are also wrong (the `--json` claim, the cloud-database guide), follow the corrected product docs.\n\nDone when: every command and configuration name on the site exists in 0.41.0, and a link check of outbound GitHub links returns no 404.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "website"
+    ]
+  }
+}

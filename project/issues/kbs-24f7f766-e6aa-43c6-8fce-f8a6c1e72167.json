@@ -1,0 +1,24 @@
+{
+  "id": "kbs-24f7f766-e6aa-43c6-8fce-f8a6c1e72167",
+  "title": "Add contributor basics: pull request template, code of conduct, roadmap, platform support statement",
+  "description": "Things an outside contributor or evaluator looks for and does not find.\n\nEvidence (searched the repository root and `.github/`): no `CODE_OF_CONDUCT.md`, no pull request template, no ROADMAP or public statement of direction, no GOVERNANCE note; CODEOWNERS is one team; the VS Code extension is at 0.1.0 with no install instructions; no uninstall documentation; no export command (CSV or JSON) and no statement that it is out of scope; `rust/src/router.rs` is 11,057 lines and `rust/src/cli.rs` 5,602 (workspace split kbs-08a2d17c is open).\n\nChange: add a pull request template that mirrors the checklist in CONTRIBUTING.md (specs first, both implementations, parity); add a standard code of conduct; add a short ROADMAP.md that lists the open initiatives and what is explicitly out of scope (attachments, estimates, export, internationalization) so the gaps read as decisions; add supported platforms and an uninstall section to the docs. Do not start the workspace split here; it has its own issue.\n\nDone when: the files exist and are linked from README and CONTRIBUTING.md.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "docs",
+    "community"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:16:56.986075065Z",
+  "updated_at": "2026-12-10T20:16:57.050737904Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
