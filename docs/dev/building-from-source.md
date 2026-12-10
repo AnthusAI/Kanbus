@@ -87,7 +87,7 @@ Run locally:
 
 ```bash
 python tools/build_rust_release.py
-python tools/run_beads_interop_suite.py --bd-binary "$(command -v bd)" --rust-binary rust/target/release/kanbusr
+python tools/run_beads_interop_suite.py --bd-binary "$(command -v bd)" --rust-binary rust/target/release/kbs
 ```
 
 CI runs this suite in the `beads-interop` job after the standard quality gates.
@@ -108,8 +108,8 @@ Rust publish guardrails:
 ## Prebuilt Binaries
 
 Release artifacts include:
-- `kbs` (symlink to `kanbusr`): CLI for issue management (create, list, update, close, comment, etc.)
-- `kbsc` (symlink to `kanbus-console`): Web UI server for realtime kanban board visualization
+- `kbs`: CLI for issue management (create, list, update, close, comment, etc.)
+- `kbsc`: Web UI server for realtime kanban board visualization
 
 The console server provides a React-based UI with Server-Sent Events for live updates. Run it locally with:
 

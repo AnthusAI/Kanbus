@@ -43,7 +43,7 @@ Kanbus records an append-only event log under `project/events/` (and `project-lo
 We benchmarked end-to-end “list all beads” latency using the Beads project itself as real-world data:
 
 - Dataset: cloned `beads` repository into `tmp/beads`, normalized `.beads/issues.jsonl`, and converted 836 issues into `project/issues/*.json`.
-- Commands (5 runs each, cache cleared between runs): `bd --no-daemon list`; `python -m kanbus.cli --beads list`; `kanbusr --beads list`; `python -m kanbus.cli list`; `kanbusr list`.
+- Commands (5 runs each, cache cleared between runs): `bd --no-daemon list`; `python -m kanbus.cli --beads list`; `kbs --beads list`; `python -m kanbus.cli list`; `kanbusr list`.
 - Metric: wall-clock time from process start to completed output.
 
 The results show that fast listing does not require a SQLite sidecar. Kanbus streams directly from JSON files while matching or beating the SQLite-backed Beads path, removing an entire class of synchronization failures and simplifying the mental model for operators and contributors.

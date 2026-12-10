@@ -129,7 +129,7 @@ fn blocking_get(url: &str) -> Result<(u16, String), String> {
     .map_err(|_| "thread panicked".to_string())?
 }
 
-#[given("I have the kanbus-console binary with embedded assets")]
+#[given("I have the kbsc binary with embedded assets")]
 async fn given_kanbus_console_binary_with_embedded_assets(world: &mut KanbusWorld) {
     // Set working directory to repo root if not already set.
     if world.working_directory.is_none() {

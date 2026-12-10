@@ -8,12 +8,12 @@ from pathlib import Path
 from behave import given, then, when
 
 
-@given("I have the kanbus-console binary with embedded assets")
+@given("I have the kbsc binary with embedded assets")
 def given_console_binary_with_assets(context: object) -> None:
-    """Check that the kanbus-console binary exists with embedded assets."""
+    """Check that the kbsc binary exists with embedded assets."""
     # For testing purposes, we'll assume the binary exists
     # In a real scenario, this would check for the actual binary
-    context.console_binary = "kanbus-console"
+    context.console_binary = "kbsc"
     context.has_embedded_assets = True
 
 
