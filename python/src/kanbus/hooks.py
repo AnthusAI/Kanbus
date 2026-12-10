@@ -17,11 +17,7 @@ from typing import Any, Protocol
 import click
 
 from kanbus.config_loader import ConfigurationError
-from kanbus.hook_trust import (
-    hooks_are_trusted,
-    trust_repository_hooks,
-    untrust_repository_hooks,
-)
+from kanbus.hook_trust import hooks_are_trusted
 from kanbus.models import HookDefinition, HooksConfiguration, IssueData
 from kanbus.project_context import ProjectContext
 
