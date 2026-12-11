@@ -49,7 +49,7 @@ sudo mv kbs kbsc /usr/local/bin/
 kbs --version
 ```
 
-Prebuilt binaries cover Linux x86_64 and macOS (Apple Silicon and Intel). Other platforms can use the Python CLI or `cargo install`.
+Prebuilt binaries are published for Linux, macOS (Apple Silicon and Intel) and Windows; the full Rust test suite runs on Linux only. Other platforms can use the Python CLI or `cargo install`.
 
 ### Package managers
 

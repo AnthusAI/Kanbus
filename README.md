@@ -56,6 +56,8 @@ The index daemon is opt-in: set `KANBUS_DAEMON=1` to let read-heavy commands use
 
 ## Console
 
+Prebuilt `kbs` and `kbsc` binaries are published for Linux, macOS (Apple Silicon and Intel) and Windows. The Rust test suite runs on Linux only. The Python CLI runs anywhere Python 3.11 or later does, and its install is checked on Linux, macOS and Windows.
+
 `kbsc` serves a web board for the repository you run it in, on the `console_port` from `.kanbus.yml` or `http://127.0.0.1:5174/`. Prebuilt binaries embed the frontend, and `kbs console screenshot` captures the board as a PNG. See [Getting Started](docs/GETTING_STARTED.md) for installation and `./dev.sh` for development.
 
 ## Documentation

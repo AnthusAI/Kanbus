@@ -20,7 +20,7 @@ These are deliberate decisions, not oversights:
 
 ## Supported platforms
 
-Prebuilt `kbs` and `kbsc` binaries are published for Linux x86_64, macOS Apple Silicon and macOS Intel. The Python CLI runs wherever Python 3.11 or later does, including Windows. The VS Code extension is early (version 0.1.0).
+Prebuilt `kbs` and `kbsc` binaries are published for Linux, macOS (Apple Silicon and Intel) and Windows. The full Rust test suite runs on Linux only. The Python CLI runs wherever Python 3.11 or later does. The VS Code extension is early (version 0.1.0).
 
 ## Governance
 

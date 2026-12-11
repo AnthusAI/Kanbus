@@ -235,6 +235,10 @@ jobs:
   rust-binaries:
     needs: pypi-release
     if: ${{ needs.pypi-release.outputs.release_tag != '' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.event.inputs.pypi_only != 'true') }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -293,18 +297,34 @@ jobs:
           Copy-Item "rust/target/${{ matrix.target }}/release/${{ matrix.binary }}" "dist/kbs.exe"
           Compress-Archive -Path "dist/kbs.exe" -DestinationPath "dist/kbs-${{ matrix.target }}.zip" -Force
 
+      - name: Write the checksum file
+        shell: bash
+        run: |
+          cd dist
+          sha256sum kbs-${{ matrix.target }}.${{ matrix.archive }} > kbs-${{ matrix.target }}.${{ matrix.archive }}.sha256
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/kbs-${{ matrix.target }}.${{ matrix.archive }}
+
       - name: Upload release assets
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2
         with:
           tag_name: ${{ needs.pypi-release.outputs.release_tag }}
           files: |
             dist/kbs-${{ matrix.target }}.${{ matrix.archive }}
+            dist/kbs-${{ matrix.target }}.${{ matrix.archive }}.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   console-server-binaries:
     needs: pypi-release
     if: ${{ needs.pypi-release.outputs.release_tag != '' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.event.inputs.pypi_only != 'true') }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -392,12 +412,24 @@ jobs:
           name: kbsc-${{ matrix.vscode-target }}
           path: rust/target/${{ matrix.target }}/release/${{ matrix.binary }}
 
+      - name: Write the checksum file
+        shell: bash
+        run: |
+          cd dist
+          sha256sum kbsc-${{ matrix.target }}.${{ matrix.archive }} > kbsc-${{ matrix.target }}.${{ matrix.archive }}.sha256
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/kbsc-${{ matrix.target }}.${{ matrix.archive }}
+
       - name: Upload console server assets
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2
         with:
           tag_name: ${{ needs.pypi-release.outputs.release_tag }}
           files: |
             dist/kbsc-${{ matrix.target }}.${{ matrix.archive }}
+            dist/kbsc-${{ matrix.target }}.${{ matrix.archive }}.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
