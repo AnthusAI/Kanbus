@@ -66,6 +66,7 @@ The index daemon is opt-in: set `KANBUS_DAEMON=1` to let read-heavy commands use
 - [Realtime collaboration](docs/REALTIME.md), [wiki guide](docs/WIKI_GUIDE.md), [lifecycle hooks](docs/LIFECYCLE_HOOKS.md)
 - [Agent compaction and right-now summaries](docs/AGENT_COMPACTION_RIGHT_NOW.md); run `kbs setup ai` once to store an LLM key for AI features, and see [what leaves your machine](docs/DATA_FLOW.md)
 - [Architecture](docs/ARCHITECTURE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
+- [Roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)
 
 ## Contributing
 

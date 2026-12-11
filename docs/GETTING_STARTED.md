@@ -49,6 +49,8 @@ sudo mv kbs kbsc /usr/local/bin/
 kbs --version
 ```
 
+Prebuilt binaries cover Linux x86_64 and macOS (Apple Silicon and Intel). Other platforms can use the Python CLI or `cargo install`.
+
 ### Package managers
 
 ```bash
@@ -95,3 +97,7 @@ The key goes in `~/.kanbus.env` (mode `600`). Setting `OPENAI_API_KEY` in your s
 - [Wiki guide](WIKI_GUIDE.md)
 - [Migrating from Beads](MIGRATION.md)
 - [Troubleshooting](TROUBLESHOOTING.md)
+
+## Uninstall
+
+Remove the binaries (`rm /usr/local/bin/kbs /usr/local/bin/kbsc`), or run `pip uninstall kanbus` or `cargo uninstall kanbus`. Kanbus keeps nothing outside your repositories except `~/.kanbus.env` (your LLM key) and `~/.kanbus/` (hook approvals and run files). Delete those to remove it entirely. Each repository keeps its `project/` directory and `.kanbus.yml`, which are plain files you can delete.
