@@ -1,4 +1,4 @@
-"""Guard against per-issue board reloads in ready, dep add, dep tree and move.
+"""Guard against per-issue board reloads in ready, list, show, create, dep add, dep tree and move.
 
 Generates a large board, runs each command through the Python and Rust
 command-line interfaces, and fails when a command exceeds its wall-clock
@@ -143,6 +143,21 @@ def _command_specifications() -> List[CommandSpecification]:
     target = _issue_identifier(TARGET_INDEX)
     return [
         CommandSpecification("ready", ["ready"], None),
+        CommandSpecification("list", ["list", "--all"], None),
+        CommandSpecification("show", ["show", source], None),
+        CommandSpecification(
+            "create",
+            [
+                "create",
+                "Budget probe",
+                "--type",
+                "task",
+                "--id",
+                "kanbus-budget",
+                "--no-agent-provenance",
+            ],
+            ["delete", "kanbus-budget", "--yes"],
+        ),
         CommandSpecification(
             "dep tree",
             ["dep", "tree", _issue_identifier(SOURCE_INDEX + TREE_INDEX_OFFSET)],
@@ -248,7 +263,7 @@ def main() -> int:
                 if specification.undo_arguments is not None:
                     _run_timed([*prefix, *specification.undo_arguments], scratch, 600)
         for label in outputs["python"]:
-            if label.startswith("move") or label == "dep add":
+            if label.startswith("move") or label in ("dep add", "create", "list"):
                 continue
             if outputs["python"][label] != outputs["rust"].get(label):
                 failures.append(f"{label} output differs between runtimes")
