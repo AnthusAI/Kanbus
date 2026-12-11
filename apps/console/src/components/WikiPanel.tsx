@@ -258,7 +258,6 @@ export function WikiPanel({ apiBase, isActive, onDirtyChange, initialRoutePath, 
       setDraftContent(page.content);
       setRenderError(null);
       setError(null);
-      // We don't render here directly, the useEffect handles it
     } catch (err) {
       if (requestGeneration !== fileRequestGenerationRef.current) {
         return;

@@ -32,6 +32,7 @@ pub mod file_io;
 pub mod github_security_sync;
 pub mod gossip;
 pub mod hierarchy;
+pub mod hook_trust;
 pub mod hooks;
 pub mod ids;
 pub mod issue_close;

@@ -46,9 +46,7 @@ fi
     }
 }
 
-#[given(expr = "the Kanbus hooks configuration is")]
-#[given(expr = "the Kanbus hooks configuration is:")]
-async fn given_kanbus_hooks_configuration(world: &mut KanbusWorld, step: &gherkin::Step) {
+fn write_hooks_configuration(world: &KanbusWorld, step: &gherkin::Step) -> std::path::PathBuf {
     let root = root(world);
     let config_path = root.join(".kanbus.yml");
     let content = fs::read_to_string(&config_path).expect("read .kanbus.yml");
@@ -62,6 +60,34 @@ async fn given_kanbus_hooks_configuration(world: &mut KanbusWorld, step: &gherki
     mapping.insert(serde_yaml::Value::String("hooks".to_string()), hooks);
     let updated = serde_yaml::to_string(&config).expect("serialize .kanbus.yml");
     fs::write(config_path, updated).expect("write .kanbus.yml");
+    root
+}
+
+fn approve_repository_hooks(root: &std::path::Path) {
+    let (configuration, repository_root) =
+        kanbus::hooks::resolve_hook_configuration(root).expect("resolve hook configuration");
+    kanbus::hook_trust::trust_repository_hooks(&repository_root, &configuration)
+        .expect("trust repository hooks");
+}
+
+#[given(expr = "the Kanbus hooks configuration is")]
+#[given(expr = "the Kanbus hooks configuration is:")]
+async fn given_kanbus_hooks_configuration(world: &mut KanbusWorld, step: &gherkin::Step) {
+    let root = write_hooks_configuration(world, step);
+    approve_repository_hooks(&root);
+}
+
+#[given(expr = "the Kanbus hooks configuration is not yet approved:")]
+async fn given_unapproved_kanbus_hooks_configuration(
+    world: &mut KanbusWorld,
+    step: &gherkin::Step,
+) {
+    write_hooks_configuration(world, step);
+}
+
+#[given(expr = "the repository hooks are approved by the machine owner")]
+async fn given_repository_hooks_approved(world: &mut KanbusWorld) {
+    approve_repository_hooks(&root(world));
 }
 
 #[then(expr = "hook log {string} should contain {string}")]

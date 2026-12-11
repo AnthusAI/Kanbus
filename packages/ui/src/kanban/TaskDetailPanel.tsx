@@ -379,7 +379,6 @@ marked.setOptions({
   renderer: markdownRenderer
 });
 
-// Mermaid will be re-initialized with the current theme when rendering
 
 export interface TaskDetailPanelProps {
   task: TaskDetailIssue | null;
@@ -590,18 +589,14 @@ function TaskDetailPanelContent({
   const titleFlashRef = useFlashEffect(task?.title, isOpen);
   const descriptionFlashRef = useFlashEffect(task?.description, isOpen);
 
-  // Track comment count to detect new comments
   const previousCommentCountRef = useRef<number>(0);
 
-  // Auto-scroll to bottom when new comment is added to focused issue
   useEffect(() => {
     if (!task || !isOpen || !contentRef.current) return;
 
     const currentCommentCount = task.comments?.length || 0;
 
-    // If comment count increased, scroll to bottom
     if (currentCommentCount > previousCommentCountRef.current && previousCommentCountRef.current > 0) {
-      // Wait a brief moment for the comment to render, then scroll
       setTimeout(() => {
         if (contentRef.current) {
           contentRef.current.scrollTo({
@@ -928,7 +923,6 @@ function TaskDetailPanelContent({
         if (!encoded) return;
         const source = decodeURIComponent(encoded);
         try {
-          // Use our local D2 rendering endpoint with theme
           const response = await fetch("/api/render/d2", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Kanbus-Console": "1" },
@@ -973,7 +967,6 @@ function TaskDetailPanelContent({
 
       let themedSource = source;
       if (isDark) {
-        // For dark mode, add comprehensive skinparam styling
         if (!source.includes("skinparam")) {
           themedSource = source.replace(
             /@startuml/i,
@@ -1022,7 +1015,6 @@ skinparam SequenceDividerFontColor white`
     const taskIdPresentation = presentIssueId(taskToRender, formatIssueId);
     const priorityName = priorityLookup[taskToRender.priority] ?? "medium";
     
-    // Determine summary comment and apply rawMode rules
     const allComments = taskToRender.comments ?? [];
     const summaryComment = allComments.slice().reverse().find(c => c.comment_type === "summary");
     const comments =
@@ -1087,14 +1079,12 @@ skinparam SequenceDividerFontColor white`
       });
     }
 
-    // Filter out direct sub-tasks (already shown in Board) and the task itself
     const descendantIssues = allIssues
       .filter(issue =>
         allDescendantIds.has(issue.id) &&
         !(issue.type === "sub-task" && issue.parent === taskToRender.id)
       )
       .sort((a, b) => {
-        // Sort by hierarchy depth, then by creation date
         const getDepth = (id: string): number => {
           let depth = 0;
           let current: TaskDetailIssue | undefined = allIssues.find(i => i.id === id);
@@ -1109,7 +1099,6 @@ skinparam SequenceDividerFontColor white`
         return (a.created_at || "") < (b.created_at || "") ? -1 : 1;
       });
 
-    // Calculate relative depth from the current task
     const getIssueDepth = (issueId: string): number => {
       let depth = 0;
       let current: TaskDetailIssue | undefined = allIssues.find(i => i.id === issueId);

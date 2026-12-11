@@ -175,11 +175,13 @@ from kanbus.overlay import (
     install_overlay_hooks,
     reconcile_overlay_for_projects,
 )
+from kanbus.hook_trust import trust_repository_hooks, untrust_repository_hooks
 from kanbus.hooks import (
     HookEvent,
     HookExecutionError,
     HookPhase,
     list_hooks,
+    resolve_hook_configuration,
     run_lifecycle_hooks_with_context,
     serialize_issue,
     validate_hooks,
@@ -674,13 +676,37 @@ def _print_credential_status(variable: str, not_set_hint: str) -> None:
         click.echo(not_set_hint)
 
 
-def _maybe_print_ai_credentials_hint(root: Path) -> None:
-    if resolve_api_key_source(root) is CredentialSource.NONE:
+LLM_PROVIDER_DISCLOSURE = (
+    "Kanbus sends issue text to your LLM provider to write summaries; "
+    "see docs/DATA_FLOW.md."
+)
+
+
+def _offer_llm_provider_setup(root: Path) -> None:
+    """Offer to store an LLM provider key right after `init`.
+
+    Non-interactive runs only print a one-line hint so scripts and CI never block.
+    """
+    if resolve_api_key_source(root) is not CredentialSource.NONE:
+        return
+    if not _terminal_is_interactive():
         click.echo(
             'Hint: no OPENAI_API_KEY found. Run "kanbus setup ai" to store one '
             "in ~/.kanbus.env.",
             err=True,
         )
+        return
+    click.echo(LLM_PROVIDER_DISCLOSURE, err=True)
+    if not click.confirm("Set up your LLM provider now?", default=True):
+        click.echo('Skipped. Run "kanbus setup ai" whenever you are ready.', err=True)
+        return
+    _store_congregation_value(
+        DEFAULT_API_KEY_VARIABLE,
+        None,
+        False,
+        no_value_message="no key provided",
+        empty_message="API key value is empty",
+    )
 
 
 @cli.command("init")
@@ -704,7 +730,7 @@ def init(create_local: bool) -> None:
     except InitializationError as error:
         raise click.ClickException(str(error)) from error
     _maybe_run_setup_agents(root)
-    _maybe_print_ai_credentials_hint(root)
+    _offer_llm_provider_setup(root)
 
 
 def _maybe_run_setup_agents(root: Path) -> None:
@@ -789,7 +815,6 @@ def rekey(new_key: str, dry_run: bool) -> None:
         raise click.ClickException(str(error)) from error
 
     if not plan.issue_renames:
-        # Already rekeyed to this key - print message to stderr and succeed
         click.echo("Project is already rekeyed to this key", err=True)
         return
 
@@ -2666,6 +2691,24 @@ def hooks_validate_command() -> None:
     click.echo("Hook configuration is valid.")
 
 
+@hooks_group.command("trust")
+def hooks_trust_command() -> None:
+    """Approve the hooks this repository defines so they may run on this machine."""
+    configuration, repository_root = resolve_hook_configuration(Path.cwd())
+    trust_repository_hooks(repository_root, configuration)
+    click.echo(f"Hooks are now trusted for {repository_root}.")
+
+
+@hooks_group.command("untrust")
+def hooks_untrust_command() -> None:
+    """Withdraw approval of this repository's hooks."""
+    _, repository_root = resolve_hook_configuration(Path.cwd())
+    if untrust_repository_hooks(repository_root):
+        click.echo(f"Hooks are no longer trusted for {repository_root}.")
+    else:
+        click.echo(f"Hooks were not trusted for {repository_root}.")
+
+
 @cli.group("wiki")
 def wiki() -> None:
     """Manage wiki pages."""
@@ -3556,7 +3599,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
     identifier = args[0]
 
-    # Check if this is a remove operation
     if len(args) > 1 and args[1] == "remove":
         if len(args) < 4:
             raise click.ClickException("dependency target is required")

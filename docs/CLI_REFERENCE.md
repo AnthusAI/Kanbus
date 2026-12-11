@@ -1073,6 +1073,14 @@ Inspect and validate lifecycle hook configuration.
 
 List configured hooks and built-in providers.
 
+#### `kanbus hooks trust`
+
+Approve the hooks this repository defines so they may run on this machine.
+
+#### `kanbus hooks untrust`
+
+Withdraw approval of this repository's hooks.
+
 #### `kanbus hooks validate`
 
 Validate hook commands, IDs, and event bindings.

@@ -14,9 +14,17 @@
     "board"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "4c96162f-1d3d-4392-ac50-46abcf3a3ff3",
+      "author": "unknown",
+      "text": "Removed 35 smoke-test and accidental records, project/config.yaml, and the personal home path in four tskl records (PR #572). Not done: duplicate-title merges, orphan event files, and the harness change (it clones origin into temp dirs, so it does not write to this checkout). kbs validate still reports 43 legacy-data errors (tskl task/task nesting, 'blocks' dependency type, closed_at); those predate this and need their own issue.",
+      "created_at": "2026-12-10T23:06:41.663011198Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:55.215883774Z",
-  "updated_at": "2026-12-10T20:16:55.277222241Z",
+  "updated_at": "2026-12-10T23:06:41.663443037Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

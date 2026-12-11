@@ -183,8 +183,12 @@ def describe_difference(left: str, right: str) -> str:
     left_lines = left.splitlines()
     right_lines = right.splitlines()
     for line_number in range(max(len(left_lines), len(right_lines))):
-        left_line = left_lines[line_number] if line_number < len(left_lines) else "<missing>"
-        right_line = right_lines[line_number] if line_number < len(right_lines) else "<missing>"
+        left_line = (
+            left_lines[line_number] if line_number < len(left_lines) else "<missing>"
+        )
+        right_line = (
+            right_lines[line_number] if line_number < len(right_lines) else "<missing>"
+        )
         if left_line != right_line:
             return f"line {line_number + 1}: rust={left_line[:160]!r} python={right_line[:160]!r}"
     return "identical"
@@ -216,7 +220,9 @@ def find_divergences(
                 divergences[f"{step_label}::exit"] = (
                     f"rust={rust_outcome.exit_code} python={python_outcome.exit_code}"
                 )
-        rust_comparable = comparable_files(scenario, rust_init, rust_files, rust_directory)
+        rust_comparable = comparable_files(
+            scenario, rust_init, rust_files, rust_directory
+        )
         python_comparable = comparable_files(
             scenario, python_init, python_files, python_directory
         )

@@ -621,7 +621,6 @@ def add_beads_dependency(
     if target not in existing_ids:
         raise BeadsWriteError(f"target issue {target} not found")
 
-    # Check for circular dependencies with parent-child relationships
     source_record = None
     target_record = None
     for record in records:
@@ -630,14 +629,11 @@ def add_beads_dependency(
         if record.get("id") == target:
             target_record = record
 
-    # If target is a child of identifier (or vice versa), it's circular
     if source_record and target_record:
-        # Check if target is a child of identifier
         if target_record.get("parent") == identifier:
             raise BeadsWriteError(
                 "circular dependency: cannot depend on your own child"
             )
-        # Check if identifier is a child of target
         if source_record.get("parent") == target:
             raise BeadsWriteError(
                 "circular dependency: cannot depend on your own parent"

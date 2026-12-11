@@ -141,7 +141,6 @@ pub(crate) fn write_console_port_to_config(world: &KanbusWorld, port: u16) {
     } else {
         String::new()
     };
-    // Replace or append console_port line.
     let new_contents = if existing.contains("console_port:") {
         let re = regex::Regex::new(r"(?m)^console_port:.*$").expect("regex");
         re.replace(&existing, format!("console_port: {port}"))

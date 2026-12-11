@@ -267,7 +267,6 @@ async fn main() {
         }
     };
 
-    // Try to load console_port from project config
     let config_port = match FileStore::new(&data_root).load_config() {
         Ok(cfg) => {
             if let Some(port) = cfg.console_port {
@@ -319,7 +318,6 @@ async fn main() {
     let telemetry_log = open_telemetry_log(&repo_root);
 
     trace("loading UI state");
-    // Load persisted console UI state (or start with empty state)
     let state_file_path = state_path(&data_root).unwrap_or_else(|_| {
         data_root
             .join(".kanbus")
@@ -400,7 +398,6 @@ async fn main() {
     println!("Console backend listening on http://{bind_host}:{port} (embedded assets)");
     #[cfg(not(feature = "embed-assets"))]
     {
-        // Verify assets directory exists before starting server
         if !assets_root.exists() {
             eprintln!("\nNote: Console UI assets not found at {:?}", assets_root);
             eprintln!("The API will work, but the web UI won't load.");
@@ -1332,9 +1329,7 @@ async fn post_notification(
 ) -> Result<StatusCode, ConsoleApiError> {
     let trusted_base_root = state.base_root.clone();
     let session = notification_session(&state, selection).await?;
-    // Update cached UI state based on the event
     update_ui_state_from_event(&session, &event, &trusted_base_root).await;
-    // Broadcast the notification to all SSE subscribers
     let _ = session.notification_tx.send(event);
     Ok(StatusCode::OK)
 }
@@ -1414,7 +1409,6 @@ async fn get_realtime_events(
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ConsoleApiError> {
     let state = notification_session(&state, selection).await?;
     let receiver = state.notification_tx.subscribe();
-    // Replay last-known UI state to the new subscriber, if any state has been set
     let replay_events: Vec<Result<Event, Infallible>> = {
         let ui_state = state.ui_state.read().await;
         let mut events = Vec::new();
@@ -1733,7 +1727,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         );
     }
 
-    // Parse request body to get D2 source
     let request: JsonValue = match serde_json::from_slice(&body) {
         Ok(json) => json,
         Err(_) => return error_response("Invalid JSON", StatusCode::BAD_REQUEST),
@@ -1744,7 +1737,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         None => return error_response("Missing 'source' field", StatusCode::BAD_REQUEST),
     };
 
-    // Get theme from request, default to light theme
     let theme = request
         .get("theme")
         .and_then(|t| t.as_str())
@@ -1752,7 +1744,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
 
     eprintln!("D2 render request: theme={}", theme);
 
-    // Prepend neutral gray theme overrides to D2 source
     let theme_overrides = if theme == "dark" {
         "vars: {
   d2-config: {
@@ -1786,7 +1777,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
 
     let full_source = format!("{}{}", theme_overrides, source);
 
-    // Create temp files for input and output with unique names
     let temp_dir = std::env::temp_dir();
     let unique_id = format!(
         "{}-{}",
@@ -1803,14 +1793,11 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         );
     }
 
-    // Run d2 to render SVG with neutral theme
     let mut cmd = Command::new("d2");
 
     if theme == "dark" {
-        // Dark mode: Use theme 0 with custom neutral gray palette overrides
         cmd.arg("--dark-theme").arg("0");
     } else {
-        // Light mode: Use theme 1 (Neutral Grey) - works perfectly as-is
         cmd.arg("--theme").arg("1");
     }
 
@@ -1966,7 +1953,6 @@ fn parse_json_body(body: &Bytes) -> JsonValue {
 }
 
 fn resolve_repo_root() -> PathBuf {
-    // Start from current directory and walk up to find .kanbus.yml
     let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
 
     let mut path = current.as_path();
@@ -1980,7 +1966,6 @@ fn resolve_repo_root() -> PathBuf {
         }
     }
 
-    // No .kanbus.yml found - fail with a helpful error message
     eprintln!("Error: Could not find .kanbus.yml in current directory or any parent directory.");
     eprintln!("Current directory: {}", current.display());
     eprintln!("\nTo initialize a Kanbus project, run: kanbus init");
@@ -2033,7 +2018,6 @@ async fn get_favicon(State(state): State<AppState>) -> Response {
             return response;
         }
     }
-    // no favicon available; return 204 No Content
     Response::builder()
         .status(StatusCode::NO_CONTENT)
         .body(Body::empty())
@@ -2054,7 +2038,6 @@ fn serve_asset(state: &AppState, asset_path: &str) -> Response {
         return serve_asset_from_filesystem(state, asset_path);
     }
 
-    // Try embedded assets first (if feature enabled and no explicit override)
     #[cfg(feature = "embed-assets")]
     {
         if let Some(embedded_file) = EmbeddedAssets::get(asset_path) {

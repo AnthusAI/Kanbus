@@ -62,17 +62,14 @@ pub fn pull_from_jira(
 
     let jira_issues = fetch_all_jira_issues(jira_config, &user_email, &api_token)?;
 
-    // Build index: jira_key -> kanbus identifier, for idempotency
     let existing_ids = list_issue_identifiers(&issues_dir)?;
     let jira_key_index = build_jira_key_index(&existing_ids, &issues_dir);
 
     let mut pulled = 0usize;
     let mut updated = 0usize;
 
-    // First pass: collect all Jira keys and their Kanbus IDs so parent links can be resolved
     let mut jira_key_to_kanbus_id: BTreeMap<String, String> = jira_key_index.clone();
 
-    // Pre-assign IDs for new issues so parents can be resolved
     let mut new_issues_ids: BTreeMap<String, String> = BTreeMap::new();
     let mut all_existing = existing_ids.clone();
     for jira_issue in &jira_issues {

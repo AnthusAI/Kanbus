@@ -394,7 +394,6 @@ export async function generateStandupReport(
         message = body.error;
       }
     } catch {
-      // ignore
     }
     throw new Error(message);
   }
@@ -854,7 +853,6 @@ export async function renderWikiPage(
         message = body.error;
       }
     } catch {
-      // ignore
     }
     throw new Error(message);
   }

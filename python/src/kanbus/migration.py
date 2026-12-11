@@ -237,7 +237,6 @@ def _load_configuration_for_beads(
     if "feature" in issue_types and "story" not in types:
         types.append("story")
 
-    # Build permissive workflows allowing any status transition.
     statuses = sorted(
         {record.get("status", "") for record in records if record.get("status")}
         | {"open", "in_progress", "blocked", "backlog", "deferred", "closed"}
@@ -494,7 +493,6 @@ def _normalize_fractional_seconds(text: str) -> str:
     prefix = text[: dot_index + 1]
     remainder = text[dot_index + 1 :]
 
-    # Timezone separator is the last "+" or "-" after the fractional part.
     plus_index = remainder.rfind("+")
     minus_index = remainder.rfind("-")
     tz_index = max(plus_index, minus_index)

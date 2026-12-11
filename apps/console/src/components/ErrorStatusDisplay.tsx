@@ -49,7 +49,6 @@ export function ErrorStatusDisplay({ errorTime }: { errorTime: number }) {
     };
   }, []);
 
-  // Animate the duration text with GSAP when it changes
   useEffect(() => {
     if (!durationRef.current) {
       return;

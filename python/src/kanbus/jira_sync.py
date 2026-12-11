@@ -77,7 +77,6 @@ def pull_from_jira(
     existing_ids = list_issue_identifiers(issues_dir)
     jira_key_index = _build_jira_key_index(existing_ids, issues_dir)
 
-    # Pre-assign Kanbus IDs to new issues so parent links can be resolved
     jira_key_to_kanbus_id: Dict[str, str] = dict(jira_key_index)
     new_issue_ids: Dict[str, str] = {}
     all_existing: Set[str] = set(existing_ids)

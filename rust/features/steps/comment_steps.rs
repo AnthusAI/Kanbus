@@ -165,8 +165,6 @@ fn given_issue_has_comment_without_id(
     save_issue(&project_dir, &issue);
 }
 
-// Additional Given steps for comment manipulation tests
-
 #[given(expr = "an issue {string} exists with a comment missing an id")]
 fn given_issue_with_comment_missing_id(world: &mut KanbusWorld, identifier: String) {
     let project_dir = load_project_dir(world);
@@ -296,8 +294,6 @@ fn given_issue_with_two_comment_ids(
     save_issue(&project_dir, &issue);
 }
 
-// When steps for comment operations
-
 #[when(expr = "I ensure comment ids for {string}")]
 fn when_ensure_comment_ids(world: &mut KanbusWorld, identifier: String) {
     let cwd = world
@@ -394,7 +390,6 @@ fn when_attempt_update_comment(
     identifier: String,
     new_text: String,
 ) {
-    // Replace <empty> with empty string
     let prefix = if comment_prefix == "<empty>" {
         String::new()
     } else {
@@ -485,8 +480,6 @@ fn when_attempt_ensure_comment_ids(world: &mut KanbusWorld, identifier: String) 
         }
     }
 }
-
-// Then steps for comment assertions
 
 #[then(expr = "issue {string} should have comment ids assigned")]
 fn then_issue_has_comment_ids(world: &mut KanbusWorld, identifier: String) {

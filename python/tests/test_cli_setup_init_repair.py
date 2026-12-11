@@ -41,7 +41,7 @@ def test_init_command_and_setup_agents_prompt_paths(
     monkeypatch.setattr(cli.Path, "cwd", lambda: tmp_path)
     monkeypatch.setattr(cli, "ensure_git_repository", lambda _root: None)
     monkeypatch.setattr(cli, "_maybe_run_setup_agents", lambda _root: None)
-    monkeypatch.setattr(cli, "_maybe_print_ai_credentials_hint", lambda _root: None)
+    monkeypatch.setattr(cli, "_offer_llm_provider_setup", lambda _root: None)
     init_calls: list[tuple[Path, bool]] = []
     monkeypatch.setattr(
         cli,
@@ -302,7 +302,7 @@ def test_print_ai_credential_status_falls_back_when_configuration_path_errors(
         assert "OPENAI_API_KEY: not set" in output
 
 
-def test_maybe_print_ai_credentials_hint_prints_when_no_key(
+def test_offer_llm_provider_setup_prints_when_no_key(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     home = tmp_path / "home"
@@ -315,11 +315,38 @@ def test_maybe_print_ai_credentials_hint_prints_when_no_key(
         "echo",
         lambda message="", err=False: messages.append(message),
     )
-    cli._maybe_print_ai_credentials_hint(tmp_path)
+    cli._offer_llm_provider_setup(tmp_path)
     assert any("setup ai" in message for message in messages)
 
 
-def test_maybe_print_ai_credentials_hint_silent_when_key_present(
+def test_offer_llm_provider_setup_stores_key_when_interactive_and_accepted(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli.click, "confirm", lambda *args, **kwargs: True)
+    monkeypatch.setattr(cli.click, "prompt", lambda *args, **kwargs: "sk-test")
+    cli._offer_llm_provider_setup(tmp_path)
+    assert "sk-test" in (home / ".kanbus.env").read_text(encoding="utf-8")
+
+
+def test_offer_llm_provider_setup_declined_stores_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli.click, "confirm", lambda *args, **kwargs: False)
+    cli._offer_llm_provider_setup(tmp_path)
+    assert not (home / ".kanbus.env").exists()
+
+
+def test_offer_llm_provider_setup_silent_when_key_present(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     home = tmp_path / "home"
@@ -332,7 +359,7 @@ def test_maybe_print_ai_credentials_hint_silent_when_key_present(
         "echo",
         lambda message="", err=False: messages.append(message),
     )
-    cli._maybe_print_ai_credentials_hint(tmp_path)
+    cli._offer_llm_provider_setup(tmp_path)
     assert messages == []
 
 

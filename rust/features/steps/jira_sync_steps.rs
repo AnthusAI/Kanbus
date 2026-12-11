@@ -139,7 +139,6 @@ async fn given_fake_jira_server(world: &mut KanbusWorld, step: &cucumber::gherki
         });
     });
 
-    // Give the server a moment to start accepting connections.
     thread::sleep(Duration::from_millis(50));
 
     world.fake_jira_port = Some(port);
