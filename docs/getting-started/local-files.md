@@ -56,7 +56,7 @@ project/.cache/
 project/events/
 ```
 
-Issues (`project/issues/`), the wiki (`project/wiki/`), and `.kanbus.yml` are the board, so commit them. Event files are an audit trail of every change. Committing them keeps that history with the repository, at the cost of one new file per change; ignoring them keeps your history clean, and Kanbus still records events locally. Pick one and use it in every repository; the Kanbus repository itself ignores them.
+Issues (`project/issues/`), the wiki (`project/wiki/`), and `.kanbus.yml` are the board, so commit them. Event files are an audit trail of every change. Committing them keeps that history with the repository, at the cost of one new file per change; ignoring them keeps your history clean, and Kanbus still records events locally. Pick one and use it in every repository; the Kanbus repository itself commits them.
 
 Commit the setup:
 

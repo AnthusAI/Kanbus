@@ -3,7 +3,7 @@
   "title": "Add a concepts and data-model page with a glossary, and settle the vocabulary",
   "description": "No page defines the model that every other doc and spec relies on, and the same thing has several names.\n\nEvidence:\n- No doc shows a full issue JSON example or defines the id scheme (file names are full UUIDs such as `kbs-b0e3fdd6-....json`; displayed ids are 6 characters), hierarchy rules, the status and workflow model, or the event record. Fragments are in `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md:13-20`, `docs/REALTIME.md`.\n- Vocabulary: \"board\" (README, getting-started, API spec), \"project\" (`project_key`, CLI specs), \"virtual project\", \"tenant/project\" (API), \"partition\", and \"congregation\" (`docs/CLI_REFERENCE.md:301-305`, `features/standup/standup_dual_runtime.feature:11`) overlap without definitions.\n- Specs run `kanbus ...` 1,105 times and never `kbs`; guides use `kbs`; the CLI reference uses `kanbus`.\n- Two docs say this repository gitignores `project/events/` (`docs/getting-started/local-files.md:57`, `docs/CONFIGURATION.md:20`); `.gitignore` has no such entry, 540 event files are tracked, and `features/cli/kbs_commit.feature:6-15` says events are committed by default.\n- `python/src/kanbus/methodologies/bdd/METHODOLOGY.md:78` says \"100% specification coverage is mandatory\" while `AGENTS.md:174-180` sets ratchets of 80.5% and 65%.\n\nChange: write `docs/CONCEPTS.md` (issue file schema with a complete example, id scheme, hierarchy, statuses and workflows, events, where files live) and a glossary that picks one term per concept; state once that `kbs` and `kanbus` are interchangeable and which one each doc uses; fix the events sentences; reconcile the coverage wording. Link the page before the CLI reference in `docs/index.md` and the README.\n\nDone when: the glossary defines every term listed above, and a grep of `docs/` finds no use of \"congregation\" or \"partition\" that is not linked to or consistent with its definition.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -13,10 +13,18 @@
     "docs"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "d479673f-1d7f-465c-8aff-7a0478a2f31b",
+      "author": "unknown",
+      "text": "Added docs/CONCEPTS.md with the glossary, id scheme, file layout, a full issue example, hierarchy, statuses and events; fixed the two gitignore statements and the 100% coverage wording.",
+      "created_at": "2026-12-11T06:32:27.730974424Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:54.644206442Z",
-  "updated_at": "2026-12-10T20:16:54.719186073Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T06:32:27.868296346Z",
+  "closed_at": "2026-12-11T06:32:27.798904744Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}

@@ -310,7 +310,7 @@ Skipping steps undermines the process.
 
 ## Coverage
 
-100% specification coverage is mandatory.
+Every behavior must be covered by a specification, and the repository's coverage ratchet must never go down.
 
 Every behavior must be specified.
 Every specification must pass.

@@ -17,7 +17,7 @@ The file must exist; there is no fallback path. A missing file is a hard error w
 - Inside the JSON record, `occurred_at` remains RFC3339 with colons, e.g. `2026-02-21T06:09:40.180Z`.
 - Event records include `schema_version`, `event_id`, `issue_id`, `event_type`, `occurred_at`, `actor_id`, and an action-specific `payload`.
 - Beads mode (`kanbus --beads`) still writes event history to `project/events/` even when issue records live in `.beads/issues.jsonl`.
-- Some repositories, including Kanbus itself, gitignore `project/events/` because event files are runtime audit data. Other Anthus repos may commit them. A missing `project/events/` directory in git does not mean Kanbus skips event recording.
+- Kanbus itself commits `project/events/` together with `project/issues/`; set `events: false` to stop writing them. A missing `project/events/` directory does not by itself mean Kanbus skips event recording.
 
 ## Loading semantics (dotyaml parity)
 
