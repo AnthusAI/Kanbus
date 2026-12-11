@@ -2768,7 +2768,7 @@ def hooks_list_command() -> None:
         click.echo(
             f"[{row['source']}] {row['phase']} {row['event']} {row['id']}\n"
             f"  command: {row['command']}\n"
-            f"  blocking: {row['blocking']} timeout_ms: {timeout}"
+            f"  blocking: {str(row['blocking']).lower()} timeout_ms: {timeout}"
         )
 
 

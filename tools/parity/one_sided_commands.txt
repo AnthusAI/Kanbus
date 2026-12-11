@@ -1,0 +1,9 @@
+# Top-level commands that exist in only one CLI. Reviewed on purpose: add a line
+# only with a reason, and delete it when the other CLI gains the command.
+
+# The cloud token and daemon commands drive the Rust-built services.
+rust-only cloud
+rust-only daemon
+
+# GitHub security sync is currently exposed as `kanbus gh`.
+python-only gh

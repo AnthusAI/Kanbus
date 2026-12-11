@@ -432,6 +432,12 @@ jobs:
             --rust rust/target/debug/kbs \
             --python "$(command -v kanbus)"
 
+      - name: Fail when a command exists in only one CLI
+        run: |
+          python tools/check_command_parity.py \
+            --rust rust/target/debug/kbs \
+            --python "$(command -v kanbus)"
+
   implementation-cochange:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

@@ -51,3 +51,30 @@ update kbs-bb0001 --status in_progress --json
 comment kbs-bb0001 "Parity comment" --no-agent-provenance --json
 close kbs-bb0001 --json
 validate --json
+
+# scenario: delete_move_stats
+init
+create "Parity epic" --type epic --id kbs-ee0001 --no-agent-provenance
+create "Parity task" --type task --parent kbs-ee0001 --id kbs-aa0001 --no-agent-provenance
+create "Parity throwaway" --type task --id kbs-cc0001 --no-agent-provenance
+stats
+move kbs-cc0001 bug
+delete kbs-cc0001 --yes
+list
+
+# scenario: bulk_update
+init
+create "Parity one" --type task --id kbs-aa0001 --no-agent-provenance
+create "Parity two" --type task --id kbs-aa0002 --no-agent-provenance
+bulk update --id kbs-aa0001 --id kbs-aa0002 --set-status in_progress
+list
+
+# scenario: wiki_and_policy
+init
+wiki list
+wiki show index
+wiki lint
+policy list
+policy validate
+hooks list
+hooks validate
