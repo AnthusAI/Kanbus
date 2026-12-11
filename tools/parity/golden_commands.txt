@@ -42,3 +42,12 @@ init
 show kbs-nonexistent
 update kbs-nonexistent --status closed
 close kbs-nonexistent --comment "x"
+
+# scenario: machine_readable_output
+init
+create "Parity json" --type task --id kbs-bb0001 --no-agent-provenance --json
+list --json
+update kbs-bb0001 --status in_progress --json
+comment kbs-bb0001 "Parity comment" --no-agent-provenance --json
+close kbs-bb0001 --json
+validate --json

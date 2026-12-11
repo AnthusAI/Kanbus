@@ -349,6 +349,9 @@ enum Commands {
         /// Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
         #[arg(long = "no-agent-provenance")]
         no_agent_provenance: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Show an issue.
     Show {
@@ -413,6 +416,9 @@ enum Commands {
         /// Agent settings JSON object for provenance metadata.
         #[arg(long = "agent-settings")]
         agent_settings: Option<String>,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Bulk issue operations.
     Bulk {
@@ -439,6 +445,9 @@ enum Commands {
         /// Add a comment before closing.
         #[arg(long)]
         comment: Option<String>,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Commit board state (issues and events) to git.
     Commit,
@@ -483,6 +492,9 @@ enum Commands {
         /// Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
         #[arg(long = "no-agent-provenance")]
         no_agent_provenance: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// List issues.
     ///
@@ -538,9 +550,16 @@ enum Commands {
         /// Show full issue keys even in single-project context.
         #[arg(long = "full-ids")]
         full_ids: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Validate project integrity.
-    Validate,
+    Validate {
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
+    },
     /// Repair a broken project structure.
     Repair {
         /// Repair without prompting.
@@ -1738,6 +1757,18 @@ fn execute_setup_env(
     )
 }
 
+fn without_runtime_annotations(issue: &IssueData) -> IssueData {
+    let mut cleaned = issue.clone();
+    cleaned.custom.remove("project_label");
+    cleaned.custom.remove("source");
+    cleaned
+}
+
+fn machine_readable_issue_json(issue: Option<&IssueData>) -> String {
+    serde_json::to_string_pretty(&issue.map(without_runtime_annotations))
+        .expect("failed to serialize issue")
+}
+
 fn should_check_project_structure(command: &Commands) -> bool {
     should_enforce_kanbus_version(command)
 }
@@ -2107,6 +2138,7 @@ fn execute_command(
             agent_name,
             agent_settings,
             no_agent_provenance,
+            json,
         } => {
             let title_text = title.join(" ");
             if title_text.trim().is_empty() {
@@ -2221,8 +2253,11 @@ fn execute_command(
             let issue = result.issue;
 
             let use_color = should_use_color();
-            let output =
-                format_issue_for_display(&issue, Some(&configuration), use_color, false, None);
+            let output = if json {
+                machine_readable_issue_json(Some(&issue))
+            } else {
+                format_issue_for_display(&issue, Some(&configuration), use_color, false, None)
+            };
             if let Some(ref qr) = quality_result {
                 emit_signals(qr, "description", Some(&issue.identifier), None, false);
             }
@@ -2329,7 +2364,7 @@ fn execute_command(
                 }
             };
             let output = if json {
-                serde_json::to_string_pretty(&issue).expect("failed to serialize issue")
+                machine_readable_issue_json(Some(&issue))
             } else {
                 let summary_comment_idx = issue
                     .comments
@@ -2394,6 +2429,7 @@ fn execute_command(
             agent_model,
             agent_name,
             agent_settings,
+            json,
         } => {
             let title_text = title
                 .as_ref()
@@ -2654,6 +2690,11 @@ fn execute_command(
                     &issues_for_policy,
                     hook_options,
                 )?;
+                if json {
+                    return Ok(Some(machine_readable_issue_json(
+                        after_issue_for_hooks.as_ref(),
+                    )));
+                }
                 let message = if update_result.changed {
                     format!("Updated {}", formatted_identifier)
                 } else {
@@ -2690,6 +2731,11 @@ fn execute_command(
                 &issues_for_policy,
                 hook_options,
             )?;
+            if json {
+                return Ok(Some(machine_readable_issue_json(
+                    after_issue_for_hooks.as_ref(),
+                )));
+            }
             Ok(Some(format!("Updated {}", formatted_identifier)))
         }
         Commands::Move {
@@ -2891,6 +2937,7 @@ fn execute_command(
         Commands::Close {
             identifier,
             comment,
+            json,
         } => {
             if let Some(comment_text) = comment {
                 if comment_text.trim().is_empty() {
@@ -3023,6 +3070,11 @@ fn execute_command(
                 &issues_for_policy,
                 hook_options,
             )?;
+            if json {
+                return Ok(Some(machine_readable_issue_json(
+                    after_issue_for_hooks.as_ref(),
+                )));
+            }
             Ok(Some(format!("Closed {}", formatted_identifier)))
         }
         Commands::Commit => {
@@ -3228,6 +3280,7 @@ fn execute_command(
             agent_name,
             agent_settings,
             no_agent_provenance,
+            json,
         } => match command {
             Some(CommentCommands::Update {
                 identifier,
@@ -3430,6 +3483,12 @@ fn execute_command(
                         &[],
                         hook_options,
                     )?;
+                    if json {
+                        return Ok(Some(
+                            serde_json::to_string_pretty(&comment_result.comment)
+                                .expect("failed to serialize comment"),
+                        ));
+                    }
                     return Ok(agent_stdout);
                 };
                 run_lifecycle_hooks_for_context(
@@ -3528,6 +3587,7 @@ fn execute_command(
             all,
             porcelain,
             full_ids,
+            json,
         } => {
             if all && limit.is_some() {
                 return Err(KanbusError::IssueOperation(
@@ -3663,12 +3723,28 @@ fn execute_command(
                 &issues,
                 hook_options,
             )?;
+            if json {
+                let cleaned: Vec<IssueData> =
+                    issues.iter().map(without_runtime_annotations).collect();
+                return Ok(Some(
+                    serde_json::to_string_pretty(&cleaned).expect("failed to serialize issues"),
+                ));
+            }
             Ok(Some(lines.join("\n")))
         }
-        Commands::Validate => {
-            validate_project(root)?;
-            Ok(None)
-        }
+        Commands::Validate { json } => match validate_project(root) {
+            Ok(()) if json => Ok(Some(r#"{"valid": true, "errors": []}"#.to_string())),
+            Ok(()) => Ok(None),
+            Err(error) if json => Err(KanbusError::CommandFailureWithOutput {
+                exit_code: 1,
+                stdout: format!(
+                    "{{\"valid\": false, \"errors\": [{}]}}\n",
+                    serde_json::to_string(&error.to_string()).unwrap_or_default()
+                ),
+                stderr: String::new(),
+            }),
+            Err(error) => Err(error),
+        },
         Commands::Stats => {
             let stats = collect_project_stats(root)?;
             let mut lines = Vec::new();
@@ -5188,6 +5264,7 @@ mod tests {
             all: false,
             porcelain: false,
             full_ids: false,
+            json: false,
         }));
     }
 
