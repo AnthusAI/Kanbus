@@ -21,10 +21,17 @@
       "text": "Done in this PR: artifact attestations (actions/attest-build-provenance) and a .sha256 file for every kbs and kbsc release archive, new dependency audit workflow (cargo audit, pip-audit, npm audit at high severity; weekly and on lockfile changes), console lockfile updated so npm audit is clean at high severity, missing Dependabot entries, README platform statement. Not done: PyPI Trusted Publishing (needs the owner to configure the publisher on PyPI), THIRD_PARTY_NOTICES generation, making binary-smoke blocking, Rust tests on macOS and Windows. Note the audit workflow will report wheel 0.42.0 CVE-2026-24049 in the CI Python environment if it appears there.",
       "created_at": "2026-12-11T05:05:32.966373188Z",
       "comment_type": "default"
+    },
+    {
+      "id": "5cb4c47b-417b-4461-867e-6386bfabc0d9",
+      "author": "unknown",
+      "text": "PR #574 merged to develop; remaining parts are listed in earlier comments as follow-ups.",
+      "created_at": "2026-12-11T06:02:05.171768850Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T20:16:55.733386662Z",
-  "updated_at": "2026-12-11T05:05:33.070523823Z",
+  "updated_at": "2026-12-11T06:02:05.172180580Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
