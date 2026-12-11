@@ -12,7 +12,7 @@
   "dependencies": [
     {
       "target": "tskl-zqm.2",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [

@@ -9,12 +9,7 @@
   "creator": null,
   "parent": "kbs-dab76577-817a-4d54-9619-fc92bb638229",
   "labels": [],
-  "dependencies": [
-    {
-      "target": "kbs-de95e8",
-      "type": "blocked-by"
-    }
-  ],
+  "dependencies": [],
   "comments": [
     {
       "id": "bae04cf0-7ce2-439a-84e7-bbbfbd8ac372",

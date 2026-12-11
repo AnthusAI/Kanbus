@@ -12,11 +12,11 @@
   "dependencies": [
     {
       "target": "tskl-8k1.2",
-      "type": "blocks"
+      "type": "blocked-by"
     },
     {
       "target": "tskl-8k1.3",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [
