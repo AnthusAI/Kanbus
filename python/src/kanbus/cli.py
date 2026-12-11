@@ -53,7 +53,7 @@ from kanbus.beads_write import (
 from kanbus.issue_display import format_issue_for_display
 from kanbus.models import IssueData, ProjectConfiguration
 from kanbus.coordination import LeaseState
-from kanbus.ids import format_issue_key
+from kanbus.ids import unambiguous_display_ids, format_issue_key
 from kanbus.issue_line import (
     compute_widths,
     format_empty_status_lines,
@@ -2629,9 +2629,6 @@ def list_command(
         if beads_mode or full_ids
         else not any(issue.custom.get("project_path") for issue in issues)
     )
-    widths = (
-        None if porcelain else compute_widths(issues, project_context=project_context)
-    )
     if as_json:
         click.echo(
             json.dumps(
@@ -2639,15 +2636,21 @@ def list_command(
                 indent=2,
             )
         )
-    for issue in [] if as_json else issues:
-        line = format_issue_line(
-            issue,
-            porcelain=porcelain,
-            widths=widths,
-            project_context=project_context,
-            configuration=configuration,
+    with unambiguous_display_ids(issue.identifier for issue in issues):
+        widths = (
+            None
+            if porcelain
+            else compute_widths(issues, project_context=project_context)
         )
-        click.echo(line)
+        for issue in [] if as_json else issues:
+            line = format_issue_line(
+                issue,
+                porcelain=porcelain,
+                widths=widths,
+                project_context=project_context,
+                configuration=configuration,
+            )
+            click.echo(line)
     if not as_json and not porcelain and configuration is not None:
         for empty_line in format_empty_status_lines(issues, configuration, issue_type):
             click.echo(empty_line)

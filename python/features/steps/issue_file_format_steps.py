@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
-from behave import given, then
+from behave import given, then, when
 
 
 def _issue_file(context: object, identifier: str) -> Path:
@@ -35,3 +38,38 @@ def then_issue_file_still_has_field(
 ) -> None:
     record = json.loads(_issue_file(context, identifier).read_text(encoding="utf-8"))
     assert record.get(field) == value, f"{field} was {record.get(field)!r}"
+
+
+@when('{count:d} comments are added to "{identifier}" at the same time')
+def when_comments_added_concurrently(
+    context: object, count: int, identifier: str
+) -> None:
+    environment = {
+        **os.environ,
+        "PYTHONPATH": os.pathsep.join(sys.path),
+        "KANBUS_NO_DAEMON": "1",
+    }
+    processes = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                "from kanbus.cli import cli; cli()",
+                "comment",
+                identifier,
+                f"Concurrent comment {index}",
+                "--no-agent-provenance",
+            ],
+            cwd=context.working_directory,
+            env=environment,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        for index in range(count)
+    ]
+    context.concurrent_exit_codes = [process.wait() for process in processes]
+
+
+@then("every concurrent command should have succeeded")
+def then_every_concurrent_command_succeeded(context: object) -> None:
+    assert context.concurrent_exit_codes == [0] * len(context.concurrent_exit_codes)

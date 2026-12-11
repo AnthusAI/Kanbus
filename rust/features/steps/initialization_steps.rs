@@ -43,6 +43,7 @@ pub struct KanbusWorld {
     pub cache_path: Option<PathBuf>,
     pub cache_mtime: Option<SystemTime>,
     pub daemon_spawned: bool,
+    pub concurrent_exit_codes: Vec<i32>,
     pub daemon_connected: bool,
     pub stale_socket_removed: bool,
     pub stale_socket_mtime: Option<SystemTime>,

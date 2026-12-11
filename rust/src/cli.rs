@@ -1478,13 +1478,40 @@ where
 /// # Errors
 ///
 /// Returns `KanbusError` if execution fails.
+const MAXIMUM_CONCURRENT_MODIFICATION_ATTEMPTS: u32 = 8;
+const CONCURRENT_MODIFICATION_MESSAGE_PREFIX: &str = "concurrent modification";
+
+/// Runs a command, and re-runs it from a fresh read when another writer changed the issue
+/// between this command's read and its write. Mutations are all-or-nothing, so a refused
+/// attempt leaves nothing behind to undo.
 pub fn run_from_args_with_output<I, T>(args: I, cwd: &Path) -> Result<CommandOutput, KanbusError>
 where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    start_stderr_capture();
     let args_vec: Vec<OsString> = args.into_iter().map(Into::into).collect();
+    let mut attempt = 1;
+    loop {
+        let result = run_from_arguments_once(args_vec.clone(), cwd);
+        let lost_race = matches!(
+            &result,
+            Err(KanbusError::IssueOperation(message))
+                if message.starts_with(CONCURRENT_MODIFICATION_MESSAGE_PREFIX)
+        );
+        if !lost_race || attempt >= MAXIMUM_CONCURRENT_MODIFICATION_ATTEMPTS {
+            return result;
+        }
+        let backoff_milliseconds = 15 * u64::from(attempt) + u64::from(std::process::id() % 23);
+        std::thread::sleep(std::time::Duration::from_millis(backoff_milliseconds));
+        attempt += 1;
+    }
+}
+
+fn run_from_arguments_once(
+    args_vec: Vec<OsString>,
+    cwd: &Path,
+) -> Result<CommandOutput, KanbusError> {
+    start_stderr_capture();
     let beads_flag = args_vec.iter().any(|arg| arg == "--beads");
     let cli = match Cli::try_parse_from(&args_vec) {
         Ok(parsed) => parsed,
@@ -3676,24 +3703,30 @@ fn execute_command(
                     .iter()
                     .any(|issue| issue.custom.contains_key("project_path"))
             };
-            let widths = if porcelain {
-                None
-            } else {
-                Some(compute_widths(&issues, project_context))
-            };
-            let mut lines = issues
+            let listed_identifiers: Vec<String> = issues
                 .iter()
-                .map(|issue| {
-                    format_issue_line(
-                        issue,
-                        widths.as_ref(),
-                        porcelain,
-                        project_context,
-                        configuration,
-                        None,
-                    )
-                })
-                .collect::<Vec<_>>();
+                .map(|issue| issue.identifier.clone())
+                .collect();
+            let mut lines = crate::ids::with_unambiguous_display_ids(&listed_identifiers, || {
+                let widths = if porcelain {
+                    None
+                } else {
+                    Some(compute_widths(&issues, project_context))
+                };
+                issues
+                    .iter()
+                    .map(|issue| {
+                        format_issue_line(
+                            issue,
+                            widths.as_ref(),
+                            porcelain,
+                            project_context,
+                            configuration,
+                            None,
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            });
             if !porcelain {
                 if let Some(configuration) = configuration {
                     lines.extend(format_empty_status_lines(
