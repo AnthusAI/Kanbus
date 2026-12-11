@@ -7,7 +7,7 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-dbc8da78-6948-412b-8521-dc47ba05110c",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
   "comments": [
@@ -40,10 +40,17 @@
           "reasoning_effort": "medium"
         }
       }
+    },
+    {
+      "id": "2b7e2689-f169-4b32-b06f-9bacc28bb661",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-dbc8da to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:38.281933394Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-15T00:20:13.504729Z",
-  "updated_at": "2026-10-15T02:35:11.528576Z",
+  "updated_at": "2026-12-11T08:29:38.282281692Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

@@ -7,7 +7,7 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-29c41525-9a9d-49b4-a077-5b7fc62c939d",
+  "parent": "kbs-267634df-710b-4f10-9b93-5f13b20df1b7",
   "labels": [],
   "dependencies": [],
   "comments": [
@@ -17,12 +17,22 @@
       "text": "Hard requirement from Chatticus (product requirement from Ryan): the embedder must render a board from plain file contents with NO running Kanbus process, because Chatticus shows the saved workspace copy while the user's computer is off. So the HTTP API and kbs CLI cannot be the only path. Required: pure functions over file contents, e.g. parseIssues(files) returning issues shaped for IssueCollection and parseConfig(yamlText) returning KanbanConfig, usable in a browser client component and a Node route. Parity-preserving options to evaluate: (1) compile the Rust parser and config loader to WebAssembly and ship it with @kanbus/ui or a sibling package; (2) a TypeScript implementation held to the same Gherkin specs and fixtures through the parity tooling. A typed HTTP client remains useful for the Kanbus-hosted case as a second path.",
       "created_at": "2026-10-20T02:26:23.222108Z",
       "comment_type": "default"
+    },
+    {
+      "id": "0da4dcb3-a7c3-405b-b027-fdaaf1829308",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-29c415 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:37.743278437Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-20T02:25:48.503729Z",
-  "updated_at": "2026-10-20T02:26:23.222121Z",
+  "updated_at": "2026-12-11T08:29:37.743641085Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

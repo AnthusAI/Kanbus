@@ -13,9 +13,17 @@
     "board"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f029563f-3be6-4972-87bf-f1b86d254095",
+      "author": "unknown",
+      "text": "Triage pass 1 (2026-12-11): closed the two verified-fixed issues (kbs-67f2f0fa, kbs-e63236ea); reparented 9 orphans to their nearest open ancestor; set epic kbs-267634df to open (no active child). Still needing the owner: six sub-tasks whose closed parents sit under epics (kbs-e7b8ceab, 55b86295, c8a17dab, 12337d66, 6b048c28, 3eb473c2), and tskl-e7j.7.1/.2 (February UI requests under a closed task). Not done: line-by-line verification of the other ~100 open issues, and the priority-1 proposal. That needs a read of each issue against the code and is best done in chunks.",
+      "created_at": "2026-12-11T08:29:55.668146760Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:56.853523140Z",
-  "updated_at": "2026-12-10T20:16:56.920620375Z",
+  "updated_at": "2026-12-11T08:29:55.669041181Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

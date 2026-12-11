@@ -7,7 +7,7 @@
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-b1c5c2c9-9b1f-4801-97f4-8b7afdb3cfdc",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
   "comments": [
@@ -21,10 +21,17 @@
         "platform": "codex",
         "model": "gpt-6.1-sol"
       }
+    },
+    {
+      "id": "049a079b-671f-44f2-8210-e3a1f972ba53",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-b1c5c2 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:37.422108795Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-14T00:23:17.245666Z",
-  "updated_at": "2026-10-14T01:34:51.711239Z",
+  "updated_at": "2026-12-11T08:29:37.422448795Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
@@ -33,5 +40,8 @@
   },
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }
