@@ -3,7 +3,7 @@
   "title": "Make the clean-text newline warning scenario runnable",
   "description": "features/content/rich_text_signals.feature has a @skip scenario, 'No warning is emitted for clean text with real newlines'. Find out why it is skipped, fix the behavior or the step in both implementations, and remove the skip tag.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -13,10 +13,18 @@
     "specs"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "c910c4af-30ce-4808-a12a-7ad1e2617b5c",
+      "author": "unknown",
+      "text": "Fixed: the Python step passed a Path where the environment needs a string. The scenario now runs and passes in both implementations; skip tag removed.",
+      "created_at": "2026-12-11T08:28:45.332044658Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:51:07.434741065Z",
-  "updated_at": "2026-12-10T20:51:07.530110525Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T08:28:45.540971996Z",
+  "closed_at": "2026-12-11T08:28:45.478416588Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
