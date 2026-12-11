@@ -3,7 +3,7 @@
   "title": "list and show return stale data when an issue file is unparseable",
   "description": "With conflict markers in an issue file, kbs list and kbs show keep printing the cached version and exit 0; only kbs validate reports invalid JSON. Users can work on a board that is silently broken. Board commands should warn or fail when a file does not parse.",
   "type": "bug",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,10 +12,18 @@
     "acceptance-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "85fd75fa-d2b9-491d-9051-4dc27c276aed",
+      "author": "unknown",
+      "text": "Verified fixed on develop: kbs list now exits 1 with 'invalid issue files: <id>' instead of returning stale data.",
+      "created_at": "2026-12-11T08:29:55.179250501Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-16T14:23:00.859444796Z",
-  "updated_at": "2026-10-16T14:23:00.929660049Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T08:29:55.298338517Z",
+  "closed_at": "2026-12-11T08:29:55.235875938Z",
   "agent": {
     "platform": "claude-code",
     "model": "Claude",

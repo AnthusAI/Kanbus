@@ -12,11 +12,29 @@
     "engineering-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "887201de-4ab3-4990-807d-e77b39ef16af",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-eb1788 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:36.976095816Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "8ebff0bb-340e-48ee-9f40-a3cdb8e46f85",
+      "author": "unknown",
+      "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:54.802172899Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-19T17:03:01.663800Z",
-  "updated_at": "2026-10-19T17:03:01.728595Z",
+  "updated_at": "2026-12-11T08:29:54.802545358Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

@@ -13,9 +13,17 @@
     "sync"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "62dabf7f-524b-4276-b872-77f8c21f9d04",
+      "author": "unknown",
+      "text": "Assessed, not started: about 20 write sites per implementation, and persist_issue_mutation overwrites updated_at, which the sync paths set from the upstream tool. Needs a design decision on event granularity for bulk pulls (one event per issue vs one summary event) before changing it.",
+      "created_at": "2026-12-11T08:28:55.730484026Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:42:51.137621279Z",
-  "updated_at": "2026-12-10T20:51:10.761336139Z",
+  "updated_at": "2026-12-11T08:28:55.730914579Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

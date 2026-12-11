@@ -3,7 +3,7 @@
   "title": "Make console status and console get report an offline server",
   "description": "features/console/console_ui_state.feature has four @skip scenarios for kbs console status and kbs console get focus, view and search when the console server is not running. Implement the offline report in both implementations and remove the skip tags.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -13,10 +13,18 @@
     "specs"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "8fc12c47-5ff2-40cf-abf8-f81c49aaf9fa",
+      "author": "unknown",
+      "text": "The offline report already worked in both implementations; the four skip tags were stale. Removed them; all four scenarios pass in Python and Rust.",
+      "created_at": "2026-12-11T08:28:45.657896285Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:51:10.493750989Z",
-  "updated_at": "2026-12-10T20:51:10.562938033Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T08:28:45.796363495Z",
+  "closed_at": "2026-12-11T08:28:45.734582154Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
