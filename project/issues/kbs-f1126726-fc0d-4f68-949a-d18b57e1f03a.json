@@ -3,7 +3,7 @@
   "title": "Document what leaves the machine and prompt users to set up an LLM provider",
   "description": "Owner decision (Ryan, 2026-12-10): right-now summaries stay ON by default, and the user should be prompted to set up the LLM provider to make them work. Kanbus features will increasingly rely on both LLM and decision-model features. Do NOT change the default to off.\n\nEvidence:\n- `kbs init` writes `right_now.enabled: true` with `ai.provider: litellm`. `rust/src/right_now.rs`, `standup_rollup_reduce.rs` and `lifecycle_compaction.rs` call `litellm_chat_completion`; Python mirrors them. Without a key, commands print one hint line.\n- Searching `docs/` for \"privacy\", \"third part\" and \"data flow\" finds only router and Beads pages.\n- `.kanbus/telemetry` is a local console log, not remote telemetry (`rust/src/console_telemetry.rs:66`), but nothing says so.\n- Key storage is sound (mode 0600, `rust/src/ai_credentials.rs:243`).\n- Realtime (MQTT) and the sync commands also send board data to other systems.\n\nChange (specify in Gherkin first, both implementations):\n- At the end of `init`, when no provider is configured and the session is interactive, prompt the user to set up the LLM provider (the `setup ai` flow), stating in one sentence that issue text is sent to the chosen provider for summaries. Non-interactive runs print the one-line hint and never block.\n- Add `docs/DATA_FLOW.md` (\"What leaves your machine\") listing each feature that transmits data (right-now, standup rollups, lifecycle compaction, summarize, realtime, Jira, Snyk and GitHub sync, router agents), what is sent, to whom, and how to turn each off; state that telemetry is local only; link it from the README and SECURITY.md.\n\nDone when: a fresh interactive `init` offers provider setup in both implementations, the default remains enabled, and the page exists and is linked.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -24,8 +24,8 @@
     }
   ],
   "created_at": "2026-12-10T20:16:56.317586954Z",
-  "updated_at": "2026-12-10T22:45:01.245389474Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T00:16:41.752749626Z",
+  "closed_at": "2026-12-11T00:16:41.678232694Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
