@@ -24,7 +24,6 @@ rust/cobertura.xml
 .kanbus/telemetry/
 
 # Docs
-site/
 
 # Node / Gatsby
 node_modules/
