@@ -60,7 +60,7 @@ The index daemon is opt-in: set `KANBUS_DAEMON=1` to let read-heavy commands use
 
 ## Documentation
 
-- [Getting Started](docs/GETTING_STARTED.md)
+- [Documentation site](https://kanb.us/docs/) and [Getting Started](docs/GETTING_STARTED.md)
 - [CLI reference](docs/CLI_REFERENCE.md) and [configuration](docs/CONFIGURATION.md), both generated from the code
 - [Methodologies](docs/METHODOLOGIES.md): pluggable process guidance for your agents
 - [Realtime collaboration](docs/REALTIME.md), [wiki guide](docs/WIKI_GUIDE.md), [lifecycle hooks](docs/LIFECYCLE_HOOKS.md)

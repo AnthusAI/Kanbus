@@ -41,6 +41,12 @@ jobs:
           --source-url https://github.com/AnthusAI/Kanbus
           --site-url https://anthusai.github.io/Kanbus/
           --redirect-former-urls
+          --exclude 'pr-faq/*'
+          --exclude 'dev/*BENCHMARK*'
+          --exclude RUST_COVERAGE.md
+          --exclude ISSUE_ROUTER_INTEGRATION_HARNESS.md
+          --exclude COORDINATION_INTEGRATION_HARNESS.md
+          --exclude dotyaml_rust.md
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
