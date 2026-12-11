@@ -13,6 +13,11 @@ try:
 except ImportError:  # pragma: no cover - Windows has no fcntl
     fcntl = None  # type: ignore[assignment]
 
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover - only Windows has msvcrt
+    msvcrt = None  # type: ignore[assignment]
+
 from kanbus.event_history import (
     EventRecord,
     create_event,
@@ -94,17 +99,32 @@ class ConcurrentIssueModificationError(RuntimeError):
 
 @contextmanager
 def _issue_write_lock(project_dir: Path, issue_identifier: str) -> Iterator[None]:
-    if fcntl is None:
-        yield
-        return
+    """Hold an exclusive per-issue lock file, on POSIX and on Windows."""
     lock_directory = overlay_root(project_dir) / "locks"
     lock_directory.mkdir(parents=True, exist_ok=True)
     with open(lock_directory / f"{issue_identifier}.lock", "a+") as lock_file:
-        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        if fcntl is not None:
+            fcntl.flock(lock_file, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock_file, fcntl.LOCK_UN)
+            return
+        if msvcrt is None:
+            yield
+            return
+        lock_file.seek(0)
+        while True:
+            try:
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                break
+            except OSError:
+                continue
         try:
             yield
         finally:
-            fcntl.flock(lock_file, fcntl.LOCK_UN)
+            lock_file.seek(0)
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _refuse_if_issue_changed_since_read(

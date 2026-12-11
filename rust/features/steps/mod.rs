@@ -29,6 +29,7 @@ pub mod issue_close_delete_steps;
 pub mod issue_compaction_steps;
 pub mod issue_creation_steps;
 pub mod issue_directory_steps;
+pub mod issue_file_format_steps;
 pub mod issue_key_steps;
 pub mod issue_mutation_steps;
 pub mod issue_show_steps;

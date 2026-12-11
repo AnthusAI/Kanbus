@@ -12,11 +12,11 @@
   "dependencies": [
     {
       "target": "tskl-0lb.1",
-      "type": "blocks"
+      "type": "blocked-by"
     },
     {
       "target": "tskl-0lb.3",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [],

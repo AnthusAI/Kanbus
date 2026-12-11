@@ -8,7 +8,7 @@ Welcome to the Kanbus documentation site. Kanbus is a git-backed project managem
   - [Local files](getting-started/local-files.md)
   - [Files in the cloud](getting-started/cloud-files.md)
   - [S3 and DynamoDB in the cloud](getting-started/cloud-database.md)
-- [CLI Reference](CLI_REFERENCE.md)
+- [CLI Reference](CLI_REFERENCE.md) and [machine-readable output](MACHINE_OUTPUT.md)
 - [Agent Provenance](AGENT_PROVENANCE.md)
 - [Issue Router Operator Guide](ISSUE_ROUTER_OPERATOR_GUIDE.md)
 - [Issue Router Design](ISSUE_ROUTER_DESIGN.md)

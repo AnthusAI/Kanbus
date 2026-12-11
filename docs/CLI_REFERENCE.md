@@ -9,7 +9,7 @@ All commands support:
 - `--help` Show command help
 - `--version` Show CLI version (exempt from `kanbus-version` checks)
 
-Only some commands print machine-readable output, each with its own `--json` flag: `show`, `ready`, `now`, `standup`, `wiki list`, `wiki render`, `wiki search`, and `router plan` and `router recover`. Check the command's own `--help` before passing `--json`.
+These commands print machine-readable JSON with their own `--json` flag: `create`, `list`, `show`, `update`, `close`, `comment`, `validate`, `ready`, `now`, `standup`, `wiki list`, `wiki render`, `wiki search`, and `router plan` and `router recover`. Other commands print text. See [Machine-readable output](MACHINE_OUTPUT.md) for the shapes and exit codes.
 
 ## Project CLI version requirement
 
@@ -699,6 +699,7 @@ Close an issue.
 
 - `IDENTIFIER` (argument)
 - `--comment` `TEXT`: Add a comment before closing.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus comment`
 
@@ -712,6 +713,7 @@ Add a comment to an issue.
 - `--agent-name` `TEXT`: Name of the agent session or bot.
 - `--agent-settings` `TEXT`: Agent settings as a JSON object.
 - `--no-agent-provenance`: Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus commit`
 
@@ -947,6 +949,7 @@ Create a new issue in the current project.
 - `--agent-name` `TEXT`: Name of the agent session or bot.
 - `--agent-settings` `TEXT`: Agent settings as a JSON object.
 - `--no-agent-provenance`: Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus daemon-status`
 
@@ -1133,6 +1136,7 @@ List issues in the current project.
 - `--all`: Show all issues (same as --limit 0).
 - `--porcelain`: Plain, non-colorized output for machine parsing.
 - `--full-ids`: Show full issue keys even in single-project context.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus localize`
 
@@ -1431,10 +1435,13 @@ Update an existing issue.
 - `--agent-model` `TEXT`: Model the agent is running.
 - `--agent-name` `TEXT`: Name of the agent session or bot.
 - `--agent-settings` `TEXT`: Agent settings as a JSON object.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus validate`
 
 Validate project integrity.
+
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus wiki`
 

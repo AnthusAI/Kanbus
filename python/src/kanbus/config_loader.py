@@ -134,7 +134,7 @@ def load_project_configuration(path: Path) -> ProjectConfiguration:
                     "followed by s, m, or h"
                 ) from error
         if _has_unknown_fields(error):
-            raise ConfigurationError("unknown configuration fields") from error
+            raise ConfigurationError(_unknown_fields_message(error)) from error
         raise ConfigurationError(str(error)) from error
 
     errors = validate_project_configuration(configuration)
@@ -730,6 +730,19 @@ def _has_standup_lookback_hours(error: ValidationError) -> bool:
         ):
             return True
     return False
+
+
+def _unknown_fields_message(error: ValidationError) -> str:
+    """Name the first unknown key and suggest upgrading, matching the Rust text."""
+    unknown_key = next(
+        str(item["loc"][-1])
+        for item in error.errors()
+        if item.get("type") == "extra_forbidden"
+    )
+    return (
+        f"unknown configuration fields: {unknown_key}. A newer Kanbus may have "
+        "written this file; upgrade Kanbus (see docs/UPGRADING.md)."
+    )
 
 
 def _has_unknown_fields(error: ValidationError) -> bool:

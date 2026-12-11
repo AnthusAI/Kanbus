@@ -12,7 +12,7 @@
   "dependencies": [
     {
       "target": "tskl-538",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [],

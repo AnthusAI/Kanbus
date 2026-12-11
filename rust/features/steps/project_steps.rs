@@ -456,10 +456,8 @@ fn then_project_missing(world: &mut KanbusWorld) {
 
 #[then("project discovery should fail with \"unknown configuration fields\"")]
 fn then_project_unknown_fields(world: &mut KanbusWorld) {
-    assert_eq!(
-        world.project_error.as_deref(),
-        Some("unknown configuration fields")
-    );
+    let error = world.project_error.as_deref().unwrap_or("");
+    assert!(error.starts_with("unknown configuration fields"), "{error}");
 }
 
 #[then("project discovery should include the referenced path")]

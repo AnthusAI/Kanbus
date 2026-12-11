@@ -80,3 +80,23 @@ Feature: Project initialization
     When I run "kanbus init"
     Then the command should fail with exit code 1
     And stderr should contain "not a git repository"
+
+  Scenario: Initialization pins the Kanbus version that created the project
+    Given an empty git repository
+    When I run "kanbus init"
+    Then the file "kanbus-version" should exist
+
+  Scenario: Unknown configuration fields are named in the error
+    Given a Kanbus repository with a .kanbus.yml file containing unknown configuration fields
+    When I run "kanbus list"
+    Then the command should fail with exit code 1
+    And stderr should contain "unknown configuration fields: "
+    And stderr should contain "upgrade Kanbus"
+
+  Scenario: Fields written by a newer Kanbus survive an update
+    Given a Kanbus project with default configuration
+    And an issue "kanbus-fmt001" of type "task" with status "open"
+    And the issue file for "kanbus-fmt001" has an extra field "future_field" set to "kept"
+    When I run "kanbus update kanbus-fmt001 --title \"Renamed task\""
+    Then the command should succeed
+    And the issue file for "kanbus-fmt001" should still have the field "future_field" set to "kept"

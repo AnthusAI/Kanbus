@@ -778,6 +778,15 @@ fn reject_standup_lookback_hours(mapping: &Mapping) -> Result<(), KanbusError> {
     Ok(())
 }
 
+fn unknown_configuration_fields_message(serde_message: &str) -> String {
+    let field_name = serde_message
+        .split("unknown field `")
+        .nth(1)
+        .and_then(|rest| rest.split('`').next())
+        .unwrap_or("?");
+    format!("unknown configuration fields: {field_name}. A newer Kanbus may have written this file; upgrade Kanbus (see docs/UPGRADING.md).")
+}
+
 fn map_configuration_error(error: &serde_yaml::Error) -> String {
     let message = error.to_string();
     if message.contains("lookback_hours") {
@@ -787,7 +796,7 @@ fn map_configuration_error(error: &serde_yaml::Error) -> String {
         return "duplicate virtual project label".to_string();
     }
     if message.contains("unknown field") {
-        return "unknown configuration fields".to_string();
+        return unknown_configuration_fields_message(&message);
     }
     message
 }

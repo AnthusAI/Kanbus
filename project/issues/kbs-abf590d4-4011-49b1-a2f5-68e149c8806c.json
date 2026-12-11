@@ -3,7 +3,7 @@
   "title": "Widen the parity lane beyond eleven command families and make the spec parity report meaningful",
   "description": "Parity between the two full implementations is the promise that justifies having both, but the automated check is narrow. Python remains a full independent implementation; this issue is about enforcing parity, not reducing either side.\n\nEvidence:\n- `tools/parity/golden_commands.txt` covers init, create, show, list, update, comment, close, dep, ready, validate and doctor only (about 38 commands in 6 scenarios). Not covered: router, wiki, hooks, bulk, rekey, move, delete, policy, promote, localize, standup, now.\n- Command sets differ: Rust-only `cloud` and `daemon`; Python-only `gh` and hidden `issues`, `bugs`, `epics`, `stories`, `tasks`.\n- `tools/check_spec_parity.py` prints about 114 Python-only and 80 Rust-only step definitions and still exits 0; some entries appear in both lists, so the report is noisy. `AGENTS.md` (about line 399) claims no step exists in only one implementation, and (about line 377) misstates the `behave.ini` default tags (actual: `~wip ~console ~console-server ~slow`).\n- Co-change can be bypassed with a `parity-exempt` label (`tools/check_implementation_cochange.py:20`).\n\nChange: add golden commands for each missing family, one family per pull request, recording any real divergences as board bugs rather than in `known_divergences.txt`; add a check that fails CI when a top-level command exists in only one CLI unless listed in an explicit, reviewed allowlist; fix the step-matching in `check_spec_parity.py` so it reports only true one-sided steps and fails on them (with the same allowlist approach); correct AGENTS.md.\n\nDone when: every top-level command family has at least one golden command, and the one-sided command and step checks fail CI on a new unlisted difference.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -13,9 +13,17 @@
     "parity"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "0ebda4fe-93ba-43d3-ac34-956487a8828b",
+      "author": "unknown",
+      "text": "Done: golden scenarios for delete, move, stats, bulk update, wiki, policy and hooks (10 scenarios, 0 divergences; found and fixed a Python hooks list True/False casing difference), tools/check_command_parity.py with a reviewed allowlist wired into the cli-parity CI job, AGENTS.md corrected. Remaining: router, standup, now, rekey, promote, localize families; making check_spec_parity fail on one-sided step definitions (needs cleanup of about 100 dead or differently named definitions first).",
+      "created_at": "2026-12-11T05:04:08.394687013Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:56.464097785Z",
-  "updated_at": "2026-12-10T20:16:56.534770873Z",
+  "updated_at": "2026-12-11T05:04:08.511561430Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

@@ -53,7 +53,7 @@ from kanbus.beads_write import (
 from kanbus.issue_display import format_issue_for_display
 from kanbus.models import IssueData, ProjectConfiguration
 from kanbus.coordination import LeaseState
-from kanbus.ids import format_issue_key
+from kanbus.ids import unambiguous_display_ids, format_issue_key
 from kanbus.issue_line import (
     compute_widths,
     format_empty_status_lines,
@@ -882,9 +882,16 @@ def rekey(new_key: str, dry_run: bool) -> None:
     default=False,
     help="Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def create(
     context: click.Context,
+    as_json: bool,
     title: tuple[str, ...],
     issue_type: str | None,
     priority: int | None,
@@ -1042,13 +1049,16 @@ def create(
     except IssueCreationError as error:
         raise click.ClickException(str(error)) from error
 
-    click.echo(
-        format_issue_for_display(
-            result.issue,
-            configuration=result.configuration,
-            project_context=False,
+    if as_json:
+        click.echo(_issue_as_json(result.issue))
+    else:
+        click.echo(
+            format_issue_for_display(
+                result.issue,
+                configuration=result.configuration,
+                project_context=False,
+            )
         )
-    )
     if quality_result:
         emit_signals(quality_result, "description", issue_id=result.issue.identifier)
     emit_agent_provenance_warning(
@@ -1223,9 +1233,16 @@ def show(context: click.Context, identifier: str, as_json: bool, raw: bool) -> N
 @click.option("--agent-model", help="Model the agent is running.")
 @click.option("--agent-name", help="Name of the agent session or bot.")
 @click.option("--agent-settings", help="Agent settings as a JSON object.")
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def update(
     context: click.Context,
+    as_json: bool,
     identifier: str,
     title: str | None,
     description: str | None,
@@ -1427,7 +1444,10 @@ def update(
             raise click.ClickException(str(error)) from error
         updated_issue = load_beads_issue(root, identifier)
         formatted_identifier = format_issue_key(identifier, project_context=False)
-        click.echo(f"Updated {formatted_identifier}")
+        if as_json:
+            click.echo(_issue_as_json(updated_issue))
+        else:
+            click.echo(f"Updated {formatted_identifier}")
         if update_quality_result:
             emit_signals(
                 update_quality_result,
@@ -1502,7 +1522,9 @@ def update(
 
     updated_issue = update_result.issue
     formatted_identifier = format_issue_key(identifier, project_context=False)
-    if update_result.changed:
+    if as_json:
+        click.echo(_issue_as_json(updated_issue))
+    elif update_result.changed:
         click.echo(f"Updated {formatted_identifier}")
     else:
         click.echo(f"No changes for {formatted_identifier}")
@@ -1678,8 +1700,16 @@ def bulk_update(
 @cli.command("close")
 @click.argument("identifier")
 @click.option("--comment", "comment_text", help="Add a comment before closing.")
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
-def close(context: click.Context, identifier: str, comment_text: Optional[str]) -> None:
+def close(
+    context: click.Context, as_json: bool, identifier: str, comment_text: Optional[str]
+) -> None:
     """Close an issue.
 
     :param identifier: Issue identifier.
@@ -1801,7 +1831,10 @@ def close(context: click.Context, identifier: str, comment_text: Optional[str]) 
     except (IssueCloseError, BeadsWriteError, MigrationError) as error:
         raise click.ClickException(str(error)) from error
     formatted_identifier = format_issue_key(identifier, project_context=False)
-    click.echo(f"Closed {formatted_identifier}")
+    if as_json:
+        click.echo(_issue_as_json(issue))
+    else:
+        click.echo(f"Closed {formatted_identifier}")
     _run_lifecycle_hooks_for_context(
         context,
         phase=HookPhase.AFTER,
@@ -2276,9 +2309,16 @@ def _update_issue_comment(
     default=False,
     help="Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def comment(
     context: click.Context,
+    as_json: bool,
     tokens: tuple[str, ...],
     body_file: Optional[click.File],
     no_validate: bool = False,
@@ -2389,7 +2429,11 @@ def comment(
                 comment_id=result_comment.comment.id,
                 silenced=no_agent_provenance,
             )
-            if result_comment.comment.agent is not None:
+            if as_json:
+                click.echo(
+                    json.dumps(_json_ready_comment(result_comment.comment), indent=2)
+                )
+            elif result_comment.comment.agent is not None:
                 click.echo(
                     f"Agent: {format_agent_display_line(result_comment.comment.agent)}"
                 )
@@ -2471,9 +2515,16 @@ def comment(
     default=False,
     help="Show full issue keys even in single-project context.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def list_command(
     context: click.Context,
+    as_json: bool,
     status: str | None,
     issue_type: str | None,
     assignee: str | None,
@@ -2578,19 +2629,29 @@ def list_command(
         if beads_mode or full_ids
         else not any(issue.custom.get("project_path") for issue in issues)
     )
-    widths = (
-        None if porcelain else compute_widths(issues, project_context=project_context)
-    )
-    for issue in issues:
-        line = format_issue_line(
-            issue,
-            porcelain=porcelain,
-            widths=widths,
-            project_context=project_context,
-            configuration=configuration,
+    if as_json:
+        click.echo(
+            json.dumps(
+                [_json_ready_issue(issue) for issue in issues],
+                indent=2,
+            )
         )
-        click.echo(line)
-    if not porcelain and configuration is not None:
+    with unambiguous_display_ids(issue.identifier for issue in issues):
+        widths = (
+            None
+            if porcelain
+            else compute_widths(issues, project_context=project_context)
+        )
+        for issue in [] if as_json else issues:
+            line = format_issue_line(
+                issue,
+                porcelain=porcelain,
+                widths=widths,
+                project_context=project_context,
+                configuration=configuration,
+            )
+            click.echo(line)
+    if not as_json and not porcelain and configuration is not None:
         for empty_line in format_empty_status_lines(issues, configuration, issue_type):
             click.echo(empty_line)
     _run_lifecycle_hooks_for_context(
@@ -2613,6 +2674,38 @@ def list_command(
         root=root,
         beads_mode=beads_mode,
     )
+
+
+RUNTIME_ONLY_CUSTOM_KEYS = ("project_label", "source")
+
+
+def _json_ready_comment(comment: object) -> dict[str, object]:
+    """Serialize a comment, omitting the optional fields the Rust CLI omits."""
+    payload = comment.model_dump(by_alias=True, mode="json")
+    if not payload.get("data"):
+        payload.pop("data", None)
+    if payload.get("agent") is None:
+        payload.pop("agent", None)
+    return payload
+
+
+def _json_ready_issue(issue: IssueData) -> dict[str, object]:
+    """Serialize an issue without runtime-only listing annotations."""
+    payload = issue.model_dump(by_alias=True, mode="json")
+    for optional_key in ("agent", "agent_assignment"):
+        if payload.get(optional_key) is None:
+            payload.pop(optional_key, None)
+    custom = payload.get("custom")
+    if isinstance(custom, dict):
+        for key in RUNTIME_ONLY_CUSTOM_KEYS:
+            custom.pop(key, None)
+    payload["comments"] = [_json_ready_comment(comment) for comment in issue.comments]
+    return payload
+
+
+def _issue_as_json(issue: IssueData) -> str:
+    """Render an issue as machine-readable JSON."""
+    return json.dumps(_json_ready_issue(issue), indent=2)
 
 
 def _issue_sort_timestamp(issue: IssueData) -> float:
@@ -2675,7 +2768,7 @@ def hooks_list_command() -> None:
         click.echo(
             f"[{row['source']}] {row['phase']} {row['event']} {row['id']}\n"
             f"  command: {row['command']}\n"
-            f"  blocking: {row['blocking']} timeout_ms: {timeout}"
+            f"  blocking: {str(row['blocking']).lower()} timeout_ms: {timeout}"
         )
 
 
@@ -3512,13 +3605,24 @@ def console_get_search() -> None:
 
 
 @cli.command("validate")
-def validate() -> None:
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
+def validate(as_json: bool) -> None:
     """Validate project integrity."""
     root = Path.cwd()
     try:
         validate_project(root)
     except ProjectValidationError as error:
+        if as_json:
+            click.echo(json.dumps({"valid": False, "errors": [str(error)]}))
+            raise SystemExit(1) from error
         raise click.ClickException(str(error)) from error
+    if as_json:
+        click.echo(json.dumps({"valid": True, "errors": []}))
 
 
 @cli.command("stats")

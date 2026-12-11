@@ -3,7 +3,7 @@
   "title": "Budget list, show and create performance at 10,000 issues and decide event retention",
   "description": "The October regression (65 seconds for `kbs list`) was in commands that still have no performance budget, and the events directory grows without bound.\n\nEvidence:\n- `tools/perf_baseline.json` budgets ready, dep tree, dep add and move at 2,000 issues with 10 s (Rust) and 30 s (Python) ceilings; `list`, `show` and `create` are unbudgeted.\n- Measured on a 10,000-issue scratch board with policy files (Rust 0.41.0): list 0.9 s, show 0.4 s, ready 0.6 s, create 0.9 s. Python was not measured.\n- `project/events` holds 540 files since late August; no archive or prune code exists (`rust/src/event_history.rs`, `rust/src/maintenance.rs`). `lifecycle compact` summarizes issues, not events.\n\nChange: add list, show and create at 10,000 issues to the baseline for both CLIs with ceilings close to today's measurements (for example 3 times the measured value), wired into the existing `tools/check_benchmarks.py` job; measure Python and file bugs for anything over budget. Propose an event retention approach to the owner (for example a `kbs maintenance` subcommand that archives events older than a configured age into one file per month) and specify it once agreed.\n\nDone when: CI fails if `kbs list` on 10,000 issues regresses past its budget, and an event retention decision is recorded on this issue.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 3,
   "assignee": null,
   "creator": null,
@@ -13,9 +13,17 @@
     "performance"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "6b911741-ce82-498f-9584-1e9f6148613c",
+      "author": "unknown",
+      "text": "Done in PR #574: list, show and create are now in the board-load guard for both CLIs on a 2,000-issue board (measured Python about 0.5 s, Rust about 0.07 s; ceilings 6 s and 2 s, so a quadratic regression fails CI), and the guard now compares show output between runtimes. Not done: the 10,000-issue scale (generation time in CI) and event retention. Proposal for the owner: a kbs maintenance subcommand that archives events older than a configured age into one file per month under project/events/archive, leaving recent events as individual files; needs your decision before it is specified.",
+      "created_at": "2026-12-11T05:08:51.528126441Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:56.603672199Z",
-  "updated_at": "2026-12-10T20:16:56.671151119Z",
+  "updated_at": "2026-12-11T05:08:51.633726717Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
