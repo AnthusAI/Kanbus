@@ -20,10 +20,17 @@
       "text": "Done: golden scenarios for delete, move, stats, bulk update, wiki, policy and hooks (10 scenarios, 0 divergences; found and fixed a Python hooks list True/False casing difference), tools/check_command_parity.py with a reviewed allowlist wired into the cli-parity CI job, AGENTS.md corrected. Remaining: router, standup, now, rekey, promote, localize families; making check_spec_parity fail on one-sided step definitions (needs cleanup of about 100 dead or differently named definitions first).",
       "created_at": "2026-12-11T05:04:08.394687013Z",
       "comment_type": "default"
+    },
+    {
+      "id": "4f1b6b5f-e4de-4ec8-bc7a-0b7fe69757b0",
+      "author": "unknown",
+      "text": "PR #574 merged to develop; remaining parts are listed in earlier comments as follow-ups.",
+      "created_at": "2026-12-11T06:02:05.112579246Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T20:16:56.464097785Z",
-  "updated_at": "2026-12-11T05:04:08.511561430Z",
+  "updated_at": "2026-12-11T06:02:05.113000564Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

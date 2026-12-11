@@ -21,10 +21,17 @@
       "text": "Done in this PR: --json for create, list, update, close, comment and validate in both CLIs with identical output (parity lane scenario machine_readable_output), docs/MACHINE_OUTPUT.md, CLI reference claim corrected. Not done: distinct exit codes and JSON errors, because main exits 1 for every failure; documented honestly in MACHINE_OUTPUT.md. Left open as a follow-up.",
       "created_at": "2026-12-11T04:45:02.205120269Z",
       "comment_type": "default"
+    },
+    {
+      "id": "cab36544-7762-4e32-98c6-3364abfd602f",
+      "author": "unknown",
+      "text": "PR #574 merged to develop; remaining parts are listed in earlier comments as follow-ups.",
+      "created_at": "2026-12-11T06:02:04.858951121Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T20:16:56.036387616Z",
-  "updated_at": "2026-12-11T04:45:02.315818189Z",
+  "updated_at": "2026-12-11T06:02:04.859892440Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

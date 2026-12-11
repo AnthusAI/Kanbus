@@ -13,9 +13,17 @@
     "specs"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "ec3cc10b-6e04-464a-976c-10605088dc7f",
+      "author": "unknown",
+      "text": "Deleted the simulated Python steps (they asserted nothing and never ran: the feature is @slow). The Rust steps already start the real kbsc binary and request assets over HTTP, so the feature is now Rust-only. Still open: a CI job that builds the frontend and release kbsc and runs the @slow Rust scenarios.",
+      "created_at": "2026-12-11T06:02:25.015637259Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:53.776111633Z",
-  "updated_at": "2026-12-10T20:16:53.833684710Z",
+  "updated_at": "2026-12-11T06:02:25.016021261Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

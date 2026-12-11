@@ -20,10 +20,17 @@
       "text": "Done in PR #574: list, show and create are now in the board-load guard for both CLIs on a 2,000-issue board (measured Python about 0.5 s, Rust about 0.07 s; ceilings 6 s and 2 s, so a quadratic regression fails CI), and the guard now compares show output between runtimes. Not done: the 10,000-issue scale (generation time in CI) and event retention. Proposal for the owner: a kbs maintenance subcommand that archives events older than a configured age into one file per month under project/events/archive, leaving recent events as individual files; needs your decision before it is specified.",
       "created_at": "2026-12-11T05:08:51.528126441Z",
       "comment_type": "default"
+    },
+    {
+      "id": "71d3a217-05ca-4253-afe1-d727cd88c2e3",
+      "author": "unknown",
+      "text": "PR #574 merged to develop; remaining parts are listed in earlier comments as follow-ups.",
+      "created_at": "2026-12-11T06:02:05.224969184Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T20:16:56.603672199Z",
-  "updated_at": "2026-12-11T05:08:51.633726717Z",
+  "updated_at": "2026-12-11T06:02:05.225356830Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
