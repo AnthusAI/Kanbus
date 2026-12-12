@@ -133,6 +133,8 @@ Options:
 - `--label <label>` Add a label (repeatable)
 - `--blocked-by <id>` Add a blocked-by dependency (repeatable)
 - `--description <text>` Set description body (use `-` to read from stdin)
+- `--local` Create the issue in `project-local/` instead of the shared board
+- `--project <label>` Create the issue in this project or a virtual project (see Virtual project routing below)
 - `--agent-platform <name>` Agent product name (Title Case; see Agent metadata)
 - `--agent-model <name>` Model name (Title Case)
 - `--agent-name <name>` Session or bot display name (required for complete provenance)
@@ -143,6 +145,8 @@ Example:
 ```bash
 kanbus create "Implement OAuth2 flow" --type task --priority 1 --label auth
 ```
+
+Virtual project routing: `create` writes to the current project unless `--project <label>` names another project (the current project key or a virtual project label) or `new_issue_project` is set in `.kanbus.yml`. `--project` overrides `new_issue_project`. `--local` without `--project` ignores `new_issue_project` and writes to the current project's `project-local/`; with `--project` it writes to that project's local directory. When `new_issue_project` is `ask`, `create` lists the project labels on stderr and reads one from stdin. If the session is not interactive (`KANBUS_NON_INTERACTIVE=1`, or stdin or stdout is not a terminal and `KANBUS_FORCE_INTERACTIVE` is not `1`), or stdin ends without an answer, `create` fails with exit code 1 and names the labels to pass to `--project`. An unknown label fails with `unknown project: <label>`.
 
 Example with agent metadata:
 
@@ -941,6 +945,7 @@ Create a new issue in the current project.
 - `--label` `TEXT`: Label to add; repeat for several labels.
 - `--description` `TEXT`: Issue description text.
 - `--local`: Create the issue in project-local/ instead of the shared board.
+- `--project` `TEXT`: Project label to create the issue in: this project or a virtual project. Overrides new_issue_project.
 - `--id` `TEXT`: Explicitly specify the issue ID
 - `--focus`: Deprecated. UI control commands are temporarily unavailable.
 - `--no-validate`: Skip configuration validation for this write.
@@ -1170,7 +1175,7 @@ Show the rendered guidance of a methodology.
 
 Migrate Beads issues into Kanbus, or write a project_id with ``project-id``.
 
-- `[project-id]` (argument)
+- `[[project-id]]` (argument)
 - `--into-existing`: Import Beads issues into an already initialized project. Repeatable: re-runs and overwrites matching issue JSON files.
 
 ### `kanbus move`

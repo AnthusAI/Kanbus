@@ -832,6 +832,57 @@ def rekey(new_key: str, dry_run: bool) -> None:
             click.echo(f"Rekeyed {old_id} -> {new_id}")
 
 
+def _resolve_create_project(
+    project_context: ProjectContext, explicit: str | None, local_issue: bool
+) -> str | None:
+    """Decide which project label `create` writes to.
+
+    An explicit ``--project`` always wins. ``--local`` without ``--project``
+    stays in the current project's local directory, so ``new_issue_project`` is
+    not consulted. Otherwise ``new_issue_project`` applies: a label routes to
+    that project and ``ask`` prompts for one. No value means the current project.
+
+    :param project_context: Project context built at command entry.
+    :param explicit: Value of ``--project``, if given.
+    :param local_issue: Whether ``--local`` was given.
+    :return: Project label, or None for the current project.
+    :raises click.ClickException: If ``ask`` cannot prompt or the answer is unknown.
+    """
+    if explicit is not None:
+        return explicit
+    if local_issue:
+        return None
+    configured = project_context.configuration.new_issue_project
+    if configured != "ask":
+        return configured
+    try:
+        labels = [project.label for project in project_context.labeled_projects()]
+    except ProjectMarkerError as error:
+        raise click.ClickException(str(error)) from error
+    available = ", ".join(labels)
+    if os.getenv("KANBUS_NON_INTERACTIVE") == "1" or not _terminal_is_interactive():
+        raise click.ClickException(
+            "new_issue_project is 'ask' but this session is not interactive. "
+            f"Re-run with --project <label> (available: {available})."
+        )
+    click.echo("Projects:", err=True)
+    for label in labels:
+        click.echo(f"  {label}", err=True)
+    try:
+        answer = click.prompt("Create the issue in which project", err=True)
+    except (click.Abort, EOFError) as error:
+        raise click.ClickException(
+            "no project selected. Re-run with --project <label> "
+            f"(available: {available})."
+        ) from error
+    answer = answer.strip()
+    if answer not in labels:
+        raise click.ClickException(
+            f"unknown project: {answer} (available: {available})"
+        )
+    return answer
+
+
 @cli.command("create")
 @click.argument("title", nargs=-1)
 @click.option(
@@ -852,6 +903,14 @@ def rekey(new_key: str, dry_run: bool) -> None:
     is_flag=True,
     default=False,
     help="Create the issue in project-local/ instead of the shared board.",
+)
+@click.option(
+    "--project",
+    "project_label",
+    help=(
+        "Project label to create the issue in: this project or a virtual project. "
+        "Overrides new_issue_project."
+    ),
 )
 @click.option("--id", "requested_id", help="Explicitly specify the issue ID")
 @click.option(
@@ -900,6 +959,7 @@ def create(
     labels: tuple[str, ...],
     description: str,
     local_issue: bool,
+    project_label: str | None,
     requested_id: str | None,
     focus_issue: bool,
     no_validate: bool,
@@ -934,6 +994,8 @@ def create(
     :type description: str
     :param local_issue: Whether to create the issue in project-local.
     :type local_issue: bool
+    :param project_label: Project label to create the issue in.
+    :type project_label: str | None
     """
     title_text = " ".join(title).strip()
     description_text = description.strip()
@@ -963,6 +1025,8 @@ def create(
         root = _resolve_beads_root(root)
         if local_issue:
             raise click.ClickException("beads mode does not support local issues")
+        if project_label is not None:
+            raise click.ClickException("beads mode does not support --project")
         _run_lifecycle_hooks_for_context(
             context,
             phase=HookPhase.BEFORE,
@@ -1031,6 +1095,9 @@ def create(
     project_context = _project_context(context)
     if project_context is None:
         raise click.ClickException("project not initialized")
+    target_project = _resolve_create_project(
+        project_context, project_label, local_issue
+    )
     try:
         result = create_issue_with_context(
             project_context,
@@ -1045,6 +1112,7 @@ def create(
             validate=not no_validate,
             requested_id=requested_id,
             agent=agent_metadata,
+            project=target_project,
         )
     except IssueCreationError as error:
         raise click.ClickException(str(error)) from error

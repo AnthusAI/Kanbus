@@ -328,6 +328,9 @@ enum Commands {
         /// Create the issue in project-local.
         #[arg(long)]
         local: bool,
+        /// Project label to create the issue in: this project or a virtual project. Overrides new_issue_project.
+        #[arg(long, value_name = "LABEL")]
+        project: Option<String>,
         /// Bypass validation checks.
         #[arg(long = "no-validate")]
         no_validate: bool,
@@ -1626,6 +1629,70 @@ fn force_interactive_or_tty() -> bool {
         || (std::io::stdin().is_terminal() && std::io::stdout().is_terminal())
 }
 
+/// Decide which project label `create` writes to.
+///
+/// An explicit `--project` always wins. `--local` without `--project` stays in
+/// the current project's local directory, so `new_issue_project` is not
+/// consulted. Otherwise `new_issue_project` applies: a label routes to that
+/// project and `ask` prompts for one. No value means the current project.
+///
+/// # Errors
+/// Returns `KanbusError` when `ask` cannot prompt (non-interactive session) or
+/// the answer names no project.
+fn resolve_create_project(
+    context: &ProjectContext,
+    explicit: Option<String>,
+    local: bool,
+) -> Result<Option<String>, KanbusError> {
+    if explicit.is_some() {
+        return Ok(explicit);
+    }
+    if local {
+        return Ok(None);
+    }
+    match context.configuration.new_issue_project.as_deref() {
+        None => return Ok(None),
+        Some("ask") => {}
+        Some(label) => return Ok(Some(label.to_string())),
+    }
+    let labels: Vec<String> = context
+        .labeled_projects()?
+        .into_iter()
+        .map(|project| project.label)
+        .collect();
+    let available = labels.join(", ");
+    let non_interactive = std::env::var("KANBUS_NON_INTERACTIVE").ok().as_deref() == Some("1")
+        || !force_interactive_or_tty();
+    if non_interactive {
+        return Err(KanbusError::IssueOperation(format!(
+            "new_issue_project is 'ask' but this session is not interactive. \
+             Re-run with --project <label> (available: {available})."
+        )));
+    }
+    eprintln!("Projects:");
+    for label in &labels {
+        eprintln!("  {label}");
+    }
+    eprint!("Create the issue in which project: ");
+    std::io::stderr().flush().ok();
+    let mut input = String::new();
+    let bytes = std::io::stdin()
+        .read_line(&mut input)
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
+    if bytes == 0 {
+        return Err(KanbusError::IssueOperation(format!(
+            "no project selected. Re-run with --project <label> (available: {available})."
+        )));
+    }
+    let answer = input.trim().to_string();
+    if !labels.contains(&answer) {
+        return Err(KanbusError::IssueOperation(format!(
+            "unknown project: {answer} (available: {available})"
+        )));
+    }
+    Ok(Some(answer))
+}
+
 /// Resolve where a value currently resolves from and format the `--status`
 /// output shared by `setup ai` and `setup env`.
 fn format_setup_env_status(root: &Path, variable: &str, not_set_hint: &str) -> String {
@@ -2161,6 +2228,7 @@ fn execute_command(
             label,
             description,
             local,
+            project,
             no_validate,
             focus,
             id,
@@ -2204,6 +2272,11 @@ fn execute_command(
             if beads_mode && local {
                 return Err(KanbusError::IssueOperation(
                     "beads mode does not support local issues".to_string(),
+                ));
+            }
+            if beads_mode && project.is_some() {
+                return Err(KanbusError::IssueOperation(
+                    "beads mode does not support --project".to_string(),
                 ));
             }
             run_lifecycle_hooks_for_context(
@@ -2258,6 +2331,10 @@ fn execute_command(
                 )?;
                 return Ok(Some(output));
             }
+            let create_context = context.ok_or_else(|| {
+                KanbusError::IssueOperation("project not initialized".to_string())
+            })?;
+            let target_project = resolve_create_project(create_context, project, local)?;
             let request = IssueCreationRequest {
                 root: root.to_path_buf(),
                 title: title_text,
@@ -2275,10 +2352,8 @@ fn execute_command(
                 validate: !no_validate,
                 requested_id: id,
                 agent: agent_metadata,
+                project: target_project,
             };
-            let create_context = context.ok_or_else(|| {
-                KanbusError::IssueOperation("project not initialized".to_string())
-            })?;
             let result = create_issue_with_context(&request, create_context)?;
             let configuration = result.configuration;
             let issue = result.issue;

@@ -38,7 +38,7 @@ Every key accepted at the top level of `.kanbus.yml`. Unknown keys are errors. T
 | --- | --- | --- | --- |
 | `project_directory` | `str` | required | Relative path to the primary project directory. |
 | `virtual_projects` | `Dict[str, VirtualProjectConfig]` | `{}` | Map of label to virtual project configuration. |
-| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. Not yet supported: the label is validated but `create` does not route by it (kbs-c8a17dab). |
+| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. Where `create` writes new issues: this project's key, a virtual project label, or `ask` to prompt for one (`ask` fails when the session is not interactive). `create --project` overrides it; `create --local` ignores it. |
 | `ignore_paths` | `List[str]` | `[]` | Paths to exclude from project discovery. |
 | `console_port` | `Optional[int]` | `None` | Optional port for the web console server. |
 | `project_key` | `str` | required | Issue ID project key (prefix). |
