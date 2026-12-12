@@ -5,6 +5,8 @@ pub mod agent_metadata;
 pub mod agents_management;
 pub mod ai_credentials;
 pub mod beads_write;
+pub mod board_merge;
+pub mod board_sync;
 pub mod cli;
 pub mod cloud_tokens;
 pub mod config;

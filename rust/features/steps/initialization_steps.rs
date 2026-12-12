@@ -26,6 +26,7 @@ use crate::step_definitions::virtual_project_steps::VirtualProjectState;
 
 #[derive(Debug, Default, World)]
 pub struct KanbusWorld {
+    pub board_merge_fixture_case: Option<String>,
     pub temp_dir: Option<TempDir>,
     pub working_directory: Option<PathBuf>,
     pub exit_code: Option<i32>,
