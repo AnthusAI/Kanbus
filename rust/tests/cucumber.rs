@@ -142,6 +142,7 @@ async fn main() {
     }
     let include_console = env_flag("KANBUS_CUCUMBER_INCLUDE_CONSOLE");
     let only_console = env_flag("KANBUS_CUCUMBER_ONLY_CONSOLE");
+    let include_slow = env_flag("KANBUS_CUCUMBER_INCLUDE_SLOW");
     let feature_filters = std::env::var("KANBUS_CUCUMBER_FEATURE_FILTER")
         .ok()
         .map(|value| {
@@ -184,7 +185,7 @@ async fn main() {
             if scenario_has_python_parity || feature_has_python_parity {
                 return false;
             }
-            if scenario_has_slow || feature_has_slow {
+            if !include_slow && (scenario_has_slow || feature_has_slow) {
                 return false;
             }
             if scenario_has_cloud || feature_has_cloud {

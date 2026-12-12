@@ -567,6 +567,12 @@ jobs:
           cd rust
           cargo build --release --bin kbs --bin kbsc --features embed-assets
 
+      - name: Embedded console assets scenarios against the release kbsc
+        run: |
+          cd rust
+          KANBUS_CUCUMBER_INCLUDE_SLOW=1 KANBUS_CUCUMBER_FEATURE_FILTER="embedded console assets" \
+            cargo test --locked --test cucumber -- --fail-fast
+
       - name: Release binary ignores test hooks
         run: |
           scratch="$(mktemp -d)"
