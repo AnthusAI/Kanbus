@@ -33,4 +33,12 @@ The older `external_projects` key is gone and is rejected in favor of `virtual_p
 - **Congregation**: the boards a report covers together, the primary board plus its virtual projects.
 - **Partition**: one member of a congregation, identified by its key.
 
-`new_issue_project` is reserved for choosing which project `create` writes to. It is validated but not yet routed (see [Configuration](CONFIGURATION.md)).
+## Creating issues
+
+`kbs create` writes to the current project by default. `kbs create --project <label>` writes to the named project instead (the current project key or a virtual project label), and an unknown label fails with `unknown project: <label>`. `--local` puts the issue in the target project's `project-local/` directory.
+
+`new_issue_project` in `.kanbus.yml` sets the default target for `create`:
+
+- A label (the current project key or a virtual project label) routes every new issue there.
+- `ask` prompts for a project: the labels are listed on stderr and one is read from stdin. When the session is not interactive (`KANBUS_NON_INTERACTIVE=1`, or stdin or stdout is not a terminal without `KANBUS_FORCE_INTERACTIVE=1`) or stdin ends without an answer, `create` fails with exit code 1 and lists the labels to pass to `--project`.
+- `--project` overrides it. `--local` without `--project` ignores it and uses the current project's local directory, so no prompt appears.

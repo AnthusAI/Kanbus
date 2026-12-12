@@ -705,7 +705,7 @@ class ProjectConfiguration(BaseModel):
     :type project_directory: str
     :param virtual_projects: Map of label to virtual project configuration.
     :type virtual_projects: Dict[str, VirtualProjectConfig]
-    :param new_issue_project: Project label for new issue creation routing. Not yet supported: the label is validated but `create` does not route by it (kbs-c8a17dab).
+    :param new_issue_project: Project label for new issue creation routing. Where `create` writes new issues: this project's key, a virtual project label, or `ask` to prompt for one (`ask` fails when the session is not interactive). `create --project` overrides it; `create --local` ignores it.
     :type new_issue_project: Optional[str]
     :param ignore_paths: Paths to exclude from project discovery.
     :type ignore_paths: List[str]
