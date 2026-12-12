@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "3af72f73-9d40-4fe8-9203-fbfd14779308",
+  "issue_id": "kbs-1953d9d9-a238-4bdc-96bc-99dd07c44fe2",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:15:32.497Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Design board-scoped tokens for coding agents",
+    "description": "Later story, not scheduled. A session from login --remote gives a coding agent everything its approving person can reach. Ryan wants limited APIs with limited access for agents (2026-12-12).\n\nIdea to design when the cloud steps are in use: a signed-in member mints a token limited to one board, to chosen capabilities (read, comment, write) and to a short lifetime, and can list and revoke such tokens. kanbus-api would need an authorizer that accepts them next to Cognito tokens, and writes would record both the agent and the member who issued the token. Any auth change must be announced to the Chatticus session first (see kbs-f4ecb4a8).\n\nAcceptance for now: a design comment with the token format, the authorizer change, storage of token records without storing token values, and revocation. No code until Ryan schedules it.",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

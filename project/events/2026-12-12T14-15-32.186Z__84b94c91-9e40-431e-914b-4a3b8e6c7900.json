@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "84b94c91-9e40-431e-914b-4a3b8e6c7900",
+  "issue_id": "kbs-a12d60f6-ab78-409f-939c-12365d62c43b",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:15:32.186Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Port the cli-login client to Rust and document its storage contract",
+    "description": "Ryan decided on 2026-12-12 that Kanbus sign-in reuses cli-login, the shared login library behind the Papyrus CLI, and that its client gets a Rust port published as open source inside the cli-login repository. The work happens in that repository (AnthusAI/cli-login per its README; the checkout on the M1 at ~/Projects/cli-login has the remote DataParade-io/cli-login). This issue tracks it for Kanbus. It needs a thread with access to that repository.\n\nFacts read from cli-login 0.4.x: Python, MIT, on PyPI. Cognito authorization-code flow with PKCE for local sign-in; login --remote through a per-deployment broker (Python Lambda plus DynamoDB) so a machine with no browser gets a session after a person approves elsewhere; secure stores only (macOS Keychain, Linux Secret Service, kernel keyring, a memory agent, Windows Credential Manager), never plain text; renewal under a per-key lock; logout with revocation. docs/protocol.md specifies the broker protocol for clients in other languages and features/ holds Gherkin conformance specs.\n\nScope:\n1. First, write the storage contract in cli-login: namespace and key naming per store, the stored session format, the lock file location, and the memory agent socket protocol. It is not documented today, and a Rust and a Python CLI of one product must share one session.\n2. A Rust crate in the cli-login repository, client side only: target validation, local PKCE sign-in, remote sign-in against protocol version 1, token checks (issuer, client, token_use, expiry, nonce), renewal under the lock, logout with revocation, status. The broker and the approval pages stay Python and are not ported.\n3. Stores in the first cut: macOS Keychain, Linux kernel keyring and the memory agent client, because those cover laptops and agent sandboxes. Secret Service and Windows Credential Manager follow. Stores are chosen explicitly and never fall back to plain text.\n4. The Rust client passes the same Gherkin features as the Python client, plus cross-language tests: a session written by one is read, renewed and logged out by the other.\n5. Published to crates.io from CI without stored tokens, versioned with the protocol.\n\nBefore starting: confirm the repository is public under the intended owner, since open-source Kanbus will depend on it.\n\nRisk to manage: security-critical code now exists in two languages. Keep the Rust scope to the list above and treat the shared features as the contract.\n\nAcceptance: the storage contract is documented; the crate is published; both clients pass the shared features and the cross-language session tests on macOS and Linux.",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

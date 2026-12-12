@@ -12,9 +12,17 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "5ba903a4-42c1-4eda-afed-4db7562a746e",
+      "author": "unknown",
+      "text": "2026-12-12: Ryan confirmed the sign-in approach. CLI sign-in is delivered by kbs-a12d60f6 (Rust port of the cli-login client, in the cli-login repository) and kbs-876d15b1 (login, logout and whoami in both CLIs). This story keeps the deployment (Cognito client, broker, approval pages, discovery document), board creation and membership. Board-scoped agent tokens are a later design, kbs-1953d9d9.",
+      "created_at": "2026-12-12T14:15:32.731072433Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T14:09:09.887795592Z",
-  "updated_at": "2026-12-12T14:09:09.946087404Z",
+  "updated_at": "2026-12-12T14:15:32.731410960Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
