@@ -13,9 +13,17 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "7098ef4c-d044-410c-8619-9af75927d2d4",
+      "author": "unknown",
+      "text": "2026-12-12: the epic order changed after the critique; see kbs-86a353d0. Additional gaps to track for the S3 store: large boards and history (kbs-c6ddb59a) and CLI sign-in with a standalone deployment (kbs-cafe00e8). The docs must also state that no client needs AWS credentials.",
+      "created_at": "2026-12-12T14:09:26.989931754Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-19T16:42:44.168809Z",
-  "updated_at": "2026-12-12T13:36:27.832621336Z",
+  "updated_at": "2026-12-12T14:09:26.990329269Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

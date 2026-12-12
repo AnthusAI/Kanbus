@@ -21,10 +21,17 @@
       "text": "2026-12-12: step 1 of the Team boards epic kbs-86a353d0, chosen by Ryan as the next track. Design this together with kbs-fd3e4cb2: one field-level three-way merge for issue JSON (scalar fields by last writer with a reported conflict when both sides changed the same field, comments and labels unioned by identity, unknown fields preserved byte for byte) and a union for event files, used both by kbs sync and by a git merge driver or kbs resolve. Rust and Python at parity, shared Gherkin first, including the cloud-files.md conflict walkthrough becoming a passing scenario. No AWS needed.",
       "created_at": "2026-12-12T13:36:28.056085825Z",
       "comment_type": "default"
+    },
+    {
+      "id": "0e76298f-dea1-4f50-ad23-57b282a4afeb",
+      "author": "unknown",
+      "text": "2026-12-12, revised after the critique Ryan approved (https://claude.ai/artifact/22z3ywZsqz3RewpSeH5GBi). Do not start until the design in kbs-143692be is accepted; it replaces the one-line merge rule in the earlier note and decides what 'the shared board branch' means. Changes to the acceptance above: sync follows the accepted board-branch model, so on a branch that only takes pull requests it merges locally and reports that a pull request is needed instead of failing on push; a rejected push because the remote moved is retried a bounded number of times; kbs sync works with no merge driver configured; the generated agent instructions (methodology content) are updated to say kbs sync; both ports pass the shared merge fixture set with identical output bytes.",
+      "created_at": "2026-12-12T14:09:26.683814732Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-13T11:17:52.881130Z",
-  "updated_at": "2026-12-12T13:36:28.056680160Z",
+  "updated_at": "2026-12-12T14:09:26.684131530Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",

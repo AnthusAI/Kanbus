@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "event_id": "b0f6201f-e430-4dc2-bc34-6941c0c81f92",
+  "issue_id": "kbs-4af07f35-0a52-4acd-81d6-13a2d9e49677",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-12T14:09:47.190Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "title": {
+        "from": "Audit the safe canonical writes story against the current kanbus-api and close or narrow it",
+        "to": "Audit kanbus-api before the Team boards work: safe writes, scale, sign-in and import access"
+      },
+      "description": {
+        "from": "kbs-e048a6ef (safe canonical writes under retries and concurrent edits) was written in October before most of the kanbus-api work landed. The service now has revision conflicts (If-Match, 409 revision_conflict), operation ids for safe retries, a write journal and catalog_pending reporting, with scenarios in services/kanbus-api/features/writable_api.feature.\n\nGo through each scenario in kbs-e048a6ef and mark it as covered by a named existing scenario or test, or as a gap. Record the table as a comment on kbs-e048a6ef. If everything is covered, close it with that evidence. If gaps remain, rewrite its description to only the gaps so a worker can implement them. No product code changes in this task.",
+        "to": "Step 1 of the Team boards epic kbs-86a353d0 (moved first on 2026-12-12 after the critique Ryan approved). Review work, no product code changes. Its answers shape the cloud steps.\n\nPart 1, safe writes. kbs-e048a6ef was written in October before most of the kanbus-api work landed. The service now has revision conflicts (If-Match, 409 revision_conflict), operation ids for safe retries, a write journal and catalog_pending reporting, with scenarios in services/kanbus-api/features/writable_api.feature. Go through each scenario in kbs-e048a6ef and mark it as covered by a named existing scenario or test, or as a gap. Record the table as a comment on kbs-e048a6ef. If everything is covered, close it with that evidence. If gaps remain, rewrite its description to only the gaps.\n\nPart 2, confirm or correct the critique's findings by running the local API (kanbus-api-local) against a copy of this repository's board, and record the results on the named issues:\n- Scale: history fails past 1,000 event files and unfiltered lists past 1,000 candidates (kbs-c6ddb59a). Record the measured limits.\n- Policies: a board with a .policy file refuses every write. Record which commands that blocks.\n- Sign-in: list every way a caller can authenticate today and what a CLI user would need (kbs-cafe00e8). Confirm that /api/tokens, used by kbs cloud token, has no server.\n- Import access: confirm what storage permissions an import outside the API would need and that it would cross tenant boundaries (kbs-d75be98d).\n\nAcceptance: the coverage table is on kbs-e048a6ef and it is closed or narrowed; each finding above is confirmed or corrected in a comment on its issue."
+      },
+      "priority": {
+        "from": 2,
+        "to": 1
+      }
+    }
+  }
+}

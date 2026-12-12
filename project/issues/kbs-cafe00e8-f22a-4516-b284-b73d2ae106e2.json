@@ -1,0 +1,22 @@
+{
+  "id": "kbs-cafe00e8-f22a-4516-b284-b73d2ae106e2",
+  "title": "Deploy a standalone Kanbus cloud with CLI sign-in and membership",
+  "description": "As a team, we want a Kanbus cloud deployment we can sign in to from the CLI, so a board in kanbus-api is usable by people and coding agents without AWS keys.\n\nToday kanbus-api is only deployed inside Chatticus and Prospectus. Its user route accepts a Cognito token from the host application, access is granted by Cognito groups named kanbus:<tenant>/<project>, and kbs has no login command. The kbs cloud token commands call /api/tokens, which no service in this repository implements, and Python has no equivalent.\n\nRule from Ryan (2026-12-12): no client, agent or CI job may need AWS credentials to use cloud Kanbus. Everything goes through limited, scoped APIs.\n\nScope:\n- A standalone deployment built on @kanbus/cdk, deployed through CI with GitHub OIDC, in the account chosen in kbs-832a2110.\n- CLI sign-in with short-lived, renewable sessions kept in the operating system secure store. Ryan proposed reusing the cli-login library that the Papyrus CLI uses, with a Rust client port; that is tracked separately once he confirms the approach.\n- Commands for a board owner to create a board (a project key is required, never the default), and to add, list and remove members, through the API.\n- Remove or rewrite kbs cloud token.\n- Identity: define how the signed-in identity maps to the KANBUS_USER strings used for assignees and authors on git boards.\n\nOpen decision for Ryan before this starts: whether Anthus hosts boards for teams or teams always deploy their own.\n\nFeature: Team access to a cloud board\n  Scenario: Sign in and read\n    Given a deployed Kanbus cloud and a member of a board\n    When the member signs in from the CLI and lists the board\n    Then they see its issues without any AWS credentials on their machine\n  Scenario: Not a member\n    Given a signed-in user who is not a member of a board\n    When they address that board\n    Then every command fails with a clear authorization message\n  Scenario: Add and remove a member\n    Given a board owner\n    When they add a member and later remove them\n    Then the member gains and then loses access without a redeploy",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+  "labels": [
+    "team-boards"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T14:09:09.887795592Z",
+  "updated_at": "2026-12-12T14:09:09.946087404Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
