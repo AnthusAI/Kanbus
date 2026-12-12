@@ -69,6 +69,15 @@ from kanbus.issue_update import (
     update_issue,
     update_issue_with_context,
 )
+from kanbus.board_sync import (
+    BoardSyncError,
+    SyncOptions,
+    configure_merge_driver,
+    format_resolve_report,
+    resolve_conflicted_issue_files,
+    run_merge_driver,
+    sync_board,
+)
 from kanbus.issue_commit import IssueCommitError, commit_project_issues
 from kanbus.issue_transfer import IssueTransferError, localize_issue, promote_issue
 from kanbus.issue_listing import (
@@ -1867,6 +1876,62 @@ def commit() -> None:
         )
     else:
         click.echo("Nothing to commit")
+
+
+@cli.command("sync")
+@click.option(
+    "--dry-run", is_flag=True, help="Report what would merge without changing anything."
+)
+@click.option("--no-push", "no_push", is_flag=True, help="Merge but do not push.")
+def sync(dry_run: bool, no_push: bool) -> None:
+    """Merge the upstream board into this branch and push the result.
+
+    \b
+    Examples:
+      kbs sync
+      kbs sync --dry-run
+    """
+    try:
+        output = sync_board(Path.cwd(), SyncOptions(dry_run=dry_run, skip_push=no_push))
+    except (BoardSyncError, IssueCommitError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cli.command("resolve")
+@click.argument("paths", nargs=-1)
+@click.option(
+    "--configure-driver",
+    "configure_driver",
+    is_flag=True,
+    help="Configure the optional git merge driver for this clone and exit.",
+)
+def resolve(paths: tuple[str, ...], configure_driver: bool) -> None:
+    """Resolve conflicted issue files left by a git merge, rebase or pull.
+
+    \b
+    Examples:
+      kbs resolve
+      kbs resolve --configure-driver
+    """
+    try:
+        if configure_driver:
+            configure_merge_driver(Path.cwd(), "kanbus")
+            click.echo("Configured the Kanbus merge driver for this clone")
+            return
+        report = resolve_conflicted_issue_files(Path.cwd(), list(paths))
+    except BoardSyncError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(format_resolve_report(report))
+
+
+@cli.command("merge-driver", hidden=True)
+@click.argument("base", type=click.Path(path_type=Path))
+@click.argument("ours", type=click.Path(path_type=Path))
+@click.argument("theirs", type=click.Path(path_type=Path))
+def merge_driver(base: Path, ours: Path, theirs: Path) -> None:
+    """Git merge driver entry point: merge three versions of one issue file."""
+    run_merge_driver(Path.cwd(), base, ours, theirs)
 
 
 @cli.command("move")

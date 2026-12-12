@@ -63,6 +63,10 @@ Notes:
 - `project/events/` holds event logs. `kbs commit` commits them with the issues unless `events: false` is set. Do not gitignore `project/events/`; `kbs doctor` warns when events are enabled but ignored.
 - Never manually edit the JSON content of `project/issues/` or `project/events/` files. `kbs commit` persists Kanbus-written issue state without hand-editing JSON.
 
+### Sharing the board with other clones
+
+When other people or agents work on the same repository, run `kbs sync` instead of `git pull`. It commits your board changes, merges the upstream branch, resolves conflicting edits to one issue field by field, and pushes. If the branch only accepts pull requests it merges locally and tells you a pull request is needed. If a plain `git pull` or `git merge` leaves a conflict in `project/issues/`, run `kbs resolve`, then finish the merge. Never resolve issue JSON by hand. `kbs sync --dry-run` shows what would merge. Sync refuses to run while tracked files outside the board have uncommitted changes.
+
 ## Git commits and pull requests
 
 Rules for product-code commits, branch names, pull requests, reviews, and when human approval is required are **project-specific**. They live in this repository's **AGENTS.md**, not in this file.

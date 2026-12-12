@@ -1,0 +1,30 @@
+[
+  {
+    "event_id": "e1",
+    "issue_id": "kbs-11111111-1111-1111-1111-111111111111",
+    "event_type": "field_updated",
+    "occurred_at": "2026-12-03T09:00:00.000Z",
+    "payload": {
+      "changes": {
+        "title": {
+          "from": "Shared issue",
+          "to": "Theirs title"
+        }
+      }
+    }
+  },
+  {
+    "event_id": "e2",
+    "issue_id": "kbs-11111111-1111-1111-1111-111111111111",
+    "event_type": "field_updated",
+    "occurred_at": "2026-12-03T08:00:00.000Z",
+    "payload": {
+      "changes": {
+        "title": {
+          "from": "Shared issue",
+          "to": "Ours title"
+        }
+      }
+    }
+  }
+]

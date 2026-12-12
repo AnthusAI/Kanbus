@@ -50,29 +50,25 @@ The clone needs only a Kanbus CLI. Agents in sandboxes should set `KANBUS_USER` 
 Each issue is its own file, so new issues created in different clones never conflict. The loop is:
 
 ```bash
-git pull                    # pick up everyone else's changes
+kbs sync                    # commit your board changes, merge everyone else's, push
 kbs update acme-aeec87 --status in_progress
-kbs commit                  # commit project/issues and project/events
-git push
+kbs sync
 ```
 
-Pull before you start a change and push soon after. Agents should run `kbs commit` and push at the end of every task; a board that only changes in one clone is invisible to everyone else.
+`kbs sync` commits `project/issues` and `project/events`, fetches the branch's upstream, merges it, and pushes. Run it before you start a change and after you finish. If the branch only accepts pull requests, sync merges locally and tells you to open one. `kbs sync --dry-run` shows what would merge without changing anything. Sync stops if tracked files outside the board have uncommitted changes.
 
 ### When two people change the same issue
 
-If two clones change the same issue between pushes, `git pull` reports a conflict in that issue's JSON file. Do not edit the JSON by hand. Keep the version that is already pushed, then repeat your own change with `kbs`:
+Sync merges the two versions of an issue field by field. A comment added in one clone and a status change in another both survive. If both clones changed the same field, the later edit by event time wins and sync tells you which fields it decided. The exact rules are in [Git sync](../GIT_SYNC.md).
+
+If a plain `git pull` leaves a conflict in an issue file, do not edit the JSON by hand. Run:
 
 ```bash
-git checkout --theirs project/issues/acme-aeec8766-f620-4669-8dc8-c0dd8e4c821c.json
-git add project/issues/acme-aeec8766-f620-4669-8dc8-c0dd8e4c821c.json
-git commit -m "Merge board: keep the pushed version of acme-aeec87"
-kbs comment acme-aeec87 "The note I added before the conflict."
-kbs commit
-git push
-kbs validate                # confirms every issue file parses
+kbs resolve                 # merge every conflicted issue file and stage it
+git commit --no-edit
 ```
 
-Until the merge is resolved, `kbs validate` reports the conflicted file as invalid JSON.
+To have plain `git pull` resolve issue conflicts by itself, run `kbs resolve --configure-driver` once in each clone. Nothing is committed and sync works without it.
 
 For work that several agents might pick up at once, use the coordination commands (`kbs coordination --help`) so only one claims an issue. See [Configuration](../CONFIGURATION.md) for the `coordination` settings.
 

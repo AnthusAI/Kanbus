@@ -20,6 +20,10 @@ use crate::beads_write::{
     add_beads_comment, add_beads_dependency, create_beads_issue, delete_beads_comment,
     delete_beads_issue, remove_beads_dependency, update_beads_comment, update_beads_issue,
 };
+use crate::board_sync::{
+    configure_merge_driver, format_resolve_report, resolve_conflicted_issue_files,
+    run_merge_driver, sync_board, SyncOptions,
+};
 use crate::cloud_tokens::{create_cloud_token, list_cloud_tokens, revoke_cloud_token};
 use crate::config_loader::{load_project_configuration, load_repository_environment};
 use crate::console_screenshot::capture_console_screenshot;
@@ -451,6 +455,33 @@ enum Commands {
     },
     /// Commit board state (issues and events) to git.
     Commit,
+    /// Merge the upstream board into this branch and push the result.
+    Sync {
+        /// Report what would merge without changing anything.
+        #[arg(long)]
+        dry_run: bool,
+        /// Merge but do not push.
+        #[arg(long)]
+        no_push: bool,
+    },
+    /// Resolve conflicted issue files left by a git merge, rebase or pull.
+    Resolve {
+        /// Repository-relative issue paths to resolve; default is every conflicted issue file.
+        paths: Vec<String>,
+        /// Configure the optional git merge driver for this clone and exit.
+        #[arg(long)]
+        configure_driver: bool,
+    },
+    /// Git merge driver entry point: merge three versions of one issue file.
+    #[command(hide = true)]
+    MergeDriver {
+        /// Common ancestor file.
+        base: std::path::PathBuf,
+        /// Current branch file, overwritten with the merge.
+        ours: std::path::PathBuf,
+        /// Other branch file.
+        theirs: std::path::PathBuf,
+    },
     /// Delete an issue.
     Delete {
         /// Issue identifier.
@@ -3122,6 +3153,30 @@ fn execute_command(
             } else {
                 Ok(Some("Nothing to commit".to_string()))
             }
+        }
+        Commands::Sync { dry_run, no_push } => Ok(Some(sync_board(
+            root,
+            SyncOptions {
+                dry_run,
+                skip_push: no_push,
+            },
+        )?)),
+        Commands::Resolve {
+            paths,
+            configure_driver,
+        } => {
+            if configure_driver {
+                configure_merge_driver(root, "kbs")?;
+                return Ok(Some(
+                    "Configured the Kanbus merge driver for this clone".to_string(),
+                ));
+            }
+            let report = resolve_conflicted_issue_files(root, &paths)?;
+            Ok(Some(format_resolve_report(&report)))
+        }
+        Commands::MergeDriver { base, ours, theirs } => {
+            run_merge_driver(root, &base, &ours, &theirs)?;
+            Ok(None)
         }
         Commands::Delete {
             identifier,
