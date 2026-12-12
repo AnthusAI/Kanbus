@@ -27,10 +27,17 @@
       "text": "First pass done and recorded earlier; the remaining verification and the priority list are filed as a review-followup task so this chore can close.",
       "created_at": "2026-12-12T16:09:55.075081106Z",
       "comment_type": "default"
+    },
+    {
+      "id": "f99b3d0d-bb34-443d-ade3-833694aaac80",
+      "author": "home",
+      "text": "2026-12-12, the six sub-tasks under closed parents: the parents were closed as done (kbs-eb1788eb 10-25, kbs-76b265f8 and kbs-7410f7c6 10-26), not deleted. Closed as delivered by those parents: kbs-55b86295, kbs-6b048c28, kbs-3eb473c2. Kept open because the work is still undone and still wanted: kbs-12337d66 (agent files 37.5 KB), kbs-e7b8ceab and kbs-c8a17dab (@wip specs still name them). Their parents stay closed: the hierarchy does not allow a sub-task directly under an epic.",
+      "created_at": "2026-12-12T18:11:59.828477Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T20:16:56.853523140Z",
-  "updated_at": "2026-12-12T16:09:55.228033980Z",
+  "updated_at": "2026-12-12T18:11:59.828811Z",
   "closed_at": "2026-12-12T16:09:55.144062651Z",
   "right_now_summary": null,
   "right_now_updated_at": null,

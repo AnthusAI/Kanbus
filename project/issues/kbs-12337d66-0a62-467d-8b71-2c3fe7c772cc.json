@@ -26,10 +26,17 @@
       "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
       "created_at": "2026-12-11T08:29:54.994142098Z",
       "comment_type": "default"
+    },
+    {
+      "id": "c5ae5db8-ff6f-4e0c-82d5-ac3bf1759e0d",
+      "author": "home",
+      "text": "Kept open (checked 2026-12-12): the parent kbs-76b265f8 closed 2026-10-26 for the generated docs and the console-control cleanup, not for this. AGENTS.md is 19,900 B and CONTRIBUTING_AGENT.md 17,641 B on develop (37.5 KB, target under 25 KB), so the work is still undone and nothing in the history drops it. Still under a closed parent: the hierarchy does not allow a sub-task directly under an epic.",
+      "created_at": "2026-12-12T18:11:52.357391Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-19T16:53:40.414473Z",
-  "updated_at": "2026-12-11T08:29:54.994572100Z",
+  "updated_at": "2026-12-12T18:11:52.357721Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

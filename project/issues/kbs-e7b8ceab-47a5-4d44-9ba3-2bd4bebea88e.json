@@ -26,10 +26,17 @@
       "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
       "created_at": "2026-12-11T08:29:54.802172899Z",
       "comment_type": "default"
+    },
+    {
+      "id": "f3a47535-7f19-468d-a587-df589787e9c5",
+      "author": "home",
+      "text": "Kept open (checked 2026-12-12): the parent kbs-eb1788eb closed as done on 2026-10-25, but this was never in its acceptance. Both runtimes still migrate external_projects with a warning (python config_loader.py:709, rust config_loader.rs:751). features/discovery/virtual_projects.feature:49 still carries @wip @kbs-e7b8ceab for the rejection, so the spec still wants it.",
+      "created_at": "2026-12-12T18:11:52.433091Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-19T17:03:01.663800Z",
-  "updated_at": "2026-12-11T08:29:54.802545358Z",
+  "updated_at": "2026-12-12T18:11:52.433495Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

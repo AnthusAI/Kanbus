@@ -26,10 +26,17 @@
       "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
       "created_at": "2026-12-11T08:29:54.931195604Z",
       "comment_type": "default"
+    },
+    {
+      "id": "96b40afe-a50d-4263-b379-15f570454310",
+      "author": "home",
+      "text": "Kept open (checked 2026-12-12): the parent kbs-eb1788eb closed as done on 2026-10-25, but this was never in its acceptance. create has no --project option yet. features/issues/virtual_project_creation.feature still has four @wip @kbs-c8a17dab scenarios (lines 13, 20, 28, 43) for create --project and new_issue_project routing, so the spec still wants it.",
+      "created_at": "2026-12-12T18:11:52.502360Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-19T17:03:01.422526Z",
-  "updated_at": "2026-12-11T08:29:54.931627131Z",
+  "updated_at": "2026-12-12T18:11:52.502752Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

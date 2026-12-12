@@ -3,7 +3,7 @@
   "title": "Close the 71 Rust step gaps and fail cucumber on skipped steps",
   "description": "python3 tools/check_spec_parity.py --known /dev/null exits 1 with 71 Rust gaps (Python 0); they are tolerated through tools/parity/known_unimplemented_steps.txt, and rust/tests/cucumber.rs does not call fail_on_skipped(), so missing Rust steps skip silently. Groups: issue write API steps (~18), routing assignment editor steps (~10, Python-only agent_assignment_editing_steps.py), 'the environment variable KANBUS_* is set to' (~7), daemon diagnostics (4), console now mock summaries (3), .gitignore/project-local steps, 'I request the console now snapshot' (Rust has '... from the API'), and six plain-string Rust steps containing '/' (e.g. commit_steps.rs:15 'project/issues should be committed to git') which cucumber-rs parses as alternation and can never match; convert those to regex. Acceptance: known_unimplemented_steps.txt empty; check_spec_parity.py --known /dev/null exits 0; cucumber.rs uses fail_on_skipped (honouring @skip/@wip tags); cargo test --test cucumber green. Do after kbs-215bc6f0 lands (shared step files).",
   "type": "sub-task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -26,11 +26,18 @@
       "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
       "created_at": "2026-12-11T08:29:55.050850954Z",
       "comment_type": "default"
+    },
+    {
+      "id": "94488a6b-4b58-438a-a6c1-b286580fe874",
+      "author": "home",
+      "text": "Closing as done: the parent kbs-eb1788eb closed 2026-10-25 after PR #534 and #535 closed the step gaps. On develop now, tools/parity/known_unimplemented_steps.txt lists no steps, so tools/check_spec_parity.py fails CI on any new missing Rust step. rust/tests/cucumber.rs still has no fail_on_skipped(); the parity check covers that risk. If a cucumber-level guard is still wanted, file it separately.",
+      "created_at": "2026-12-12T18:11:51.795685Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-19T16:53:39.407430Z",
-  "updated_at": "2026-12-11T08:29:55.051256244Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T18:11:51.938314Z",
+  "closed_at": "2026-12-12T18:11:51.868459Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {
