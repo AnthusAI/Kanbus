@@ -12,11 +12,22 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "664124f8-b601-4a65-b57f-e84f642cb19e",
+      "author": "unknown",
+      "text": "2026-12-12 audit (kbs-4af07f35): policies and hooks confirmed. With a .policy file under project/policies (this board has epic-ready-requires-children.policy) the local API answered 409 unsupported_project_policy to create, PATCH (including status changes), comment and DELETE. Reads and lists still work. Removing the policies folder let a comment through (200). Hooks: configuration with hooks enabled and any before or after hook gives 409 unsupported_project_hooks on the same four mutations. So any board that uses policies or hooks is read-only through the API, which matches the 'run them on the client' plan here.",
+      "created_at": "2026-12-12T15:50:55.311284251Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T13:36:08.971266666Z",
-  "updated_at": "2026-12-12T14:09:47.341225983Z",
+  "updated_at": "2026-12-12T15:50:55.311665678Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }
