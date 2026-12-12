@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "event_id": "7144fc79-f634-49bc-968f-e0609b6fb3f4",
+  "issue_id": "kbs-5929699d-fa1c-4dd0-a7f7-137789a4bf52",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-12T13:36:26.696Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "labels": {
+        "from": [
+          "usability",
+          "multi-agent"
+        ],
+        "to": [
+          "usability",
+          "multi-agent",
+          "team-boards"
+        ]
+      },
+      "parent": {
+        "from": null,
+        "to": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38"
+      }
+    }
+  }
+}

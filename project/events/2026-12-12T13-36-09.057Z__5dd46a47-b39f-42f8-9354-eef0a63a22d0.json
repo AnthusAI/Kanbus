@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "5dd46a47-b39f-42f8-9354-eef0a63a22d0",
+  "issue_id": "kbs-b2f4481a-954e-4a29-95cb-488ff8dc9f5b",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T13:36:09.057Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Use kbs and the local console against a board stored in kanbus-api",
+    "description": "As a team member, I want kbs and kbsc to work on a board that lives in the S3 and DynamoDB store, so my team shares one board without git merges and the Preview label can come off.\n\nToday the only clients of kanbus-api are web applications using @kanbus/api-client. docs/getting-started/cloud-database.md says the CLI and the local console cannot read a board stored in S3.\n\nDo not start before steps 1 to 3 of the epic have landed. Begin with a short design comment on this issue covering: how a project names its remote board in .kanbus.yml (explicit, one authoritative store, no implicit dual write), how a CLI user authenticates (user token; no long-lived AWS keys), which commands are in the first cut, and how policies and lifecycle hooks behave (the API refuses projects that configure them today). Get the design accepted before coding. Any change to routes, auth or scope naming must be announced to the Chatticus session before it ships (see kbs-f4ecb4a8). Rust and Python both implement it, at parity.\n\nFeature: kbs on a cloud board\n  Scenario: Read a cloud board\n    Given a project configured to use a board in kanbus-api\n    And a signed-in user authorized for that board\n    When they run kbs list and kbs show\n    Then they see the same issues the API returns\n    And no issue files are written to the working tree\n  Scenario: Write with conflict detection\n    Given two users who have read the same revision of an issue\n    When both update it with kbs\n    Then one update is accepted\n    And the other is told about the conflict and nothing is overwritten\n  Scenario: Safe retry\n    Given a kbs write whose response was lost\n    When the same command is retried with the same operation identity\n    Then the change is applied once\n  Scenario: Not authorized\n    Given a user without a grant for the board\n    When they run any kbs command against it\n    Then the command fails with a clear authorization message\n  Scenario: Local projects are unchanged\n    Given a project with no remote board configured\n    When any kbs command runs\n    Then it reads and writes local files exactly as before\n  Scenario: Console on a cloud board\n    Given kbsc started in a project configured for a cloud board\n    When the user moves a card\n    Then the change is written through the API with its revision",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

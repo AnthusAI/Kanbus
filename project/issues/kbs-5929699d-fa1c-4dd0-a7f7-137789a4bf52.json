@@ -7,15 +7,24 @@
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
   "labels": [
     "usability",
-    "multi-agent"
+    "multi-agent",
+    "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "d3e5bf50-ca52-4e4c-a1b3-594f5f53759c",
+      "author": "unknown",
+      "text": "2026-12-12: step 1 of the Team boards epic kbs-86a353d0, chosen by Ryan as the next track. Design this together with kbs-fd3e4cb2: one field-level three-way merge for issue JSON (scalar fields by last writer with a reported conflict when both sides changed the same field, comments and labels unioned by identity, unknown fields preserved byte for byte) and a union for event files, used both by kbs sync and by a git merge driver or kbs resolve. Rust and Python at parity, shared Gherkin first, including the cloud-files.md conflict walkthrough becoming a passing scenario. No AWS needed.",
+      "created_at": "2026-12-12T13:36:28.056085825Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-13T11:17:52.881130Z",
-  "updated_at": "2026-10-13T11:17:57.326339Z",
+  "updated_at": "2026-12-12T13:36:28.056680160Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",

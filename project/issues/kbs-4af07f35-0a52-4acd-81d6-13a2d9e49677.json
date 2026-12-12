@@ -1,0 +1,22 @@
+{
+  "id": "kbs-4af07f35-0a52-4acd-81d6-13a2d9e49677",
+  "title": "Audit the safe canonical writes story against the current kanbus-api and close or narrow it",
+  "description": "kbs-e048a6ef (safe canonical writes under retries and concurrent edits) was written in October before most of the kanbus-api work landed. The service now has revision conflicts (If-Match, 409 revision_conflict), operation ids for safe retries, a write journal and catalog_pending reporting, with scenarios in services/kanbus-api/features/writable_api.feature.\n\nGo through each scenario in kbs-e048a6ef and mark it as covered by a named existing scenario or test, or as a gap. Record the table as a comment on kbs-e048a6ef. If everything is covered, close it with that evidence. If gaps remain, rewrite its description to only the gaps so a worker can implement them. No product code changes in this task.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+  "labels": [
+    "team-boards"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T13:36:08.739186271Z",
+  "updated_at": "2026-12-12T13:36:08.815478469Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
