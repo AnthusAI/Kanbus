@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import shlex
+import socket
+import threading
 from datetime import timedelta
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -1097,3 +1099,45 @@ def then_coordination_did_not_assign_issue(context: object, identifier: str) -> 
 @then("the command exit code should be {exit_code:d}")
 def then_coordination_exit_code_should_be(context: object, exit_code: int) -> None:
     assert context.result.exit_code == exit_code
+
+
+def _accept_and_drop_connections(listener: socket.socket) -> None:
+    while True:
+        try:
+            connection, _ = listener.accept()
+        except OSError:
+            return
+        connection.close()
+
+
+@given("a TCP listener that is not an MQTT broker is configured as the realtime broker")
+def given_non_mqtt_listener_as_realtime_broker(context: object) -> None:
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen()
+    context.add_cleanup(listener.close)
+    threading.Thread(
+        target=_accept_and_drop_connections, args=(listener,), daemon=True
+    ).start()
+    config_path = get_configuration_path(Path(context.working_directory))
+    payload = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    payload.setdefault("realtime", {}).update(
+        transport="mqtt",
+        broker=f"mqtt://127.0.0.1:{listener.getsockname()[1]}",
+        autostart=False,
+    )
+    config_path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+
+@then('Git history for resource "{resource}" should contain a durable claim event')
+def then_git_history_contains_durable_claim(context: object, resource: str) -> None:
+    events_directory = load_project_directory(Path(context.working_directory)) / "events"
+    claim_events = [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in events_directory.glob("*.json")
+    ]
+    assert any(
+        event.get("issue_id") == resource
+        and event.get("event_type") == "coordination.claim"
+        for event in claim_events
+    ), f"no durable claim event for {resource}"

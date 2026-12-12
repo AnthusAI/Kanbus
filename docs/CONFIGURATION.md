@@ -158,7 +158,7 @@ coordination:
 Coordination durations are positive integer values followed by `s`, `m`, or
 `h` (for example `5s`, `2m`, or `1h`). The provider lists are ordered strongest
 first: `[git]`, `[mqtt, git]`, or `[mutex_api, mqtt, git]`. Git records remain
-the durable coordination history. The MQTT fast path for claims is not yet covered by a passing scenario (kbs-e1939c). Git-only claims are soft; MQTT adds shared
+the durable coordination history. The CLI reports `provider: mqtt` for a claim only when the publish reached the broker; otherwise the claim is recorded through Git alone and reports `provider: git`. Git-only claims are soft; MQTT adds shared
 visibility; the Mutex API adds hard exclusion for live leases. The Mutex API
 client uses `POST`, `PUT`, `DELETE`, and `GET` on
 `{endpoint}/api/coordination/leases/{resource}` with bearer authentication.
