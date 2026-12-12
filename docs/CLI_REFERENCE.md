@@ -1500,7 +1500,7 @@ These commands exist in the Rust implementation and are not part of the Python c
 
 ### `kbs comment update|delete|ensure-ids`
 
-- `kbs comment update <issue> <comment-id> [text]` replaces a comment's text, accepting the same `--agent-*` provenance flags as `kbs comment`. The comment id may be a prefix.
+- `kbs comment update <issue> <comment-id> [text] [--agent-platform N] [--agent-model N] [--agent-name N] [--agent-settings JSON]` replaces a comment's text, with the same provenance flags as `kbs comment`. The comment id may be a prefix.
 - `kbs comment delete <issue> <comment-id>` removes a comment.
 - `kbs comment ensure-ids <issue>` assigns ids to legacy comments that lack them.
 
@@ -1515,3 +1515,11 @@ Manages scoped API tokens used by CLI MQTT clients against a cloud deployment.
 ### `kbs daemon --root <path>`
 
 Runs the index daemon server for the repository at `<path>`. The daemon is opt-in: set `KANBUS_DAEMON=1` for the CLI to use it. See `kbs daemon-status` and `kbs daemon-stop`.
+
+### `kbs console log`
+
+- `kbs console log [--output <path>] [--url <url>]` streams browser console logs to a local file. `--url` overrides the console telemetry URL.
+
+### `kbs show --project-root`
+
+- `kbs show <id> --project-root <dir>` scopes the lookup to the project whose `.kanbus.yml` is in `<dir>`.

@@ -3,7 +3,7 @@
   "title": "Bring AGENTS.md and CONTRIBUTING_AGENT.md under 25 KB and make kbs setup agents a no-op",
   "description": "Audit 2026-10-19: AGENTS.md 19,664 B plus CONTRIBUTING_AGENT.md 17,359 B = 37,023 B (target under 25 KB). kbs setup agents --force in a clean tree rewrites AGENTS.md (drops the Console ports table, screenshot expand/collapse examples and the Kanbus board state in git section) and project/issues/DO_NOT_EDIT. CONTRIBUTING_AGENT.template.md is still tracked at the root. Work: decide which sections move into the embedded template versus AGENTS.override.md (the port table is personal; move it to the override file), delete or rebase the root template on the embedded default, commit the regenerated output, add CI checks that kbs setup agents produces no diff and that rust/src/methodologies and python/src/kanbus/methodologies are identical, and extend the CLI reference check to the Rust clap tree. Never remove router.workflow content. Acceptance: combined size under 25 KB; setup agents no-op in CI; methodologies diff check in CI.",
   "type": "sub-task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -33,11 +33,18 @@
       "text": "Kept open (checked 2026-12-12): the parent kbs-76b265f8 closed 2026-10-26 for the generated docs and the console-control cleanup, not for this. AGENTS.md is 19,900 B and CONTRIBUTING_AGENT.md 17,641 B on develop (37.5 KB, target under 25 KB), so the work is still undone and nothing in the history drops it. Still under a closed parent: the hierarchy does not allow a sub-task directly under an epic.",
       "created_at": "2026-12-12T18:11:52.357391Z",
       "comment_type": "default"
+    },
+    {
+      "id": "28a431db-b267-4474-9e54-f14c2eda4316",
+      "author": "home",
+      "text": "Done in PR #587 (merged 2026-12-12): AGENTS.md 9,460 B + CONTRIBUTING_AGENT.md 13,437 B = 22,897 B (was 37,541). Reference material moved to docs/ with links. kbs setup agents --force now changes nothing on this repo in both runtimes (fence-aware heading parsing; one embedded template). CI checks the size, the setup no-op, identical methodology copies, and the CLI reference against the Rust clap tree.",
+      "created_at": "2026-12-12T19:39:31.654915Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-19T16:53:40.414473Z",
-  "updated_at": "2026-12-12T18:11:52.357721Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T19:39:31.960711Z",
+  "closed_at": "2026-12-12T19:39:31.888800Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {

@@ -10,91 +10,19 @@ Git / PR policy: Rules for product-code commits, branch names, pull requests, an
 
 ## Right-now WIP (`kbs now`)
 
-Agents can pull current board context on demand:
+Pull current board context on demand: `kbs now` (whole-project WIP tree), `kbs now --list` (flat), `kbs now --json --list` (machine-readable, includes priority), `kbs now <id>` (focused on an issue and its descendants; add `--list` for flat). Re-injection after context compaction is a hook pattern: [docs/AGENT_COMPACTION_RIGHT_NOW.md](docs/AGENT_COMPACTION_RIGHT_NOW.md).
 
-```bash
-kbs now                  # whole-project WIP tree (default cap)
-kbs now --list           # flat list
-kbs now --json --list    # machine-readable flat list (includes priority)
-kbs now kbs-abc          # focused: issue and descendants
-kbs now kbs-abc --list   # focused flat list
-```
+## Tooling pointers
 
-Use scoped `kbs now <id>` when you are working a pinned epic or task. Whole-project reinjection after coding-agent context compaction is a separate hook pattern; see [docs/AGENT_COMPACTION_RIGHT_NOW.md](docs/AGENT_COMPACTION_RIGHT_NOW.md).
+Details and examples: [docs/dev/agent-tooling.md](docs/dev/agent-tooling.md).
 
-## System-wide kbs/kbsc install (agent PATH)
-
-The agent environment only sees `/usr/local/bin` by default. To ensure `kbs` and `kbsc` are always available without PATH hacks, use the repo helper:
-
-```bash
-tools/install-system.sh
-```
-
-To avoid reinstalling after every build, use a one-time system-wide symlink:
-
-```bash
-tools/install-system.sh --mode symlink
-```
-
-This may require sudo once to create the links in `/usr/local/bin`. After that, rebuild with `cargo build --release` and the symlinks will pick up the new binaries automatically.
-
-## Wiki Markus rendering
-
-Kanbus wiki HTML uses [Markus](https://anthusai.github.io/Markus) (`anthus-markus`, import `markusmd`). **Do not `pip install markus`** — PyPI `markus` is Mozilla's metrics library and is unrelated.
-
-- Rust `kbs`: built-in `wiki_markus` (no separate install)
-- Python `kanbus`: `anthus-markus` from PyPI, installed via `pip install -e python`
-- Smoke test: `kbs wiki render project/wiki/index.md --html | grep markus-document`
-
-Full guide: [docs/WIKI_GUIDE.md](docs/WIKI_GUIDE.md#markus-renderer-not-pypi-markus).
-
-## VideoML pipeline (Kanb.us)
-
-The Kanb.us marketing site uses VideoML sources in `videos/`. The render and upload flow is centralized in root scripts.
-
-Required environment variables:
-- `VIDEOML_CLI` path to the VideoML CLI entry (e.g., `/path/to/videoml/cli/bin/vml.js`)
-- `BABULUS_BUNDLE` path to the Babulus standard bundle JS
-
-Node: The VideoML CLI requires Node 20+ (uses import attributes). Use `nvm use 20` or equivalent before running the render pipeline.
-
-Local render + preview:
-```bash
-node scripts/render-videos.js
-```
-This bundles custom components, generates timelines, renders the intro MP4, and copies MP4/JPG assets into `apps/kanb.us/static/videos` for local preview. To preview on the Gatsby site, set:
-```
-GATSBY_VIDEOS_BASE_URL=/videos
-```
-
-Upload to CDN:
-```bash
-VIDEOS_BUCKET=<bucket-name> VIDEOS_PREFIX=videos node scripts/upload-videos.js
-```
-The upload script requires `VIDEOS_BUCKET` and `VIDEOS_PREFIX` and syncs MP4/JPG assets to S3. There is no fallback logic.
+- **Install on PATH**: the agent environment only sees `/usr/local/bin`; run `tools/install-system.sh` (or `--mode symlink` to avoid reinstalling after each `cargo build --release`) so `kbs` and `kbsc` are always available.
+- **Wiki Markus**: Kanbus wiki HTML uses Markus (`anthus-markus`, import `markusmd`). Never `pip install markus`; that is an unrelated PyPI package. Guide: [docs/WIKI_GUIDE.md](docs/WIKI_GUIDE.md#markus-renderer-not-pypi-markus).
+- **VideoML (Kanb.us videos)**: render with `node scripts/render-videos.js`, upload with `scripts/upload-videos.js`; needs `VIDEOML_CLI`, `BABULUS_BUNDLE`, Node 20+. See [docs/dev/videoml-pipeline.md](docs/dev/videoml-pipeline.md).
 
 ## Console board screenshots (agents)
 
-When the user or Quality asks to **see the board**, capture it with `kbs console screenshot` (not a text `kbs list`). Set layout flags on the command so the PNG matches the ask; do not describe the board in prose when a screenshot can show it.
-
-```bash
-# Default: light mode, console default type filter, config-collapsed columns stay collapsed
-kbs console screenshot
-
-# Newsroom / pod board: every issue type, every column expanded (backlog, blocked, closed, etc.)
-kbs console screenshot --view all --expand-all --output board.png
-
-# Single-type views match the console tabs (initiatives, epics, issues)
-kbs console screenshot --view epics --expand-all
-
-# Expand or collapse specific status columns (status keys from .kanbus.yml)
-kbs console screenshot --expand backlog --expand closed
-kbs console screenshot --collapse in_progress
-```
-
-`--view all` uses the console `?type=all` filter (the "All" type selector). `--view initiatives|epics|issues` navigates to that tab path. Column expand/collapse is applied in the headless capture session (Playwright), not via deprecated `kbs console view` / `collapse-column` live-control commands.
-
-If screenshot cannot express the requested layout, extend `kbs console screenshot` in Kanbus rather than substituting a textual board summary.
+When asked to **see the board**, capture it with `kbs console screenshot` (not a text `kbs list`) and do not describe the board in prose. Layout flags: `--view all|initiatives|epics|issues`, `--expand-all`, `--expand <status>`, `--collapse <status>`, `--output <file>`. For a newsroom or pod board use `--view all --expand-all`. If the screenshot cannot express the requested layout, extend `kbs console screenshot` rather than substituting a text summary. Examples: [docs/dev/agent-tooling.md](docs/dev/agent-tooling.md).
 
 ### Console ports
 
@@ -102,385 +30,78 @@ Each project checkout needs a unique `console_port` in `.kanbus.yml`; the mainta
 
 # CRITICAL PROJECT POLICY: NO EMOJIS
 
-**ZERO TOLERANCE: No emojis anywhere in this project.**
-
-This applies to:
-- Code (comments, docstrings, error messages)
-- Documentation (README, guides, specs, wiki pages)
-- Git commit messages
-- Kanbus issue titles and descriptions
-- CLI output
-- Test scenarios and step definitions
-
-Use clear, professional text instead. Emojis reduce clarity and professionalism.
+**ZERO TOLERANCE: No emojis anywhere in this project**: code (comments, docstrings, errors), documentation, git commit messages, Kanbus issue titles and descriptions, CLI output, and test scenarios. Use clear, professional text.
 
 ## CRITICAL: No Backward Compatibility or Fallback Logic
 
-**This is a strict, non-negotiable policy across the entire Kanbus project:**
+**Strict, non-negotiable policy across the entire Kanbus project:**
 
-- **NO backward compatibility code**: Never preserve old code paths when updating to a new approach
-- **NO fallback logic**: Never check multiple locations or try alternative approaches
-- **NO "support both ways"**: There is ONE correct way, implement that way only
-- **NO legacy support**: Old structures are upgraded through migration, not supported forever
-- **ONE way to do things**: If there's a new metadata location, use ONLY that location
+- **NO backward compatibility code**: never preserve old code paths when moving to a new approach.
+- **NO fallback logic**: never check multiple locations or try alternative approaches.
+- **NO "support both ways"**: there is ONE correct way; implement only that.
+- **NO legacy support**: old structures are upgraded through migration, not supported forever.
+- If old data exists, fail with a clear error message; document migration paths separately (migration epic, Epic 14), not in runtime code.
 
-**Why this matters:**
-- Fallback logic creates exponential complexity
-- Multiple code paths mean multiple failure modes
-- Backward compatibility prevents evolution
-- "Just in case" code becomes permanent debt
-
-**What to do instead:**
-- Implement the current, correct approach cleanly
-- If old data exists, fail gracefully with clear error messages
-- Document migration paths separately (don't mix with runtime code)
-- Use the migration epic (Epic 14) for structured data migration
-
-**Examples of what NOT to do:**
-```python
-# WRONG - trying both locations with fallback
-try:
-    config = load_from_new_location()
-except:
-    try:
-        config = load_from_old_location()  # NO! Don't do this!
-    except:
-        config = default_config()
-```
-
-**Examples of what TO do:**
-```python
-# RIGHT - one location, clear error
-try:
-    config = load_configuration_from_project_directory()
-except FileNotFoundError as error:
-    raise ConfigurationError(
-        "No config.yaml found in project/ directory. "
-        "Run 'kanbus init' to initialize a new project."
-    ) from error
-```
-
-## Coverage Ratchet (Policy)
-
-Coverage is enforced with a frozen ratchet baseline in:
-
-- `config/coverage-baselines.json`
-  - `python_line_coverage: 80.5`
-  - `rust_line_coverage: 65.0`
-  - `max_gap_points: 15.5`
-
-Run the ratchet gate locally:
-
-```bash
-python tools/coverage_ratchet.py \
-  --python-xml coverage-python/coverage.xml \
-  --rust-xml coverage-rust/cobertura.xml \
-  --baseline-file config/coverage-baselines.json
-```
-
-Only update baselines intentionally:
-
-```bash
-python tools/coverage_ratchet.py \
-  --python-xml coverage-python/coverage.xml \
-  --rust-xml coverage-rust/cobertura.xml \
-  --baseline-file config/coverage-baselines.json \
-  --update-baseline
-```
-
-For shared-module deltas:
-
-```bash
-python tools/coverage_parity_report.py \
-  --python-xml coverage-python/coverage.xml \
-  --rust-xml coverage-rust/cobertura.xml
-```
+Rationale and WRONG/RIGHT examples: [docs/dev/agent-tooling.md](docs/dev/agent-tooling.md#no-backward-compatibility-or-fallback-logic-rationale-and-examples).
 
 ## Code Style Standards
 
-### Python
+Full rules and examples: [docs/dev/code-style.md](docs/dev/code-style.md). Summary:
 
-**Formatting:**
-- Use Ruff for linting: `ruff check python/`
-- Use Black for formatting: `black python/`
-- All files must pass both tools with zero warnings
-
-**Documentation:**
-- Sphinx-style docstrings are REQUIRED for all public functions, classes, and modules
-- Use reStructuredText field lists (`:param`, `:type`, `:return`, `:rtype`, `:raises`)
-- Format:
-  ```python
-  from typing import Set
-  from pydantic import BaseModel, Field
-
-  class IssueIdentifierRequest(BaseModel):
-      """
-      Request to generate a unique issue identifier.
-
-      :param title: The issue title to hash.
-      :type title: str
-      :param existing_ids: Set of existing IDs to avoid collisions.
-      :type existing_ids: Set[str]
-      """
-      title: str = Field(min_length=1)
-      existing_ids: Set[str] = Field(default_factory=set)
-
-  def generate_issue_identifier(request: IssueIdentifierRequest) -> str:
-      """
-      Generate a unique issue ID using SHA256 hash.
-
-      :param request: Validated request containing title and existing IDs.
-      :type request: IssueIdentifierRequest
-      :return: A unique ID string with format 'kanbus-{6hex}'.
-      :rtype: str
-      :raises RuntimeError: If unable to generate unique ID after 10 attempts.
-      """
-      # Implementation here
-      pass
-  ```
-
-**Naming:**
-- Long, clear, descriptive names for everything
-- No abbreviations: `generate_issue_identifier()` not `gen_id()`
-- Use full words: `configuration` not `config` (except in file names)
-- Invest more tokens in clear names than in implementation
-
-**Comments:**
-- NO line-level comments. Comments create drift and obscure clarity.
-- Block comments ONLY when capturing high-level ideas or rationale
-- No step-by-step narration
-- Code should be self-documenting through clear names and small, readable functions
-
-**Type Hints:**
-- Use type hints on all function signatures
-- Use Pydantic models at boundaries (configurations, APIs, CLI output)
-- Validation errors must be converted to clear, user-facing messages
-
-**Domain Modeling:**
-- Use Pydantic models whenever data crosses a boundary
-- Clear validation with helpful error messages
-
-### Rust
-
-**Formatting:**
-- Use clippy: `cargo clippy -- -D warnings` (fail on warnings)
-- Use rustfmt: `cargo fmt --check`
-- All files must pass both tools with zero warnings
-
-**Documentation:**
-- Rustdoc comments are REQUIRED on EVERY public struct, enum, function, and method
-- Use `///` for item docs and `//!` for module docs
-- Format mirrors Python Sphinx style:
-  ```rust
-  use serde::{Deserialize, Serialize};
-  use std::collections::HashSet;
-
-  /// Request to generate a unique issue identifier.
-  ///
-  /// # Fields
-  /// * `title` - The issue title to hash
-  /// * `existing_ids` - Set of existing IDs to avoid collisions
-  #[derive(Debug, Clone, Serialize, Deserialize)]
-  pub struct IssueIdentifierRequest {
-      pub title: String,
-      #[serde(default)]
-      pub existing_ids: HashSet<String>,
-  }
-
-  /// Generate a unique issue ID using SHA256 hash.
-  ///
-  /// # Arguments
-  /// * `request` - Validated request containing title and existing IDs
-  ///
-  /// # Returns
-  /// A unique ID string with format 'kanbus-{6hex}'
-  ///
-  /// # Errors
-  /// Returns `KanbusError::IdGenerationFailed` if unable to generate unique ID after 10 attempts
-  pub fn generate_issue_identifier(
-      request: &IssueIdentifierRequest,
-  ) -> Result<String, KanbusError> {
-      // Implementation here
-      todo!()
-  }
-  ```
-
-**Naming:**
-- Use Rust naming conventions (snake_case for functions, PascalCase for types)
-- But still favor clarity: `generate_issue_identifier()` over `gen_id()`
-- Long, descriptive names (no abbreviations)
-- Invest more tokens in clear names than in implementation
-
-**Comments:**
-- NO line-level comments. Comments create drift and obscure clarity.
-- Block comments ONLY when capturing high-level ideas or rationale
-- No step-by-step narration
-- Code should be self-documenting through clear names and small, readable functions
-
-**Error Handling:**
-- Use `Result<T, E>` and `?` operator
-- Custom error types with context and clear messages
-- Error messages must match Python implementation exactly
-
-**Domain Modeling:**
-- Use serde-based structs for data at boundaries
-- Validation should produce clear, user-facing error messages
+- **Python**: Ruff (`ruff check python/`) and Black (`black python/`) with zero warnings; Sphinx-style docstrings (`:param`, `:type`, `:return`, `:rtype`, `:raises`) REQUIRED on all public functions, classes, and modules; type hints on all signatures; Pydantic models at boundaries.
+- **Rust**: `cargo clippy -- -D warnings` and `cargo fmt --check` with zero warnings; rustdoc (`///`, `//!`) REQUIRED on every public struct, enum, function, and method; `Result<T, E>` with `?`; error messages must match Python exactly; serde structs at boundaries.
+- **Both**: long, clear, descriptive names with no abbreviations (`generate_issue_identifier()`, not `gen_id()`); NO line-level comments, block comments only for high-level rationale; small self-documenting functions; validation errors become clear user-facing messages.
 
 ## Behavior specs are authoritative (read this before coding)
 
-Kanbus is a **behavior-spec-first** project. Gherkin scenarios in `features/` are the source of truth — the specification. Python (`python/`) and Rust (`rust/`) are **derived implementations** that must stay in parity with those specs.
-
-**Do not invent CLI behavior in Python or Rust and add a feature file later.** When adding or changing behavior:
+Kanbus is **behavior-spec-first**. Gherkin scenarios in `features/` are the source of truth. Python (`python/`) and Rust (`rust/`) are **derived implementations** that must stay in parity with them. Do not invent CLI behavior in code and add a feature file later. For every behavior change:
 
 1. Write or extend the Gherkin scenario in `features/` first (see `CONTRIBUTING_AGENT.md`, "The Rite of Gherkin").
-2. Run the specs and confirm new scenarios fail for the right reason.
-3. Implement Python and Rust so both pass the same scenarios with identical observable behavior.
-4. Run `tools/check_spec_parity.py` and all quality gates.
+2. Run the specs and confirm the new scenarios fail for the right reason.
+3. Implement Python (step definitions in `python/features/steps/`, then production code) and Rust (step definitions in `rust/features/steps/`, then production code) so both pass the same scenarios with identical observable behavior.
+4. Run `tools/check_spec_parity.py` and all quality gates; open a PR only when all gates pass.
 
 Production code exists only to make failing specifications pass. Tasks and sub-tasks implement what the spec already describes; they do not define new behavior.
 
 ## Spec Parity Requirements
 
-**Critical:** Python and Rust implementations must produce identical behavior for the same inputs.
-
-**JSON serialization parity:**
-- Same key ordering
-- Same timestamp format (RFC3339)
-- Same pretty-printing (2-space indents)
-- Test with byte-for-byte comparison
-
-**Error message parity:**
-- Same error messages for same failure conditions
-- Same exit codes
-
-**CLI output parity:**
-- Same formatting
-- Same order of output
+Python and Rust must produce identical behavior for the same inputs: same JSON key ordering, RFC3339 timestamps, 2-space pretty-printing (byte-for-byte comparison in tests), same error messages and exit codes, same CLI output formatting and order.
 
 ## Behave Tag Semantics
 
-The Python behavior specs use tags to control which scenarios run by default and in CI:
-
-- **`~wip`**: Excluded by default. Work-in-progress scenarios that are not yet ready.
-- **`~console`**: Console UI scenarios excluded by default (require console features).
-- **`~console-server`**: Scenarios that require a running kbsc are excluded by default. Run only when `KBSC_BINARY` is set or in the dedicated CI job that builds kbsc first.
-- **Local full run**: `behave` uses the `behave.ini` default tags, `~wip ~console ~console-server ~slow`.
-- **Console-server only**: `behave --tags "@console-server and not @slow"` with `KBSC_BINARY` set to the path to the built kbsc binary.
-
-CI runs the main behave job with `~wip ~console-server ~slow` and a separate `python-console-parity` job that builds kbsc and runs `behave --tags "@console-server and not @slow"`. Live `@slow` screenshot capture requires Playwright Chromium and is not part of default CI.
+`behave.ini` defaults to `~wip ~console ~console-server ~slow`. Run console-server scenarios with `behave --tags "@console-server and not @slow"` and `KBSC_BINARY` set to the built kbsc. CI runs the main job with `~wip ~console-server ~slow` plus a `python-console-parity` job; `@slow` screenshot capture needs Playwright Chromium and is not in default CI. Tag details: [docs/dev/agent-tooling.md](docs/dev/agent-tooling.md#behave-tag-semantics).
 
 ## Quality Gates (All Must Pass)
 
 Before any PR can merge:
 
-1. **Format verification**
-   - `black --check python/` ✓
-   - `ruff check python/` ✓
-   - `cargo fmt --check` ✓
-   - `cargo clippy -- -D warnings` ✓
-
-2. **Documentation verification**
-   - All Python functions have Sphinx docstrings ✓
-   - All Rust public items have doc comments ✓
-
-3. **Spec parity verification**
-   - `tools/check_spec_parity.py` passes ✓
-   - Every step a feature uses is implemented in both; `tools/check_spec_parity.py` also lists definitions present in only one implementation, which should shrink over time
-   - `tools/check_command_parity.py` passes: no top-level command exists in only one CLI unless it is in `tools/parity/one_sided_commands.txt`
-
-4. **Behavior specs**
-   - `behave` passes (all Gherkin scenarios pass) ✓
-   - `cargo test` passes (all Gherkin scenarios pass) ✓
-
-5. **Coverage**
-   - Python and Rust coverage reports are generated from explicit tests
-   - `tools/coverage_ratchet.py` passes against `config/coverage-baselines.json`
-   - Rust/Python gap does not widen beyond ratchet baseline
-
-## Rust Coverage (Local)
-
-**Required toolchain:**
-
-`rust-toolchain.toml` pins only the channel and the minimal profile, so CI and release tooling never install optional components implicitly. CI jobs request components through the `components:` input of the Rust setup action. Locally, add what you need once:
-```bash
-rustup component add rustfmt clippy llvm-tools-preview
-cargo install cargo-llvm-cov --locked
-```
-
-**Console assets (required for `embed-assets`):**
-```bash
-(cd packages/ui && npm ci && npm run build)
-(cd apps/console && npm ci && npm run build)
-rm -rf rust/embedded_assets/console
-cp -R apps/console/dist rust/embedded_assets/console
-```
-
-**Coverage run:**
-```bash
-cd rust
-mkdir -p ../coverage-rust
-cargo llvm-cov --locked --no-report --all-features --lib --bins --tests --ignore-filename-regex "features/steps/.*"
-cargo llvm-cov report --locked --cobertura --output-path ../coverage-rust/cobertura.xml
-```
-
-**Python coverage run (explicit tests, helper disabled by default):**
-```bash
-cd python
-python -m coverage erase
-python -m coverage run --source=kanbus -m pytest
-KANBUS_ENABLE_COVERAGE_HELPER=0 python -m coverage run --append --source=kanbus -m behave
-python -m coverage xml -o ../coverage-python/coverage.xml
-```
-
-6. **YAML test cases** (when implemented)
-   - Both implementations pass identical YAML test vectors ✓
-
-## Workflow for Implementing Features
-
-This list is the operational detail for the behavior-spec-first rule above. Do not skip step 1.
-
-1. **Write Gherkin scenarios first** in `features/` — specs are authoritative; code is derived
-2. **Verify both test runners can parse them** (new scenarios should fail until implementation lands)
-3. **Implement Python step definitions** in `python/features/steps/`
-4. **Implement Python production code** to make scenarios pass
-5. **Implement Rust step definitions** in `rust/features/steps/` (and related test harness)
-6. **Implement Rust production code** to make scenarios pass
-7. **Run parity checker** to verify both implementations are in sync
-8. **Run all quality gates**
-9. **Submit PR only when all gates pass**
+1. **Format**: `black --check python/`, `ruff check python/`, `cargo fmt --check`, `cargo clippy -- -D warnings`.
+2. **Documentation**: all Python functions have Sphinx docstrings; all Rust public items have doc comments.
+3. **Spec parity**: `tools/check_spec_parity.py` passes (every step a feature uses exists in both implementations; it also lists one-sided definitions, which should shrink over time); `tools/check_command_parity.py` passes (no top-level command in only one CLI unless listed in `tools/parity/one_sided_commands.txt`).
+4. **Behavior specs**: `behave` and `cargo test` pass.
+5. **Coverage**: reports come from explicit tests; `tools/coverage_ratchet.py` passes against `config/coverage-baselines.json` (frozen ratchet; update baselines only intentionally with `--update-baseline`); the Rust/Python gap does not widen. Commands: [docs/dev/coverage-local.md](docs/dev/coverage-local.md); policy: [docs/RUST_COVERAGE.md](docs/RUST_COVERAGE.md).
+6. **YAML test cases** (when implemented): both implementations pass identical vectors.
+7. **Agent docs**: `kbs setup agents --force` leaves a clean tree unchanged, and `AGENTS.md` plus `CONTRIBUTING_AGENT.md` stay under 25 KB combined; move long reference material into `docs/` and link it.
 
 ## Git Flow Standards
 
-This repository follows a standard Git Flow workflow. **Product code** and **Kanbus board state** use different commit paths; both are documented here so agents do not infer branch or PR rules from CONTRIBUTING_AGENT.md.
+**Product code** and **Kanbus board state** use different commit paths; do not infer branch or PR rules from CONTRIBUTING_AGENT.md.
 
 ### Branches
 
-- **`main`**: Stable, production-ready code. Direct commits are restricted.
-- **`develop`**: Integration branch for new features. Feature branches target `develop` via pull request.
-- **Feature branches**: Branch from `develop` (for example `feature/my-change` or `cursor/descriptive-name-<id>`). Merge back through PR review.
-- **Releases**: When `develop` is stable, merge `develop` into `main`.
-- **Hotfixes**: Critical fixes may branch from `main` and merge to both `main` and `develop`.
+- **`main`**: stable, production-ready. Direct commits are restricted.
+- **`develop`**: integration branch. Feature branches target `develop` via pull request.
+- **Feature branches**: branch from `develop` (for example `feature/my-change` or `cursor/descriptive-name-<id>`); merge back through PR review.
+- **Releases**: when `develop` is stable, merge `develop` into `main`.
+- **Hotfixes**: may branch from `main` and merge to both `main` and `develop`.
 
 ### Kanbus board state in git
 
-After you create, update, or close issues, persist board JSON with `kbs commit`, then push to the branch the team shares for board state (here: `develop`):
-
-```bash
-kbs commit
-git push origin develop
-```
-
-`kbs commit` stages `project/issues/` and `project/events/` (events only when `events` is not set to false in `.kanbus.yml`). Do not hand-edit issue JSON. See CONTRIBUTING_AGENT.md for mechanics.
+After you create, update, or close issues, run `kbs commit` then `git push origin develop` (the branch shared for board state). Never hand-edit issue JSON. Mechanics: CONTRIBUTING_AGENT.md.
 
 ### Product code and pull requests
 
-- Implement product changes on feature branches; open pull requests into `develop`.
-- Do not push product code directly to `main`.
-- Cloud and local coding agents may commit and push their feature branches and open draft PRs when the run instructions require it; human review (Software Director ACCEPT) is required before merge unless explicitly waived.
-
-**Agent protocol:**
-
-- Always check which branch you are on (`git status`).
-- Branch from `develop` for feature work unless instructed otherwise.
-- If asked to switch branches, preserve uncommitted changes unless instructed otherwise.
+- Implement product changes on feature branches; open pull requests into `develop`. Do not push product code directly to `main`.
+- Cloud and local coding agents may commit and push feature branches and open draft PRs when run instructions require it; human review (Software Director ACCEPT) is required before merge unless explicitly waived.
+- Check your branch (`git status`) first; branch from `develop` unless told otherwise; preserve uncommitted changes when switching branches.
 - Do not amend or rewrite commits the user has already reviewed without explicit approval.
