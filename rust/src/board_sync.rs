@@ -449,7 +449,11 @@ fn merge_upstream(
     Ok(())
 }
 
-fn board_integrity_warnings(issues_directory: &Path) -> Vec<String> {
+/// Describe missing parents, missing dependency targets and blocked-by cycles in a board.
+///
+/// # Arguments
+/// * `issues_directory` - Directory of issue JSON files.
+pub fn board_integrity_warnings(issues_directory: &Path) -> Vec<String> {
     let mut records: Vec<Value> = Vec::new();
     if let Ok(entries) = std::fs::read_dir(issues_directory) {
         for entry in entries.filter_map(Result::ok) {

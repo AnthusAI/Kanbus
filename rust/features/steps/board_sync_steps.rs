@@ -155,3 +155,28 @@ fn then_merge_conflicts_match(world: &mut KanbusWorld) {
     assert_eq!(forward, expected_conflicts);
     assert_eq!(reverse, expected_conflicts);
 }
+
+#[given(expr = "the file {string} contains {string}")]
+fn given_file_contains(world: &mut KanbusWorld, relative_path: String, text: String) {
+    let directory = world.working_directory.clone().expect("working directory");
+    fs::write(directory.join(relative_path), format!("{text}\n")).expect("write file");
+}
+
+#[given("the remote refuses direct pushes as a protected branch")]
+fn given_remote_protects_branch(world: &mut KanbusWorld) {
+    use std::os::unix::fs::PermissionsExt;
+    let hook_path = world
+        .temp_dir
+        .as_ref()
+        .expect("temp dir")
+        .path()
+        .join("remote.git")
+        .join("hooks")
+        .join("pre-receive");
+    fs::write(
+        &hook_path,
+        "#!/bin/sh\necho 'GH006: Protected branch update failed' >&2\nexit 1\n",
+    )
+    .expect("write hook");
+    fs::set_permissions(&hook_path, fs::Permissions::from_mode(0o755)).expect("chmod hook");
+}

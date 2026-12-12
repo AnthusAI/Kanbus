@@ -126,3 +126,20 @@ def then_merge_conflicts_match(context: object) -> None:
     forward, reverse = _merge_fixture_both_orders(case_name)
     assert forward[1] == expected
     assert reverse[1] == expected
+
+
+@given('the file "{relative_path}" contains "{text}"')
+def given_file_contains(context: object, relative_path: str, text: str) -> None:
+    (Path(context.working_directory) / relative_path).write_text(
+        f"{text}\n", encoding="utf-8"
+    )
+
+
+@given("the remote refuses direct pushes as a protected branch")
+def given_remote_protects_branch(context: object) -> None:
+    hook_path = Path(context.temp_dir) / "remote.git" / "hooks" / "pre-receive"
+    hook_path.write_text(
+        "#!/bin/sh\necho 'GH006: Protected branch update failed' >&2\nexit 1\n",
+        encoding="utf-8",
+    )
+    hook_path.chmod(0o755)
