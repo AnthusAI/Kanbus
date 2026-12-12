@@ -1131,7 +1131,9 @@ def given_non_mqtt_listener_as_realtime_broker(context: object) -> None:
 
 @then('Git history for resource "{resource}" should contain a durable claim event')
 def then_git_history_contains_durable_claim(context: object, resource: str) -> None:
-    events_directory = load_project_directory(Path(context.working_directory)) / "events"
+    events_directory = (
+        load_project_directory(Path(context.working_directory)) / "events"
+    )
     claim_events = [
         json.loads(path.read_text(encoding="utf-8"))
         for path in events_directory.glob("*.json")

@@ -44,7 +44,10 @@ class KanbusCommand(click.Command):
                 if context.params.get("as_json") and not error.message.startswith(
                     CONCURRENT_MODIFICATION_MESSAGE_PREFIX
                 ):
-                    click.echo(json.dumps({"error": error.message}, separators=(",", ":")), err=True)
+                    click.echo(
+                        json.dumps({"error": error.message}, separators=(",", ":")),
+                        err=True,
+                    )
                     raise SystemExit(error.exit_code) from error
                 lost_race = error.message.startswith(
                     CONCURRENT_MODIFICATION_MESSAGE_PREFIX
