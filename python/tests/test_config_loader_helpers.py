@@ -3,9 +3,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import pytest
 from pydantic import ValidationError
 
 from kanbus import config_loader
+from kanbus.config_loader import ConfigurationError
 from kanbus.models import RealtimeConfig
 
 
@@ -103,11 +105,10 @@ def test_normalize_virtual_projects_converts_list_to_dict() -> None:
     assert data["virtual_projects"] == {}
 
 
-def test_reject_legacy_fields_promotes_external_projects() -> None:
+def test_reject_legacy_fields_rejects_external_projects() -> None:
     data = {"external_projects": {"team": {"project_directory": "project"}}}
-    config_loader._reject_legacy_fields(data)
-    assert "external_projects" not in data
-    assert "virtual_projects" in data
+    with pytest.raises(ConfigurationError, match="rename external_projects"):
+        config_loader._reject_legacy_fields(data)
 
 
 def test_validate_sort_rule_captures_invalid_shapes() -> None:
