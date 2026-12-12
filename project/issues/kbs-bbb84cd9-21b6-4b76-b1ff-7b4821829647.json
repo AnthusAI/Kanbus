@@ -1,0 +1,22 @@
+{
+  "id": "kbs-bbb84cd9-21b6-4b76-b1ff-7b4821829647",
+  "title": "Extend the parity lane to router, standup, now, rekey, promote and localize and fail on one-sided spec steps",
+  "description": "Remaining parts of kbs-abf590: golden scenarios for the six missing command families (record real divergences as bugs), and make tools/check_spec_parity.py fail on a true one-sided step definition once its matching is fixed.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T12:45:37.019714641Z",
+  "updated_at": "2026-12-12T12:45:37.101754387Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
