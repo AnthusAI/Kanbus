@@ -130,8 +130,10 @@ undocumented; they do not need Rust/Python parity.
 | --- | --- |
 | Hosted API (`services/kanbus-api`, `packages/cdk`, `packages/api-client`) | `KANBUS_BACKEND`, `KANBUS_OBJECT_BUCKET`, `KANBUS_CATALOG_TABLE`, `KANBUS_SERVICE_PRINCIPALS`, `KANBUS_ARCHIVE_RETENTION_DAYS`, `KANBUS_REQUIRED_GROUP`, `KANBUS_NAMESPACE`, `KANBUS_ROOT`, `KANBUS_TENANT`, `KANBUS_PROJECT`, `KANBUS_PORT`, `KANBUS_LOCAL_TOKEN`, `KANBUS_API_URL`, `KANBUS_SERVICE_API_URL`, `KANBUS_API_LOCAL_BINARY`, `KANBUS_API_LOCAL_CONFIGURATION` |
 | Console app and UI package | `KANBUS_PYTHON`, `KANBUS_PYTHONPATH`, `KANBUS_PYTHON_ARGS`, `KANBUS_THEME`, `KANBUS_THEMES`, `KANBUS_THEME_FONTS`, `KANBUS_UI_SCREENSHOT_DIRECTORY`, `KANBUS_REFRESH_SNAPSHOT__`, `KANBUS_TEST_STANDUP_FAIL`, `KANBUS_TEST_WIKI_RATE_LIMIT_MAX` |
+| Console server (`kbsc`) | `CONSOLE_ROOT` (project root override), `CONSOLE_DATA_ROOT` (data root, takes precedence over `CONSOLE_ROOT`), `CONSOLE_ASSETS_ROOT` (serve assets from this directory instead of the embedded bundle), `CONSOLE_DEV_ORIGIN` (allow this origin during development), `CONSOLE_LOG_PATH` (write the telemetry log to this file), `KBSC_TRACE_FILE` (write startup trace lines to this file) |
 | Integration harnesses (`tools/`) | `KANBUS_RUN_LIVE_COORDINATION_HARNESS`, `KANBUS_RUN_LIVE_ROUTER_HARNESS`, `KANBUS_RUN_LIVE_ROUTER_CONTAINER_HARNESS`, `KANBUS_HARNESS_*` (board CLI, fake adapter, MQTT, mutex API, tenant, workers), `KANBUS_LIVE_BEDROCK`, `KANBUS_PARITY_STRICT`, `KANBUS_SOURCE_PATTERN` (a Python constant) |
 | Test runners and CI | `KANBUS_CUCUMBER_FEATURE_FILTER`, `KANBUS_CUCUMBER_INCLUDE_CONSOLE`, `KANBUS_CUCUMBER_ONLY_CONSOLE`, `KANBUS_ENABLE_COVERAGE_HELPER`, `KANBUS_RUST_BINARY` |
+| External sync credentials | `JIRA_API_TOKEN`, `JIRA_USER_EMAIL`, `SNYK_TOKEN`, `GITHUB_TOKEN` (or `GH_TOKEN`); see [Syncing from Jira, Snyk and GitHub](EXTERNAL_SYNC.md) |
 | Scripts and fixtures | `KANBUS_DEMO_KEEP`, `KANBUS_COMPACTION_HOOK_TIMEOUT_SECONDS`, `KANBUS_PROJECT_KEY` (written to `.env` by configuration specs), `KANBUS_GITHUB_TOKEN` (a name used by router specs, not read by the runtimes), `KANBUS_OFFERS` (marketing site) |
 
 ## Gaps

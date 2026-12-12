@@ -1,0 +1,22 @@
+{
+  "id": "kbs-9e4d5640-f30c-4358-9fbd-37e3c7e202ab",
+  "title": "Distinct exit codes for not found, validation failure, conflict and usage error",
+  "description": "Remaining part of kbs-fab170. Errors are strings in both implementations, so this needs an error taxonomy first (typed errors in Rust KanbusError, exception classes in Python), then a documented exit-code table in docs/MACHINE_OUTPUT.md and scenarios in both implementations. Today every failure exits 1.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T12:45:37.241574102Z",
+  "updated_at": "2026-12-12T12:45:37.357109813Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

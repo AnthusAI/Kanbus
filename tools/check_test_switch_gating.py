@@ -27,6 +27,8 @@ PYTHON_RAW_READ_PATTERN = re.compile(
 TEST_SWITCH_PATTERN = re.compile(r"KANBUS_TEST_|\bTEST_[A-Z_]+_ENV\b")
 PYTEST_MARKER_PATTERN = re.compile(r"PYTEST_CURRENT_TEST")
 
+MAXIMUM_STATEMENT_LINES = 8
+
 RUST_GATE_FILE = RUST_SOURCE_DIRECTORY / "test_hooks.rs"
 PYTHON_GATE_FILE = PYTHON_SOURCE_DIRECTORY / "kanbus" / "test_hooks.py"
 
@@ -37,6 +39,18 @@ def _rust_test_module_start(lines: List[str]) -> int:
         if line.strip() == "#[cfg(test)]":
             return index
     return len(lines)
+
+
+def statement_text_from(lines: List[str], start_index: int) -> str:
+    """Return the text of a call that starts on ``start_index`` and may wrap lines."""
+    collected: List[str] = []
+    depth = 0
+    for line in lines[start_index : start_index + MAXIMUM_STATEMENT_LINES]:
+        collected.append(line)
+        depth += line.count("(") - line.count(")")
+        if depth <= 0:
+            break
+    return " ".join(collected)
 
 
 def _python_assignment_target(line: str) -> bool:
@@ -55,7 +69,9 @@ def find_rust_violations() -> List[str]:
         for index, line in enumerate(lines[:production_end]):
             if PYTEST_MARKER_PATTERN.search(line):
                 violations.append(f"{path}:{index + 1}: PYTEST_CURRENT_TEST")
-            if RUST_RAW_READ_PATTERN.search(line) and TEST_SWITCH_PATTERN.search(line):
+            if RUST_RAW_READ_PATTERN.search(line) and TEST_SWITCH_PATTERN.search(
+                statement_text_from(lines, index)
+            ):
                 violations.append(f"{path}:{index + 1}: raw read of a test switch")
     return violations
 
@@ -66,13 +82,14 @@ def find_python_violations() -> List[str]:
     for path in sorted(PYTHON_SOURCE_DIRECTORY.rglob("*.py")):
         if path == PYTHON_GATE_FILE:
             continue
-        for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for index, line in enumerate(lines):
             if PYTEST_MARKER_PATTERN.search(line):
                 violations.append(f"{path}:{index + 1}: PYTEST_CURRENT_TEST")
             if _python_assignment_target(line):
                 continue
             if PYTHON_RAW_READ_PATTERN.search(line) and TEST_SWITCH_PATTERN.search(
-                line
+                statement_text_from(lines, index)
             ):
                 violations.append(f"{path}:{index + 1}: raw read of a test switch")
     return violations

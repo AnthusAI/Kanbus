@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "8c1dead1-a664-4cce-919b-d5201c3b79f1",
+  "issue_id": "kbs-40d36e74-a174-4f94-9bb2-dc14e2d5e880",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T12:45:37.646Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Route Snyk, GitHub security and Jira sync writes through persist_issue_mutation",
+    "description": "kbs-af32dd was assessed and deferred: about 20 write sites per implementation, and persist_issue_mutation overwrites updated_at, which the sync paths set from the upstream tool. Needs a decision on event granularity for bulk pulls (one event per issue or one summary event) before changing it.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "review-followup"
+    ]
+  }
+}

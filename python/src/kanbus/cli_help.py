@@ -4,6 +4,7 @@ Command docstrings document their parameters with Sphinx fields for the API
 documentation. Command-line help must show only the prose that precedes them.
 """
 
+import json
 import random
 import re
 import time
@@ -40,6 +41,14 @@ class KanbusCommand(click.Command):
             try:
                 return super().invoke(context)
             except click.ClickException as error:
+                if context.params.get("as_json") and not error.message.startswith(
+                    CONCURRENT_MODIFICATION_MESSAGE_PREFIX
+                ):
+                    click.echo(
+                        json.dumps({"error": error.message}, separators=(",", ":")),
+                        err=True,
+                    )
+                    raise SystemExit(error.exit_code) from error
                 lost_race = error.message.startswith(
                     CONCURRENT_MODIFICATION_MESSAGE_PREFIX
                 )

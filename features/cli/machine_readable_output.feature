@@ -40,3 +40,8 @@ Feature: Machine-readable command output
     When I run "kanbus validate --json"
     Then the command should succeed
     And stdout should contain "\"valid\": true"
+
+  Scenario: A failing command with --json reports the error as a JSON object on stderr
+    When I run "kanbus update kanbus-missing --status open --json"
+    Then the command should fail with exit code 1
+    And stderr should contain "{\"error\":\""

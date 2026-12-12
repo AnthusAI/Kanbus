@@ -1,0 +1,22 @@
+{
+  "id": "kbs-45594d48-2c2f-4f3c-9111-2db8dc16bc14",
+  "title": "Write a short Kanbus-for-agents page explaining AGENTS.md, CONTRIBUTING_AGENT.md and its template",
+  "description": "Remaining part of kbs-f1b9c1: no page explains the split between AGENTS.md, CONTRIBUTING_AGENT.md and the generated template.",
+  "type": "task",
+  "status": "open",
+  "priority": 4,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T13:24:55.095126126Z",
+  "updated_at": "2026-12-12T13:24:55.167495517Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

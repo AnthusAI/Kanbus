@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "c294bc07-767a-4b31-8a7f-a6f333cec600",
+  "issue_id": "kbs-4b124ccb-2e78-4cb5-a2be-e5af4ddf473b",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T12:45:36.817Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Finish release verifiability: Trusted Publishing, THIRD_PARTY_NOTICES, blocking binary-smoke, Rust tests on macOS and Windows",
+    "description": "Remaining parts of kbs-7d75c1. PyPI Trusted Publishing needs the owner to configure the publisher on PyPI first (kbs-e47401a8). Also generate a THIRD_PARTY_NOTICES file for the embedded console bundle and Rust dependencies at release time, remove continue-on-error from binary-smoke, and run the Rust tests on macOS and Windows.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "review-followup"
+    ]
+  }
+}
