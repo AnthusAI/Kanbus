@@ -1,0 +1,22 @@
+{
+  "id": "kbs-76614002-2925-4094-84b1-5a1ba0869095",
+  "title": "Move Python test helpers out of production modules and decide KANBUS_FORCE_INTERACTIVE",
+  "description": "Remaining parts of kbs-93763c: move the *_for_testing helpers (daemon_client.py, daemon_server.py) and record_for_tests (console_screenshot.py) out of python/src into the test tree, inject behavior through fixtures instead of the monkeypatch detection in daemon_client._daemon_client_is_patched_for_testing, decide whether KANBUS_FORCE_INTERACTIVE is a real user feature (document it) or gate it, and optionally replace the noqa BLE001 broad excepts in beads_write.py, the too_many_arguments allows in Rust and the exhaustive-deps disables in WikiPanel.tsx. Done when no function named *_for_testing or *_for_tests remains under python/src.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T12:51:45.709942924Z",
+  "updated_at": "2026-12-12T12:51:45.783720390Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
