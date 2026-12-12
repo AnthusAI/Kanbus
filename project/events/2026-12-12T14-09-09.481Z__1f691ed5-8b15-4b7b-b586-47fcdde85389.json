@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "1f691ed5-8b15-4b7b-b586-47fcdde85389",
+  "issue_id": "kbs-143692be-a690-446a-921e-918b303d7d52",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:09:09.481Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Design git sync: board-branch model and merge rules",
+    "description": "First deliverable of git sync. No code. Write the design as a comment on this issue and get Ryan to accept it before kbs-5929699d or kbs-fd3e4cb2 start.\n\n1. Board-branch model. Boards live on code branches today, protected branches take board changes only through pull requests, and GitHub ignores custom merge drivers when it merges a pull request. Pick one model and say what kbs sync does in each case.\n- Option A (recommended by the 2026-12-12 critique): the board stays on code branches. Sync merges board paths from the current branch upstream, pushes when the branch allows it, and otherwise reports that a pull request is needed. A conflict on a pull request is fixed locally with kbs resolve.\n- Option B: the board moves to its own branch shared by every worktree and feature branch. Record it as the later choice, with what migrating the existing repositories would take.\n\n2. Merge rules, exact enough that Rust and Python cannot disagree:\n- Which side wins a scalar field changed on both sides. Issues carry one updated_at and machine clocks differ, so define the rule from event times with the event id as tie-break, never from the time the merge runs.\n- Derived fields never count as conflicts: updated_at takes the later value, closed_at follows status, right_now_summary and right_now_updated_at take the newer pair.\n- Comments, labels and dependencies merge by identity against the common base, so a deletion on one side is not undone.\n- Invalid results: a status change the workflow forbids, a parent the other side deleted, a dependency cycle, an edit to a deleted issue. Validate after merging and define each outcome.\n- History: whether the merge records an event. If it does, its id is derived from the inputs so two clones merging the same pair converge.\n- Bytes: the merge works on raw JSON, preserves unknown fields and full-precision timestamps, and both ports write identical bytes.\n- Event files need no merge logic because their names are unique.\n\n3. A shared fixture set (base, ours, theirs, expected output bytes) that both test suites run, plus the Gherkin scenarios.\n\n4. The merge driver is optional and configured per clone, consistent with the hook opt-in in kbs-3c1964. kbs sync and kbs resolve must work without it.\n\nAcceptance: the design comment covers all four parts, Ryan has accepted it, and the fixture list is named.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

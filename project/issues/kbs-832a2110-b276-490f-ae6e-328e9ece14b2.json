@@ -12,9 +12,17 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "830c98f1-5fcd-407c-b4c9-3c53f96b9715",
+      "author": "unknown",
+      "text": "2026-12-12, revised after the critique: this task now belongs to step 6 of the epic, the standalone deployment in kbs-cafe00e8, not to an import proof. The account chosen here hosts that deployment, which goes in through CI with GitHub OIDC. The M1 session is needed only to list accounts and for any one-time bootstrap.",
+      "created_at": "2026-12-12T14:09:26.936540703Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T13:36:08.439296291Z",
-  "updated_at": "2026-12-12T13:36:08.545124879Z",
+  "updated_at": "2026-12-12T14:09:26.936917554Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

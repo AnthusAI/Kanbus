@@ -20,10 +20,17 @@
       "text": "2026-12-12: step 1 of the Team boards epic kbs-86a353d0. Implement together with kbs-5929699d; see the design note there.",
       "created_at": "2026-12-12T13:36:28.169894637Z",
       "comment_type": "default"
+    },
+    {
+      "id": "8aa26f25-f835-41fd-80b7-4fcf77a5ae64",
+      "author": "unknown",
+      "text": "2026-12-12, revised after the critique. Deliver a kbs resolve command that fixes a conflicted issue file with the merge rules from kbs-143692be; this is what a person runs when a pull request shows a board conflict, because GitHub does not run custom merge drivers. The git merge driver is an optional per-clone extra (same opt-in approach as hooks, kbs-3c1964) and nothing may depend on it.",
+      "created_at": "2026-12-12T14:09:26.731041811Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-16T14:22:49.618866688Z",
-  "updated_at": "2026-12-12T13:36:28.170507663Z",
+  "updated_at": "2026-12-12T14:09:26.731379930Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
