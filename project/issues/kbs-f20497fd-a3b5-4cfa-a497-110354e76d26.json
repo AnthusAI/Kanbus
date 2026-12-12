@@ -1,0 +1,22 @@
+{
+  "id": "kbs-f20497fd-a3b5-4cfa-a497-110354e76d26",
+  "title": "Finish board triage: verify the remaining open issues against the code and post the proposed priority-1 list",
+  "description": "Remaining parts of kbs-401b5a after the first pass (two verified-fixed issues closed, nine orphans reparented, epic kbs-267634df reset). Still to do: read each of the roughly 100 other open issues against current code and close the fixed or obsolete ones, move issues that belong to other products (the Prospectus CRM items) off this board, give the six sub-tasks and two tskl-e7j.7 items new open parents, and post a proposed priority-1 list for the owner.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T16:09:54.883673308Z",
+  "updated_at": "2026-12-12T16:09:54.951059874Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
