@@ -79,7 +79,7 @@ pub fn load_project_configuration(path: &Path) -> Result<ProjectConfiguration, K
     let mut merged_value = merge_with_defaults(raw_value)?;
     let overrides = load_override_configuration(path.parent().unwrap_or(Path::new(".")))?;
     merged_value = apply_overrides(merged_value, overrides);
-    handle_legacy_fields(&mut merged_value);
+    reject_legacy_fields(&merged_value)?;
     default_missing_semantic_categories(&mut merged_value);
     reject_standup_lookback_hours(&merged_value)?;
     normalize_virtual_projects(&mut merged_value);
@@ -739,7 +739,7 @@ fn validate_sort_rule(path: &str, value: &Value, errors: &mut Vec<String>) {
 
 /// Convert `virtual_projects` from a YAML sequence (e.g. `[]`) to an empty
 /// mapping so that it deserializes into `BTreeMap<String, VirtualProjectConfig>`.
-/// Older configs (and the old `external_projects` field) used a list format.
+/// Older configs used a list format.
 fn normalize_virtual_projects(mapping: &mut Mapping) {
     let key = Value::String("virtual_projects".to_string());
     if let Some(Value::Sequence(_)) = mapping.get(&key) {
@@ -747,17 +747,16 @@ fn normalize_virtual_projects(mapping: &mut Mapping) {
     }
 }
 
-fn handle_legacy_fields(mapping: &mut Mapping) {
+const EXTERNAL_PROJECTS_REMOVED_MESSAGE: &str = "external_projects has been replaced by virtual_projects; rename external_projects to virtual_projects in your configuration";
+
+fn reject_legacy_fields(mapping: &Mapping) -> Result<(), KanbusError> {
     let legacy_key = Value::String("external_projects".to_string());
-    if let Some(legacy_value) = mapping.remove(&legacy_key) {
-        let virtual_key = Value::String("virtual_projects".to_string());
-        if !mapping.contains_key(&virtual_key) {
-            mapping.insert(virtual_key, legacy_value);
-        }
-        eprintln!(
-            "Warning: external_projects has been replaced by virtual_projects. Please update your configuration."
-        );
+    if mapping.contains_key(&legacy_key) {
+        return Err(KanbusError::Configuration(
+            EXTERNAL_PROJECTS_REMOVED_MESSAGE.to_string(),
+        ));
     }
+    Ok(())
 }
 
 /// Message raised when `.kanbus.yml` cannot be parsed as YAML.
@@ -1057,6 +1056,27 @@ mod tests {
                 Some(value) => env::set_var("KANBUS_COORDINATION_MUTEX_API_BEARER_TOKEN", value),
                 None => env::remove_var("KANBUS_COORDINATION_MUTEX_API_BEARER_TOKEN"),
             }
+        }
+    }
+
+    #[test]
+    fn rejects_external_projects_with_rename_message() {
+        let temp_dir = TempDir::new().expect("temp dir");
+        let project_dir = temp_dir.path().join("project");
+        fs::create_dir(&project_dir).expect("project dir");
+        let config_path = temp_dir.path().join(".kanbus.yml");
+        fs::write(
+            &config_path,
+            "project_directory: project\nexternal_projects:\n  - ../elsewhere\n",
+        )
+        .expect("write config");
+
+        let error = load_project_configuration(&config_path).expect_err("rename error");
+        match error {
+            KanbusError::Configuration(message) => {
+                assert_eq!(message, EXTERNAL_PROJECTS_REMOVED_MESSAGE);
+            }
+            other => panic!("unexpected error: {other}"),
         }
     }
 
