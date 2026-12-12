@@ -15,8 +15,6 @@ Deviations from The Way must be avoided. The Way keeps work legible and reviewab
 
 ## The Discipline of Work
 
-Work in this repository follows a shared discipline so intent stays legible across sessions and agents.
-
 Kanbus is the instrument of record. Nothing exists until it is named there.
 
 Work begins in declaration, not in code.
@@ -85,7 +83,7 @@ Kanbus stores platform lowercased with spaces as underscores (for example `Claud
 
 In Beads compatibility mode, agent metadata is rejected with `agent metadata requires native Kanbus issue storage`.
 
-Host identity snippets live in `docs/AGENT_PROVENANCE.md`. Do not put product or model names in `AGENTS.md`.
+MUST tag every `create` and `comment` when you act as an AI agent; humans omit the `agent` field. Settings, environment variables, secrets rules, and host identity snippets: `docs/AGENT_PROVENANCE.md`. Do not put product or model names in `AGENTS.md`.
 
 ## The Order of Being
 
@@ -161,94 +159,6 @@ When to use the wiki:
 Cache behavior:
 - AI summaries are cached in project/.cache/ai_summaries.json (invalidated by issue updated_at and prompt type).
 - Rendered wiki output is cached in project/.cache/wiki_render/ (invalidated when issues, templates, or story reference JSON change on pages that call references()).
-
-## Agent provenance metadata
-
-When you act as an AI coding agent (Cursor, Claude Code, Codex, Antigravity, or similar), you MUST record agent provenance on every `kbs create` and `kbs comment`. Provenance goes beyond `author: agent` or `KANBUS_USER=agent`: it identifies which platform and model produced the change so multi-agent workflows stay auditable.
-
-Recording provenance is part of **Recorded** under The Discipline of Work. It is not optional polish for AI agents.
-
-Purely human authors do not need agent metadata. Omit the `agent` field when a human creates issues or comments without an AI acting on their behalf.
-
-Set session defaults once per run with environment variables; override with CLI flags when the model or tool changes mid-session. When metadata is absent, Kanbus omits the `agent` field entirely (not `null`) and does not show an Agent row in CLI output.
-
-### Environment variables
-
-Set defaults once per session; CLI flags override environment values. Empty or whitespace-only environment values are treated as absent.
-
-| Variable | Purpose |
-| --- | --- |
-| `KANBUS_AGENT_PLATFORM` | Default agent platform |
-| `KANBUS_AGENT_MODEL` | Default model identifier |
-| `KANBUS_AGENT_SETTINGS` | Default settings as a JSON object string |
-| `KANBUS_AGENT_NAME` | Optional session or bot name for display |
-
-Platform and model must both be present or both absent. Partial metadata fails with `agent metadata requires both platform and model`.
-
-### CLI flags
-
-These flags are available on `create` and `comment` only:
-
-- `--agent-platform <id>`
-- `--agent-model <id>`
-- `--agent-settings <json>` — JSON object string (for example `'{"thinking_level":"high"}'`)
-- `--agent-name <name>` — Optional session or bot display name
-
-`kanbus update` does not accept agent flags. Issue `agent` metadata is set at create only and cannot be changed afterward. Use `comment` with `--agent-*` for per-action provenance on comments.
-
-### Canonical platforms
-
-Prefer these platform identifiers:
-
-- `claude_code`
-- `codex`
-- `antigravity`
-- `cursor`
-
-Kanbus accepts any lowercase string matching `^[a-z0-9_-]{1,64}$`. The canonical list is for consistency and autocomplete; storage is not a closed enum.
-
-### Settings
-
-`--agent-settings` and `KANBUS_AGENT_SETTINGS` accept a JSON object. Recommended keys:
-
-- `temperature` — model temperature (for example `0.7`)
-- `thinking_level` — reasoning depth (for example `off`, `low`, `medium`, `high`)
-- `max_output_tokens` — positive integer output limit
-
-Other non-secret keys are accepted (for example `speed`, `reasoning_effort`). Kanbus does not enforce a closed allowlist of settings keys.
-
-**No secrets:** Never store API keys, tokens, passwords, or credentials in agent metadata. Keys whose names match `api_key`, `token`, `secret`, `password`, or `credential` (case-insensitive) are rejected with `agent settings must not contain secret-like keys`. Keep credentials in your agent host environment instead.
-
-The serialized `agent` block is limited to 2 KB.
-
-### Beads compatibility
-
-In Beads compatibility mode (`--beads` or `beads_compatibility: true` in `.kanbus.yml`), agent flags and environment defaults that would produce metadata are rejected:
-
-```
-agent metadata requires native Kanbus issue storage
-```
-
-Use native Kanbus issue storage when you need agent provenance.
-
-### Example workflow
-
-```bash
-export KANBUS_AGENT_PLATFORM=cursor
-export KANBUS_AGENT_MODEL=composer-2.5
-
-kbs create "Implement feature X" --type task --parent <epic-id>
-kbs comment <id> "Progress: schema drafted"
-```
-
-Override defaults for a single comment:
-
-```bash
-kbs comment <id> "Deep review done" \
-  --agent-platform codex \
-  --agent-model gpt-5 \
-  --agent-settings '{"thinking_level":"high"}'
-```
 
 ## Command examples
 
