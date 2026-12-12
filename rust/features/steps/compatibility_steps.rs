@@ -174,7 +174,6 @@ fn then_beads_jsonl_not_contains(world: &mut KanbusWorld, identifier: String) {
 fn then_stdout_lists_issue(world: &mut KanbusWorld, identifier: String) {
     use kanbus::ids::format_issue_key;
     let stdout = world.stdout.as_ref().expect("stdout");
-    // Format the identifier for beads mode (strips project key)
     let formatted = format_issue_key(&identifier, true);
     // Check for identifier as a word boundary to avoid matching within issue type or title
     // Look for patterns like: "identifier " or " | identifier | " (porcelain)
@@ -198,9 +197,7 @@ fn then_stdout_lists_issue(world: &mut KanbusWorld, identifier: String) {
 fn then_stdout_not_lists_issue(world: &mut KanbusWorld, identifier: String) {
     use kanbus::ids::format_issue_key;
     let stdout = world.stdout.as_ref().expect("stdout");
-    // Format the identifier for beads mode (strips project key)
     let formatted = format_issue_key(&identifier, true);
-    // Check for identifier as a word boundary
     let patterns = [
         format!("{} ", identifier),
         format!(" {} ", identifier),

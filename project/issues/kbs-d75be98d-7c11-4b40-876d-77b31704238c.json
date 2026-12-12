@@ -7,14 +7,30 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
   "labels": [
-    "acceptance-review"
+    "acceptance-review",
+    "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "028f433b-714e-469e-87f2-be75e1ddf8a6",
+      "author": "unknown",
+      "text": "2026-12-12: step 2 of the Team boards epic kbs-86a353d0. Ship a command (not only documentation) and deliver it with the Milestone 3 stories kbs-b2276ee6 and kbs-047ba6ad, whose scenarios are the acceptance. Test in CI against a local S3 and DynamoDB stand-in. The single real AWS proof waits on the account choice in kbs-832a2110 and runs on Ryan's M1.",
+      "created_at": "2026-12-12T13:36:28.256886678Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "1012a996-1b6b-488c-8f33-fe17b464bd7f",
+      "author": "unknown",
+      "text": "2026-12-12, revised after the critique and Ryan's rule that clients never need AWS keys. Deliver import, export and catalog rebuild as kanbus-api routes limited to the provisioning capability for the addressed board, with kbs and the Python CLI as HTTP clients of those routes. No command reads or writes S3 or DynamoDB directly or asks for an AWS profile: the service role has whole-bucket access, so direct access would bypass tenant isolation. The rebuild must be resumable because the Lambda timeout is capped at 30 seconds. Importing through the API should remove today's rule that all writers stop during an import, and must keep relation records correct. Depends on kbs-c6ddb59a (large boards) and kbs-cafe00e8 (sign-in). Announce new routes to the Chatticus session before they ship. The earlier note's 'real AWS proof on the M1' becomes an end-to-end run against the deployment from kbs-cafe00e8 using a signed-in user, not AWS credentials.",
+      "created_at": "2026-12-12T14:09:26.780705296Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-16T14:23:59.888938364Z",
-  "updated_at": "2026-10-16T14:23:59.951142595Z",
+  "updated_at": "2026-12-12T14:09:26.781144176Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",

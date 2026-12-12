@@ -56,6 +56,90 @@ fn next_uuid() -> Uuid {
 ///
 /// # Returns
 /// Formatted key with optional project key and abbreviated hash.
+const DEFAULT_DISPLAY_IDENTIFIER_LENGTH: usize = 6;
+
+thread_local! {
+    static DISPLAY_IDENTIFIER_LENGTHS: std::cell::RefCell<std::collections::HashMap<String, usize>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+fn display_identifier_length(identifier: &str) -> usize {
+    DISPLAY_IDENTIFIER_LENGTHS.with(|lengths| {
+        lengths
+            .borrow()
+            .get(identifier)
+            .copied()
+            .unwrap_or(DEFAULT_DISPLAY_IDENTIFIER_LENGTH)
+    })
+}
+
+fn display_base(identifier: &str) -> String {
+    let remainder = identifier
+        .split_once('-')
+        .filter(|(key, rest)| !key.is_empty() && !rest.is_empty())
+        .map(|(_, rest)| rest)
+        .unwrap_or(identifier);
+    let base = remainder
+        .split_once('.')
+        .map_or(remainder, |(head, _)| head);
+    base.chars().filter(|ch| *ch != '-').collect()
+}
+
+/// Finds the identifiers whose six-character display form would collide with another
+/// identifier in the same list, and the shortest length that tells each group apart.
+pub fn unambiguous_display_lengths(
+    identifiers: &[String],
+) -> std::collections::HashMap<String, usize> {
+    let mut groups: std::collections::HashMap<String, Vec<&String>> =
+        std::collections::HashMap::new();
+    for identifier in identifiers {
+        let key_part = identifier.split_once('-').map(|(key, _)| key).unwrap_or("");
+        let short: String = display_base(identifier)
+            .chars()
+            .take(DEFAULT_DISPLAY_IDENTIFIER_LENGTH)
+            .collect();
+        groups
+            .entry(format!("{key_part}-{short}"))
+            .or_default()
+            .push(identifier);
+    }
+    let mut lengths = std::collections::HashMap::new();
+    for members in groups.values().filter(|members| members.len() > 1) {
+        let bases: Vec<String> = members
+            .iter()
+            .map(|identifier| display_base(identifier))
+            .collect();
+        let longest = bases
+            .iter()
+            .map(|base| base.chars().count())
+            .max()
+            .unwrap_or(0);
+        let length = (DEFAULT_DISPLAY_IDENTIFIER_LENGTH + 1..=longest)
+            .find(|length| {
+                let prefixes: std::collections::HashSet<String> = bases
+                    .iter()
+                    .map(|base| base.chars().take(*length).collect())
+                    .collect();
+                prefixes.len() == bases.len()
+            })
+            .unwrap_or(longest);
+        for identifier in members {
+            lengths.insert((*identifier).clone(), length);
+        }
+    }
+    lengths
+}
+
+/// Runs `render` with collision-free identifier lengths for `identifiers`, so every id a
+/// listing prints can be passed back to `show` without being ambiguous.
+pub fn with_unambiguous_display_ids<T>(identifiers: &[String], render: impl FnOnce() -> T) -> T {
+    let lengths = unambiguous_display_lengths(identifiers);
+    DISPLAY_IDENTIFIER_LENGTHS.with(|current| *current.borrow_mut() = lengths);
+    let rendered = render();
+    DISPLAY_IDENTIFIER_LENGTHS.with(|current| current.borrow_mut().clear());
+    rendered
+}
+
 pub fn format_issue_key(identifier: &str, project_context: bool) -> String {
     if identifier.chars().all(|ch| ch.is_ascii_digit()) {
         return identifier.to_string();
@@ -78,7 +162,10 @@ pub fn format_issue_key(identifier: &str, project_context: bool) -> String {
     };
 
     let normalized: String = base.chars().filter(|ch| *ch != '-').collect();
-    let truncated: String = normalized.chars().take(6).collect();
+    let truncated: String = normalized
+        .chars()
+        .take(display_identifier_length(identifier))
+        .collect();
 
     if project_context {
         return match suffix {
@@ -127,7 +214,14 @@ pub fn issue_identifier_matches(candidate: &str, full_id: &str) -> bool {
         return false;
     }
 
-    full_id.starts_with(candidate)
+    if full_id.starts_with(candidate) {
+        return true;
+    }
+
+    let is_lengthened_short_id = candidate.chars().count() > DEFAULT_DISPLAY_IDENTIFIER_LENGTH
+        && !candidate.contains('-')
+        && !candidate.contains('.');
+    is_lengthened_short_id && display_base(full_id).starts_with(candidate)
 }
 
 /// Generate a unique issue ID using a UUID.

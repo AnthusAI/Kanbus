@@ -1,20 +1,29 @@
 {
   "id": "kbs-26131eb4-b611-4338-9861-93ceda6c6949",
-  "title": "Document the Preview limits of the hosted board and the S3/DynamoDB backend, and close the gaps",
-  "description": "State 2026-10-19: of the three ways to run Kanbus (local files, files in the cloud, S3/DynamoDB) only local files is solid. The cloud console loses edits because the EFS working tree is not pushed back to git. The S3/DynamoDB backend is reachable only through kanbus-api. The kanb.us site labels the hosted board and the S3 backend as Preview.\n\nWork: keep the Preview labels accurate on the site and in docs until each gap is closed; track the closing work against the story kbs-3bf858c6 (fresh EFS deployment trial, which must run on Ryan's M1 via Remote Control) and the open acceptance-review items kbs-d75be98d (import a board into S3 and rebuild the DynamoDB catalog) and kbs-fd3e4cb2 (concurrent edits produce git merge conflicts with no Kanbus way to resolve them).\n\nAcceptance: each Preview label is either removed with evidence that the gap is closed, or still shown with the specific limitation named.",
+  "title": "Keep the Preview and Early labels accurate for shared git boards and the S3 store, and remove them as gaps close",
+  "description": "State 2026-12-12 (develop 25e5024): the hosted EFS console no longer exists; its stacks and the console_lambda binary were removed. The three ways to run Kanbus are local files (Stable), a shared git repository (Early) and the S3 and DynamoDB store behind kanbus-api (Preview).\n\nRemaining gaps, tracked in the Team boards epic kbs-86a353d0:\n- Shared git: concurrent edits to one issue conflict and there is no sync or merge command (kbs-5929699d, kbs-fd3e4cb2).\n- S3 store: no import, export or catalog-rebuild command (kbs-d75be98d, kbs-b2276ee6, kbs-047ba6ad); kbs and the local console cannot use a cloud board (kbs-b2f4481a).\n\nWork: as each gap closes, update README.md, docs/getting-started/cloud-files.md, docs/getting-started/cloud-database.md and the kanb.us site (AnthusAI/Kanbus-web) so every label is either removed with evidence or still shown with the specific limitation named. Remove any remaining mention of a hosted board on EFS.\n\nAcceptance: no label describes a limitation that has been fixed, and no document mentions the removed hosted console.",
   "type": "chore",
   "status": "open",
   "priority": 3,
   "assignee": null,
   "creator": null,
-  "parent": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
   "labels": [
-    "acceptance-review"
+    "acceptance-review",
+    "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
-  "created_at": "2026-10-19T16:42:44.168809000Z",
-  "updated_at": "2026-10-19T16:42:44.168809000Z",
+  "comments": [
+    {
+      "id": "7098ef4c-d044-410c-8619-9af75927d2d4",
+      "author": "unknown",
+      "text": "2026-12-12: the epic order changed after the critique; see kbs-86a353d0. Additional gaps to track for the S3 store: large boards and history (kbs-c6ddb59a) and CLI sign-in with a standalone deployment (kbs-cafe00e8). The docs must also state that no client needs AWS credentials.",
+      "created_at": "2026-12-12T14:09:26.989931754Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-10-19T16:42:44.168809Z",
+  "updated_at": "2026-12-12T14:09:26.990329269Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

@@ -113,6 +113,13 @@ jobs:
       - name: Check spec parity
         run: python tools/check_spec_parity.py
 
+      - name: Check agent docs size and that setup agents is a no-op
+        run: |
+          python tools/check_agent_docs_size.py
+          python tools/check_methodologies_identical.py
+          kanbus setup agents --force
+          git diff --exit-code -- AGENTS.md CONTRIBUTING_AGENT.md
+
       - name: Check generated CLI reference
         run: python tools/generate_cli_reference.py --check
 
@@ -432,6 +439,15 @@ jobs:
             --rust rust/target/debug/kbs \
             --python "$(command -v kanbus)"
 
+      - name: Fail when a command exists in only one CLI
+        run: |
+          python tools/check_command_parity.py \
+            --rust rust/target/debug/kbs \
+            --python "$(command -v kanbus)"
+
+      - name: Fail when the Rust command tree is missing from the CLI reference
+        run: python tools/check_cli_reference_rust.py --rust rust/target/debug/kbs
+
   implementation-cochange:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
@@ -560,6 +576,12 @@ jobs:
         run: |
           cd rust
           cargo build --release --bin kbs --bin kbsc --features embed-assets
+
+      - name: Embedded console assets scenarios against the release kbsc
+        run: |
+          cd rust
+          KANBUS_CUCUMBER_INCLUDE_SLOW=1 KANBUS_CUCUMBER_FEATURE_FILTER="embedded console assets" \
+            cargo test --locked --test cucumber -- --fail-fast
 
       - name: Release binary ignores test hooks
         run: |

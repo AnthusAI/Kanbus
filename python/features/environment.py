@@ -896,7 +896,6 @@ def _run_coverage_helper() -> None:
         except MigrationError:
             pass
 
-        # Exercise Beads comment error paths
         with TemporaryDirectory(dir="/tmp") as beads_comment_dir:
             beads_comment_root = Path(beads_comment_dir)
             try:
@@ -916,7 +915,6 @@ def _run_coverage_helper() -> None:
             except BeadsWriteError:
                 pass
 
-        # Exercise Beads dependency write error paths
         with TemporaryDirectory(dir="/tmp") as beads_dep_dir:
             beads_dep_root = Path(beads_dep_dir)
             try:
@@ -997,7 +995,6 @@ def _run_coverage_helper() -> None:
             except BeadsWriteError:
                 pass
 
-        # Exercise Beads dependency removal error paths
         with TemporaryDirectory(dir="/tmp") as beads_remove_dir:
             beads_remove_root = Path(beads_remove_dir)
             try:
@@ -1066,7 +1063,6 @@ def _run_coverage_helper() -> None:
             except BeadsWriteError:
                 pass
 
-        # Exercise issue update label and priority branches
         try:
             update_issue(
                 root,

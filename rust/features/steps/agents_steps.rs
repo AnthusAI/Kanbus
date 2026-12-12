@@ -105,6 +105,22 @@ fn given_repo_agents_with_kanbus(world: &mut KanbusWorld) {
     write_agents_fixture(world, "agents_with_kanbus.md");
 }
 
+fn up_to_date_agents_text() -> String {
+    let template = fs::read_to_string(fixture_path("agents_up_to_date.md")).expect("fixture");
+    template.replace("{{KANBUS_SECTION}}\n", &kanbus_section_text())
+}
+
+#[given("a Kanbus repository with an up-to-date AGENTS.md containing project-owned sections")]
+fn given_repo_agents_up_to_date(world: &mut KanbusWorld) {
+    let repo_path = setup_repo(world);
+    fs::write(repo_path.join("AGENTS.md"), up_to_date_agents_text()).expect("write agents file");
+}
+
+#[then("AGENTS.md should match the up-to-date fixture")]
+fn then_agents_match_up_to_date(world: &mut KanbusWorld) {
+    assert_eq!(read_agents(world), up_to_date_agents_text());
+}
+
 #[then("AGENTS.md should exist")]
 fn then_agents_exists(world: &mut KanbusWorld) {
     let repo_path = world

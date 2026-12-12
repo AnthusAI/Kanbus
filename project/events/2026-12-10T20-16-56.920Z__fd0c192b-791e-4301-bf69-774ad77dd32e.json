@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "fd0c192b-791e-4301-bf69-774ad77dd32e",
+  "issue_id": "kbs-401b5a89-6572-4231-bb2b-1862b6ed518c",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:56.920Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Triage the board: verify-and-close fixed issues, re-home orphans, reset priorities",
+    "description": "The board has stopped working as a queue: 115 non-closed issues, only 2 updated since October, none assigned, 42 at priority 1.\n\nEvidence (fd2d8f8): 993 closed, 98 open, 14 backlog, 2 blocked, 1 in progress (epic kbs-267634df).\n- Open but apparently fixed: kbs-67f2f0fa (stale data on an unparseable file; `kbs list` now exits 1 with `invalid issue files: <id>`), kbs-e63236ea (Rust console screenshot; `rust/src/cli.rs:1245` has the command).\n- 17 open issues sit under closed parents, including five engineering-review sub-tasks and several Prospectus CRM items that belong to another product.\n- Oldest open: tskl-e7j.7.1 and tskl-e7j.7.2 (February), tskl-eo2.5.4 (March), the September \"PR #278 soft nits\" epic kbs-4652629a with three backlog tasks.\n- Labels still open: acceptance-review 7 of 9, usability 7 of 7 (untouched since 2026-10-13), engineering-review 8 open.\n- Six open initiatives run concurrently. Epic kbs-267634df is In Progress with no active child, against the board convention that parents are In Progress only while a child is.\n- Waiting on the owner: kbs-e47401a8 (develop ruleset with required checks, PyPI Trusted Publishing), blocked since 2026-11-03.\n\nChange: for each non-closed issue, verify against the current code and close with a one-line comment if fixed or obsolete; move issues that belong to other products off this board; reparent or close orphans; propose a priority reset to the owner so priority 1 means \"next\" (list the proposed priority-1 set in a comment on this issue rather than changing priorities unilaterally); fix parent statuses to match the convention. Use the Rust `kbs` for edits.\n\nDone when: every open issue has been verified this month, no open issue has a closed parent, and the proposed priority list is posted for the owner.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "chore",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "board"
+    ]
+  }
+}

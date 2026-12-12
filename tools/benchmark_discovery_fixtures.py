@@ -158,10 +158,7 @@ def generate_multi_project(root: Path, plan: FixturePlan) -> Path:
     repo_root = root / "multi"
     for project_index in range(1, plan.projects + 1):
         project_root = (
-            repo_root
-            / "services"
-            / f"service-{project_index:02d}"
-            / "project"
+            repo_root / "services" / f"service-{project_index:02d}" / "project"
         )
         _generate_project_issues(project_root, project_index, plan, timestamp)
     return repo_root
@@ -201,7 +198,9 @@ def main(argv: Iterable[str]) -> int:
     :rtype: int
     """
     args = _parse_args(argv)
-    plan = FixturePlan(projects=args.projects, issues_per_project=args.issues_per_project)
+    plan = FixturePlan(
+        projects=args.projects, issues_per_project=args.issues_per_project
+    )
     root = args.root
     single_path = generate_single_project(root, plan)
     multi_path = generate_multi_project(root, plan)

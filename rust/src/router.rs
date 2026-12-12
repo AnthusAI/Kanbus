@@ -577,10 +577,8 @@ fn read_router_state_ref_events(
             "could not read shared router state".to_string(),
         ));
     }
-    // A router-state branch can contain thousands of immutable records.  One
-    // `git show` process per record made claim acquisition look like a hung
-    // worker and prevented Codex from ever starting.  Ask Git for every blob
-    // in one batch instead.
+    // Router state holds thousands of immutable records, so read every blob
+    // in one batched git invocation instead of one process per record.
     let paths = String::from_utf8_lossy(&listed.stdout)
         .lines()
         .map(str::to_owned)
@@ -5805,12 +5803,10 @@ fn execute_router_adapter(
         });
     let resumed = resume.is_some()
         && (!kind_for_resume(profile)?.resume_requires_original_directory() || reused_worktree);
-    // A resumed run keeps the branch the agent already worked on.
     let branch = resume
         .as_ref()
         .and_then(|plan| plan.branch.clone())
         .unwrap_or_else(|| format!("codex/router/{issue_id}/r{}", claim.revision));
-    // Everything the agent commits after this point is judged against this base.
     let base_commit = router_worktree_head(&worktree)?;
     append_router_event(
         project_dir,
@@ -6378,7 +6374,6 @@ impl RouterAdapterKind {
                         opencode_config_content(profile)
                             .map(|content| ("OPENCODE_CONFIG_CONTENT", content)),
                     )
-                    // `opencode run` waits on piped stdin until EOF.
                     .stdin(Stdio::null());
                 if let Some(data_home) = data_home {
                     command.env("XDG_DATA_HOME", data_home.path());
@@ -8183,7 +8178,6 @@ mod tests {
             "first hard renewal must happen synchronously before delayed publication"
         );
 
-        // Model a slow shared-state fetch/commit/push before the adapter starts.
         thread::sleep(Duration::from_millis(80));
         guard.check().expect("short-TTL renewer remains healthy");
         guard.stop().expect("stop cleanly");
@@ -8313,7 +8307,6 @@ mod tests {
         .expect("acquire capacity slot"));
         let request = server.join().expect("mock request");
         assert_eq!(request["revision"], 9);
-        // acquire_capacity_slot persists directly under its project_dir.
         let events_dir = events_dir_for_project(temp.path());
         let event_path = fs::read_dir(events_dir)
             .expect("read hard lease audit")

@@ -9,14 +9,12 @@ from behave import given, then, when, use_step_matcher
 
 from features.steps.shared import run_cli, run_cli_with_input
 
-# Use parse matcher for complex command patterns
 use_step_matcher("re")
 
 
 @given('a kanbus issue "(?P<identifier>[^"]+)" exists')
 def given_kanbus_issue_exists(context: object, identifier: str) -> None:
     """Create a basic Kanbus/Beads issue for testing with specific ID."""
-    # For beads compatibility testing, create the issue in beads format with exact ID
     issues_path = context.working_directory / ".beads" / "issues.jsonl"
     issue_record = {
         "id": identifier,
@@ -269,12 +267,10 @@ def given_kanbus_issue_with_parent_no_quotes(
     given_kanbus_issue_with_parent(context, child, parent_id)
 
 
-# Use a generic pattern for all command variants
 @when('I run "(?P<command>.+)" with stdin "(?P<stdin_text>.+)"')
 @given('I run "(?P<command>.+)" with stdin "(?P<stdin_text>.+)"')
 def when_run_command_with_stdin(context: object, command: str, stdin_text: str) -> None:
     """Generic step to run any kanbus command with stdin input."""
-    # Decode escaped newlines
     stdin_content = _normalize_step_text(stdin_text).replace("\\n", "\n")
     command_text = _normalize_step_text(command)
     run_cli_with_input(context, command_text, stdin_content)
@@ -389,5 +385,4 @@ def then_comments_in_order_no_quotes(
     then_comments_in_order(context, comment1, comment2, comment3)
 
 
-# Reset step matcher back to parse for other files
 use_step_matcher("parse")

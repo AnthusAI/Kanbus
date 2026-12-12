@@ -1,5 +1,7 @@
 # Local files
 
+**Status: Stable.** This is how Kanbus is used every day.
+
 In this setup the board is a folder in your repository. The CLI reads and writes it directly, the console serves it on your machine, and nothing leaves the machine until you push. Start here even if you plan to share the board later: the [files in the cloud](cloud-files.md) guide picks up where this one ends.
 
 You need Git and one Kanbus CLI. See [Install the CLI](../GETTING_STARTED.md#install-the-cli).
@@ -54,7 +56,7 @@ project/.cache/
 project/events/
 ```
 
-Issues (`project/issues/`), the wiki (`project/wiki/`), and `.kanbus.yml` are the board, so commit them. Event files are an audit trail of every change. Committing them keeps that history with the repository, at the cost of one new file per change; ignoring them keeps your history clean, and Kanbus still records events locally. Pick one and use it in every repository; the Kanbus repository itself ignores them.
+Issues (`project/issues/`), the wiki (`project/wiki/`), and `.kanbus.yml` are the board, so commit them. Event files are an audit trail of every change. Committing them keeps that history with the repository, at the cost of one new file per change; ignoring them keeps your history clean, and Kanbus still records events locally. Pick one and use it in every repository; the Kanbus repository itself commits them.
 
 Commit the setup:
 
@@ -120,6 +122,19 @@ kbsc
 
 Open `http://127.0.0.1:4311/` to see the board. The console reads the same files as the CLI and updates live when the CLI changes them on the same machine. The Python package does not include the console; install `kbs` and `kbsc` for it.
 
+By default `kbsc` listens on every network interface (`0.0.0.0`), so other devices on your local network can open the board at `http://<your-machine-address>:4311/`. Be aware of what that exposes:
+
+- Reads are unauthenticated. Anyone who can reach the port on your network can view the board.
+- Writes are localhost only. Comments, status changes, and assignments are refused from any other address.
+
+To listen on this machine only, set `CONSOLE_HOST=127.0.0.1` (or `localhost`):
+
+```bash
+CONSOLE_HOST=127.0.0.1 kbsc
+```
+
+`CONSOLE_HOST` must be an IP address or `localhost`; any other value stops `kbsc` at startup with an error instead of falling back to a different address. See [Environment variables](../ENVIRONMENT_VARIABLES.md#console-server-variables).
+
 ## 8. Set up coding agents
 
 ```bash
@@ -132,11 +147,9 @@ Kanbus's own guidance covers only the board. How your team writes specifications
 
 ## Optional: a private board next to the shared one
 
-```bash
-kbs init --local
-```
+Run `kbs init --local` in place of `kbs init`, at the start, to add a `project-local/` folder. If the project is already initialized, create the folder by creating an issue with `kbs create --local`; the command adds it when it is missing.
 
-This adds `project-local/`, which is gitignored, for personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
+`project-local/` is gitignored and holds personal issues that never leave your machine. `kbs localize <id>` and `kbs promote <id>` move issues between the two.
 
 ## Optional: require a minimum CLI version
 

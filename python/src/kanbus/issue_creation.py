@@ -63,6 +63,7 @@ def create_issue(
     validate: bool = True,
     requested_id: Optional[str] = None,
     agent: Optional[AgentMetadata] = None,
+    project: Optional[str] = None,
 ) -> IssueCreationResult:
     """Create a new issue and write it to disk.
 
@@ -85,6 +86,7 @@ def create_issue(
         validate=validate,
         requested_id=requested_id,
         agent=agent,
+        project=project,
     )
 
 
@@ -101,6 +103,7 @@ def create_issue_with_context(
     validate: bool = True,
     requested_id: Optional[str] = None,
     agent: Optional[AgentMetadata] = None,
+    project: Optional[str] = None,
 ) -> IssueCreationResult:
     """Create a new issue using an already built project context.
 
@@ -124,13 +127,16 @@ def create_issue_with_context(
     :type requested_id: Optional[str]
     :param agent: Optional agent provenance metadata captured at create.
     :type agent: Optional[AgentMetadata]
+    :param project: Label of the project to create the issue in. The primary
+        project key or a virtual project label; None means the primary project.
+    :type project: Optional[str]
     :return: Created issue data and configuration.
     :rtype: IssueCreationResult
     :raises IssueCreationError: If validation or file operations fail.
     """
     try:
-        project_dir = context.primary_project_directory()
-    except ProjectMarkerError as error:
+        project_dir, configuration = _resolve_target_project(context, project)
+    except (ProjectMarkerError, ConfigurationError) as error:
         raise IssueCreationError(str(error)) from error
 
     issues_dir = project_dir / "issues"
@@ -138,7 +144,6 @@ def create_issue_with_context(
     if local:
         local_dir = ensure_project_local_directory(project_dir)
         issues_dir = local_dir / "issues"
-    configuration = context.configuration
 
     resolved_type = issue_type or "task"
     resolved_priority = (
@@ -286,6 +291,28 @@ def create_issue_with_context(
             "issue.mutated",
         )
     return IssueCreationResult(issue=issue, configuration=configuration)
+
+
+def _resolve_target_project(
+    context: ProjectContext, project: Optional[str]
+) -> tuple[Path, ProjectConfiguration]:
+    """Resolve the project directory and configuration a new issue is written to.
+
+    :param context: Project context built at command entry.
+    :param project: Project label, or None for the primary project.
+    :return: Project directory and the configuration that governs it.
+    :raises ProjectMarkerError: If the primary project is ignored or a path is missing.
+    :raises IssueCreationError: If the label names no project.
+    """
+    if project is None or project == context.configuration.project_key:
+        return context.primary_project_directory(), context.configuration
+    for labeled in context.labeled_projects():
+        if labeled.label == project:
+            return (
+                labeled.project_dir,
+                context.configuration_for_project_directory(labeled.project_dir),
+            )
+    raise IssueCreationError(f"unknown project: {project}")
 
 
 def _find_duplicate_title(issues_dir: Path, title: str) -> Optional[str]:

@@ -131,6 +131,31 @@
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
+.kb-stacked-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kb-stacked-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.kb-stacked-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--background, Canvas);
+}
+
 .is-flipping,
 .is-flipping .layout-frame,
 .is-flipping .layout-main,
@@ -721,3 +746,18 @@ html[data-motion="reduced"] .detail-page {
 .issue-card-excerpt[data-expanded="true"] p { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .issue-card-excerpt-toggle { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .issue-card-excerpt-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.issue-card { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.issue-accent-bar { box-sizing: border-box; min-width: 0; }
+.issue-accent-priority { flex: 0 0 auto; }
+.issue-card h3 { min-width: 0; overflow-wrap: anywhere; }
+
+/* Stacked layout. Styled through the data-layout attribute so a forced layout looks the same at any width. */
+.kb-stacked-board { --kb-stacked-gutter: 12px; }
+[data-layout="stacked"] .kb-stacked-sticky-header { background-color: var(--background, Canvas); background-image: none; }
+[data-layout="stacked"] .kb-column-header { box-sizing: border-box; min-height: 44px; padding: 0 var(--kb-stacked-gutter); align-items: center; }
+[data-layout="stacked"] .kb-column-header:focus-visible { outline-offset: -3px; }
+[data-layout="stacked"] .kb-column-title { text-overflow: ellipsis; }
+[data-layout="stacked"] .kb-column-card-slot { box-sizing: border-box; min-width: 0; padding-inline: var(--kb-stacked-gutter); }
+[data-layout="stacked"] .issue-accent-left { min-width: 0; }
+[data-layout="stacked"] .issue-accent-id { min-width: 0; overflow-wrap: anywhere; white-space: normal; }

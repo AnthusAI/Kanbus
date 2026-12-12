@@ -5,6 +5,7 @@ import { filterIssues, type IssueQuery } from "./issue-query";
 import { getStatusColumnsForIssueTypes } from "./workflow-columns";
 import type { KanbanConfig, KanbanIssue } from "./types";
 import type { KanbanMotionConfig } from "./motion";
+import type { BoardLayout } from "./useResolvedBoardLayout";
 import { IssueIdFormatProvider, type IssueIdFormatter } from "./issue-id-format";
 
 /** A host-controlled collection with no transport, authentication, or routing. */
@@ -25,6 +26,10 @@ export interface IssueCollectionProps<Issue extends KanbanIssue = KanbanIssue> {
   className?: string;
   initialScroll?: "start" | "end" | "preserve";
   formatIssueId?: IssueIdFormatter;
+  layout?: BoardLayout;
+  stackedBelowWidth?: number;
+  onColumnNearEnd?: (columnKey: string) => void;
+  columnNearEndThreshold?: number;
 }
 
 const EMPTY_QUERY: IssueQuery = {};
@@ -46,7 +51,11 @@ export function IssueCollection<Issue extends KanbanIssue>({
   ariaLabel = "Issues",
   className,
   initialScroll,
-  formatIssueId
+  formatIssueId,
+  layout,
+  stackedBelowWidth,
+  onColumnNearEnd,
+  columnNearEndThreshold
 }: IssueCollectionProps<Issue>) {
   const visibleIssues = useMemo(() => filterIssues(issues, query), [issues, query]);
   const columns = useMemo(() => getStatusColumnsForIssueTypes(config, query.type === undefined ? [] : [query.type])
@@ -79,6 +88,10 @@ export function IssueCollection<Issue extends KanbanIssue>({
           transitionKey={JSON.stringify(query)}
           motion={motion}
           initialScroll={initialScroll}
+          layout={layout}
+          stackedBelowWidth={stackedBelowWidth}
+          onColumnNearEnd={onColumnNearEnd}
+          columnNearEndThreshold={columnNearEndThreshold}
         />
       ) : (
         <ul className="kb-issue-list">

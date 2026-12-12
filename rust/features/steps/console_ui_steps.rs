@@ -437,7 +437,6 @@ fn given_console_open_with_virtual_projects(world: &mut KanbusWorld) {
     let state = require_console_state(world);
     state.project_filter_options = vec!["kbs".to_string(), "alpha".to_string(), "beta".to_string()];
     state.project_filter_visible = true;
-    // Add a default alpha shared issue so filter scenarios have data.
     state.issues.push(ConsoleIssue {
         identifier: None,
         title: "Alpha shared issue".to_string(),

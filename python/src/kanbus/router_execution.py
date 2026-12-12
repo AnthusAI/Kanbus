@@ -1167,7 +1167,6 @@ def _create_isolated_worktree(
         )
     else:
         _git(context.root, ["worktree", "add", str(worktree), branch])
-    # Everything the agent commits after this point is judged against this base.
     _WORKTREE_BASES[claim_id] = _git(worktree, ["rev-parse", "HEAD"])
     return worktree
 
@@ -2810,7 +2809,6 @@ def _resolve_package_id(context: RouterContext, issue_id: str) -> str:
     if issue is None:
         raise IssueRouterError(f'no active router run for package "{issue_id}"')
     if issue.parent:
-        # The nearest explicitly routed ancestor is the package root.
         by_id = {item.identifier: item for item in context.issues}
         parent_id = issue.parent
         while parent_id in by_id:
@@ -3386,7 +3384,6 @@ def _restore_checkpoint_ref(
                 timeout=ROUTER_GIT_NETWORK_TIMEOUT_SECONDS,
             )
     except (OSError, subprocess.SubprocessError):
-        # The failed claim has no further authority. The newer ref owner wins.
         return
 
 

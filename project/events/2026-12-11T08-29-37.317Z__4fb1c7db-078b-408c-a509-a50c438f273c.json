@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "event_id": "4fb1c7db-078b-408c-a509-a50c438f273c",
+  "issue_id": "kbs-fcd104da-76d6-4303-b2d2-645a4764c2b0",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-11T08:29:37.317Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "parent": {
+        "from": "kbs-b1c5c2c9-9b1f-4801-97f4-8b7afdb3cfdc",
+        "to": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "kbs-9563cfe6-b189-45db-845e-24a2df891048",
+  "title": "Stacked layout styling across themes, with touch targets",
+  "description": "Style the stacked layout in packages/ui/src/styles/kanban.css and every theme under styles/themes. Set a data-layout attribute on the board root rather than a separate media query, so forced layout='stacked' on a wide screen looks the same. Editorial themes use a left rule between columns (.kb-column + .kb-column); in stacked mode that becomes a top rule with no left padding. Section headers are at least 44 px tall in stacked mode (28 px today), with no column width constraint. Long titles and ids wrap without horizontal overflow. Acceptance: Playwright screenshots of every theme at 375 px in light and dark mode reviewed; no element wider than the viewport; keyboard focus ring visible on section headers; columns layout pixels unchanged at 1440 px.",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-c2a93c46-e2f9-430a-95da-0f00e6093283",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "kbs-f9bcdfce-745c-40b6-8079-617d4a503d61",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [
+    {
+      "id": "da670619-6c5f-489f-8862-4d29d2abf8f7",
+      "author": "home",
+      "text": "From review of the core at 375 px: the priority chip is clipped at the card's right edge (HIGH shows as HIG) and cards have no side gutter, so the card shadow is cut off at the viewport edge. Section header height is the SECTION_HEADER_HEIGHT_PIXELS constant in StackedBoard.tsx, applied inline and used in the virtualizer estimate, so change it there to reach 44 px.",
+      "created_at": "2026-11-04T00:29:39.877364Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-11-03T15:51:01.209614Z",
+  "updated_at": "2026-11-04T02:21:33.750422Z",
+  "closed_at": "2026-11-04T02:21:33.406466Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

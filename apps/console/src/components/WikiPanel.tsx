@@ -51,10 +51,8 @@ export function WikiPanel({ apiBase, isActive, onDirtyChange, initialRoutePath, 
   const [historyIndex, setHistoryIndex] = useState(0);
   const currentRoute = history[historyIndex] ?? "";
   
-  // View mode
   const [viewMode, setViewMode] = useState<"read" | "edit">("read");
 
-  // File state
   const [savedContent, setSavedContent] = useState("");
   const [draftContent, setDraftContent] = useState("");
   const [renderedHtml, setRenderedHtml] = useState("");
@@ -260,7 +258,6 @@ export function WikiPanel({ apiBase, isActive, onDirtyChange, initialRoutePath, 
       setDraftContent(page.content);
       setRenderError(null);
       setError(null);
-      // We don't render here directly, the useEffect handles it
     } catch (err) {
       if (requestGeneration !== fileRequestGenerationRef.current) {
         return;

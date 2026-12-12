@@ -45,8 +45,8 @@ test("Chatticus example: three environments, two service roles, no user api", ()
   }
 });
 
-test("Prospectus example: one board with users only", () => {
-  const stack = new Stack(new App(), "ProspectusBackend");
+test("Single-board example: one board with users only", () => {
+  const stack = new Stack(new App(), "ExampleBackend");
   const kanbus = new KanbusApi(stack, "Kanbus", {
     environmentName: "production",
     archiveRetentionDays: 30,

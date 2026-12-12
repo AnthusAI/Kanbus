@@ -7,7 +7,7 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-dbc8da78-6948-412b-8521-dc47ba05110c",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
   "comments": [
@@ -32,10 +32,17 @@
       "text": "WIP triage 2026-10-17 (Ryan chose to park): blocked on acceptance only. Accounts activation is deployed through main. Remaining: authorized test memberships exist in production so populated account/member reads and isolation can be checked live. Close after that.",
       "created_at": "2026-10-17T06:31:07.893385709Z",
       "comment_type": "default"
+    },
+    {
+      "id": "9d3b0198-23a1-4e7a-9c40-4d620e665aee",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-dbc8da to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:39.070156694Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-15T17:57:02.887785Z",
-  "updated_at": "2026-10-17T06:31:08.118617835Z",
+  "updated_at": "2026-12-11T08:29:39.070449926Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

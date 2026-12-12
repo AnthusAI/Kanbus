@@ -12,15 +12,15 @@
   "dependencies": [
     {
       "target": "tskl-1i0",
-      "type": "blocks"
+      "type": "blocked-by"
     },
     {
       "target": "tskl-cih",
-      "type": "blocks"
+      "type": "blocked-by"
     },
     {
       "target": "tskl-20z",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [],

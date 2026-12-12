@@ -1,0 +1,30 @@
+{
+  "id": "kbs-01183008-de5d-4e17-a4c3-81ccd85dd088",
+  "title": "Fix legacy tskl records that fail kbs validate",
+  "description": "",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "f24d7823-cb31-46cf-96aa-13caaa2eb13d",
+      "author": "unknown",
+      "text": "Fixed: closed_at backfilled from updated_at, legacy dependency types mapped to blocked-by, dangling dependencies removed, task children changed to sub-task. kbs validate now exits 0.",
+      "created_at": "2026-12-11T05:14:28.894277568Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T23:06:41.746670186Z",
+  "updated_at": "2026-12-11T05:14:29.017942876Z",
+  "closed_at": "2026-12-11T05:14:28.953943693Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

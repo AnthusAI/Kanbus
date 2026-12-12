@@ -13,7 +13,7 @@
   "comments": [],
   "created_at": "2026-02-16T01:19:39.793171Z",
   "updated_at": "2026-02-18T05:40:37.705154Z",
-  "closed_at": null,
+  "closed_at": "2026-02-18T05:40:37.705154Z",
   "custom": {
     "beads_issue_type": "feature",
     "beads_owner": "agent@example.com"

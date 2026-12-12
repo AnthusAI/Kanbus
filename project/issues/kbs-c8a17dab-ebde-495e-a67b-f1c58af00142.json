@@ -3,7 +3,7 @@
   "title": "Implement create --project and new_issue_project routing for virtual projects",
   "description": "Found while removing the simulated virtual-project CLI (kbs-215bc6f0). Specs in features/issues/ (virtual-project creation feature, scenarios around lines 13, 19, 26, 40, 52) describe 'kanbus create --project <label>' and routing new issues by the new_issue_project config value, including an 'ask' mode that prompts. Neither runtime implements them: --project is rejected as an unexpected argument and new_issue_project is validated but never used. The scenarios are tagged @wip pointing at this ticket. Work: confirm with docs/ and the configuration reference that this behavior is wanted (if not, delete the scenarios instead and say so), then implement identically in Rust and Python and remove the @wip tags. Acceptance: the scenarios pass in both runtimes without @wip.",
   "type": "sub-task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,11 +12,43 @@
     "engineering-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "0ae97889-eff4-4d6b-b35d-e65468886550",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-eb1788 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:37.807397694Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "73ccd275-fae5-4494-8ba5-9106baef6cfe",
+      "author": "unknown",
+      "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:54.931195604Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "96b40afe-a50d-4263-b379-15f570454310",
+      "author": "home",
+      "text": "Kept open (checked 2026-12-12): the parent kbs-eb1788eb closed as done on 2026-10-25, but this was never in its acceptance. create has no --project option yet. features/issues/virtual_project_creation.feature still has four @wip @kbs-c8a17dab scenarios (lines 13, 20, 28, 43) for create --project and new_issue_project routing, so the spec still wants it.",
+      "created_at": "2026-12-12T18:11:52.502360Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "cedc02c3-f2c8-4e1d-bee5-df56805bca8e",
+      "author": "home",
+      "text": "Done in PR #589 (merged 2026-12-12), both runtimes: kanbus create --project <label> writes to the current or a virtual project (unknown label fails); without it new_issue_project decides (label, ask, or unset = current); --project overrides; --local without --project ignores new_issue_project. 'ask' prompts on a terminal; when not interactive (KANBUS_NON_INTERACTIVE=1, or no TTY without KANBUS_FORCE_INTERACTIVE=1) create exits 1 naming --project and the available labels, and writes nothing. The four scenarios run (no @wip) plus five new ones; all pass in Python and Rust.",
+      "created_at": "2026-12-12T20:54:09.517128Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-19T17:03:01.422526Z",
-  "updated_at": "2026-10-19T17:03:01.491968Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T20:54:10.094532Z",
+  "closed_at": "2026-12-12T20:54:09.948256Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

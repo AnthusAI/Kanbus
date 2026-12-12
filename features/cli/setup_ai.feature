@@ -74,3 +74,12 @@ Feature: Setup AI credentials
     Then the command should succeed
     And stdout should contain "ok"
     And stdout should contain "ai credentials: OPENAI_API_KEY not set"
+
+  Scenario: Non-interactive init without a provider key never blocks and keeps summaries enabled
+    Given an empty git repository
+    And the congregation env file is redirected to a temporary home
+    And OPENAI_API_KEY is absent from the process environment
+    When I run "kanbus init"
+    Then the command should succeed
+    And the file ".kanbus.yml" should contain "right_now:"
+    And the file ".kanbus.yml" should contain "enabled: true"

@@ -53,7 +53,7 @@ from kanbus.beads_write import (
 from kanbus.issue_display import format_issue_for_display
 from kanbus.models import IssueData, ProjectConfiguration
 from kanbus.coordination import LeaseState
-from kanbus.ids import format_issue_key
+from kanbus.ids import unambiguous_display_ids, format_issue_key
 from kanbus.issue_line import (
     compute_widths,
     format_empty_status_lines,
@@ -175,11 +175,13 @@ from kanbus.overlay import (
     install_overlay_hooks,
     reconcile_overlay_for_projects,
 )
+from kanbus.hook_trust import trust_repository_hooks, untrust_repository_hooks
 from kanbus.hooks import (
     HookEvent,
     HookExecutionError,
     HookPhase,
     list_hooks,
+    resolve_hook_configuration,
     run_lifecycle_hooks_with_context,
     serialize_issue,
     validate_hooks,
@@ -201,6 +203,7 @@ from kanbus.standup_command import (
     StandupCommandOptions,
     run_standup_command,
 )
+from kanbus.cli_help import KanbusGroup
 from kanbus.router_cli import router_group
 
 
@@ -315,11 +318,27 @@ DEP_USAGE = (
 )
 
 
-@click.group()
+@click.group(cls=KanbusGroup)
 @click.version_option(__version__, prog_name="kanbus")
-@click.option("--beads", "beads_mode", is_flag=True, default=False)
-@click.option("--no-guidance", is_flag=True, default=False)
-@click.option("--no-hooks", is_flag=True, default=False)
+@click.option(
+    "--beads",
+    "beads_mode",
+    is_flag=True,
+    default=False,
+    help="Read and write the legacy Beads issue store (.beads/issues.jsonl).",
+)
+@click.option(
+    "--no-guidance",
+    is_flag=True,
+    default=False,
+    help="Skip policy guidance for this command.",
+)
+@click.option(
+    "--no-hooks",
+    is_flag=True,
+    default=False,
+    help="Skip lifecycle hooks for this command.",
+)
 @click.pass_context
 def cli(
     context: click.Context, beads_mode: bool, no_guidance: bool, no_hooks: bool
@@ -330,14 +349,14 @@ def cli(
     Quick start:
       kbs list                           list all issues
       kbs create "Fix bug" --type bug    create an issue
-      kbs update <id> --status done      update an issue
+      kbs update <id> --status closed    update an issue
       kbs move <id> epic                 change issue type
       kbs comment <id> "Note"            add a comment
       kbs close <id>                     close an issue
 
     \b
     Issue types:  initiative > epic > story / task / bug > sub-task
-    Statuses:     open  in_progress  blocked  done  closed
+    Statuses:     backlog  open  in_progress  blocked  closed
     Priorities:   0=critical  1=high  2=medium(default)  3=low  4=trivial
     """
     context.call_on_close(finish_pending_realtime_publishes)
@@ -418,7 +437,12 @@ def setup() -> None:
 
 
 @setup.command("agents")
-@click.option("--force", is_flag=True, default=False)
+@click.option(
+    "--force",
+    is_flag=True,
+    default=False,
+    help="Overwrite the existing Kanbus section without prompting.",
+)
 def setup_agents(force: bool) -> None:
     """Ensure AGENTS.md contains Kanbus instructions.
 
@@ -652,17 +676,47 @@ def _print_credential_status(variable: str, not_set_hint: str) -> None:
         click.echo(not_set_hint)
 
 
-def _maybe_print_ai_credentials_hint(root: Path) -> None:
-    if resolve_api_key_source(root) is CredentialSource.NONE:
+LLM_PROVIDER_DISCLOSURE = (
+    "Kanbus sends issue text to your LLM provider to write summaries; "
+    "see docs/DATA_FLOW.md."
+)
+
+
+def _offer_llm_provider_setup(root: Path) -> None:
+    """Offer to store an LLM provider key right after `init`.
+
+    Non-interactive runs only print a one-line hint so scripts and CI never block.
+    """
+    if resolve_api_key_source(root) is not CredentialSource.NONE:
+        return
+    if not _terminal_is_interactive():
         click.echo(
             'Hint: no OPENAI_API_KEY found. Run "kanbus setup ai" to store one '
             "in ~/.kanbus.env.",
             err=True,
         )
+        return
+    click.echo(LLM_PROVIDER_DISCLOSURE, err=True)
+    if not click.confirm("Set up your LLM provider now?", default=True):
+        click.echo('Skipped. Run "kanbus setup ai" whenever you are ready.', err=True)
+        return
+    _store_congregation_value(
+        DEFAULT_API_KEY_VARIABLE,
+        None,
+        False,
+        no_value_message="no key provided",
+        empty_message="API key value is empty",
+    )
 
 
 @cli.command("init")
-@click.option("--local", "create_local", is_flag=True, default=False)
+@click.option(
+    "--local",
+    "create_local",
+    is_flag=True,
+    default=False,
+    help="Also create project-local/, a gitignored board for personal issues.",
+)
 def init(create_local: bool) -> None:
     """Initialize a Kanbus project in the current repository.
 
@@ -676,7 +730,7 @@ def init(create_local: bool) -> None:
     except InitializationError as error:
         raise click.ClickException(str(error)) from error
     _maybe_run_setup_agents(root)
-    _maybe_print_ai_credentials_hint(root)
+    _offer_llm_provider_setup(root)
 
 
 def _maybe_run_setup_agents(root: Path) -> None:
@@ -687,7 +741,12 @@ def _maybe_run_setup_agents(root: Path) -> None:
 
 
 @cli.command("repair")
-@click.option("--yes", is_flag=True, default=False)
+@click.option(
+    "--yes",
+    is_flag=True,
+    default=False,
+    help="Apply the repairs without asking for confirmation.",
+)
 def repair(yes: bool) -> None:
     """Repair a broken project structure."""
     root = Path.cwd()
@@ -756,7 +815,6 @@ def rekey(new_key: str, dry_run: bool) -> None:
         raise click.ClickException(str(error)) from error
 
     if not plan.issue_renames:
-        # Already rekeyed to this key - print message to stderr and succeed
         click.echo("Project is already rekeyed to this key", err=True)
         return
 
@@ -774,15 +832,86 @@ def rekey(new_key: str, dry_run: bool) -> None:
             click.echo(f"Rekeyed {old_id} -> {new_id}")
 
 
+def _resolve_create_project(
+    project_context: ProjectContext, explicit: str | None, local_issue: bool
+) -> str | None:
+    """Decide which project label `create` writes to.
+
+    An explicit ``--project`` always wins. ``--local`` without ``--project``
+    stays in the current project's local directory, so ``new_issue_project`` is
+    not consulted. Otherwise ``new_issue_project`` applies: a label routes to
+    that project and ``ask`` prompts for one. No value means the current project.
+
+    :param project_context: Project context built at command entry.
+    :param explicit: Value of ``--project``, if given.
+    :param local_issue: Whether ``--local`` was given.
+    :return: Project label, or None for the current project.
+    :raises click.ClickException: If ``ask`` cannot prompt or the answer is unknown.
+    """
+    if explicit is not None:
+        return explicit
+    if local_issue:
+        return None
+    configured = project_context.configuration.new_issue_project
+    if configured != "ask":
+        return configured
+    try:
+        labels = [project.label for project in project_context.labeled_projects()]
+    except ProjectMarkerError as error:
+        raise click.ClickException(str(error)) from error
+    available = ", ".join(labels)
+    if os.getenv("KANBUS_NON_INTERACTIVE") == "1" or not _terminal_is_interactive():
+        raise click.ClickException(
+            "new_issue_project is 'ask' but this session is not interactive. "
+            f"Re-run with --project <label> (available: {available})."
+        )
+    click.echo("Projects:", err=True)
+    for label in labels:
+        click.echo(f"  {label}", err=True)
+    try:
+        answer = click.prompt("Create the issue in which project", err=True)
+    except (click.Abort, EOFError) as error:
+        raise click.ClickException(
+            "no project selected. Re-run with --project <label> "
+            f"(available: {available})."
+        ) from error
+    answer = answer.strip()
+    if answer not in labels:
+        raise click.ClickException(
+            f"unknown project: {answer} (available: {available})"
+        )
+    return answer
+
+
 @cli.command("create")
 @click.argument("title", nargs=-1)
-@click.option("--type", "issue_type")
-@click.option("--priority", type=int)
-@click.option("--assignee")
-@click.option("--parent")
-@click.option("--label", "labels", multiple=True)
-@click.option("--description", default="")
-@click.option("--local", "local_issue", is_flag=True, default=False)
+@click.option(
+    "--type",
+    "issue_type",
+    help="Issue type, such as task, bug, story, epic or initiative.",
+)
+@click.option("--priority", type=int, help="Priority from 0 (critical) to 4 (trivial).")
+@click.option("--assignee", help="Person or agent the issue is assigned to.")
+@click.option("--parent", help="Identifier of the parent issue.")
+@click.option(
+    "--label", "labels", multiple=True, help="Label to add; repeat for several labels."
+)
+@click.option("--description", default="", help="Issue description text.")
+@click.option(
+    "--local",
+    "local_issue",
+    is_flag=True,
+    default=False,
+    help="Create the issue in project-local/ instead of the shared board.",
+)
+@click.option(
+    "--project",
+    "project_label",
+    help=(
+        "Project label to create the issue in: this project or a virtual project. "
+        "Overrides new_issue_project."
+    ),
+)
 @click.option("--id", "requested_id", help="Explicitly specify the issue ID")
 @click.option(
     "--focus",
@@ -791,11 +920,20 @@ def rekey(new_key: str, dry_run: bool) -> None:
     default=False,
     help="Deprecated. UI control commands are temporarily unavailable.",
 )
-@click.option("--no-validate", "no_validate", is_flag=True, default=False)
-@click.option("--agent-platform")
-@click.option("--agent-model")
-@click.option("--agent-name")
-@click.option("--agent-settings")
+@click.option(
+    "--no-validate",
+    "no_validate",
+    is_flag=True,
+    default=False,
+    help="Skip configuration validation for this write.",
+)
+@click.option(
+    "--agent-platform",
+    help="Platform of the agent creating the issue, such as Cursor or Claude Code.",
+)
+@click.option("--agent-model", help="Model the agent is running.")
+@click.option("--agent-name", help="Name of the agent session or bot.")
+@click.option("--agent-settings", help="Agent settings as a JSON object.")
 @click.option(
     "--no-agent-provenance",
     "no_agent_provenance",
@@ -803,9 +941,16 @@ def rekey(new_key: str, dry_run: bool) -> None:
     default=False,
     help="Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def create(
     context: click.Context,
+    as_json: bool,
     title: tuple[str, ...],
     issue_type: str | None,
     priority: int | None,
@@ -814,6 +959,7 @@ def create(
     labels: tuple[str, ...],
     description: str,
     local_issue: bool,
+    project_label: str | None,
     requested_id: str | None,
     focus_issue: bool,
     no_validate: bool,
@@ -848,6 +994,8 @@ def create(
     :type description: str
     :param local_issue: Whether to create the issue in project-local.
     :type local_issue: bool
+    :param project_label: Project label to create the issue in.
+    :type project_label: str | None
     """
     title_text = " ".join(title).strip()
     description_text = description.strip()
@@ -877,6 +1025,8 @@ def create(
         root = _resolve_beads_root(root)
         if local_issue:
             raise click.ClickException("beads mode does not support local issues")
+        if project_label is not None:
+            raise click.ClickException("beads mode does not support --project")
         _run_lifecycle_hooks_for_context(
             context,
             phase=HookPhase.BEFORE,
@@ -945,6 +1095,9 @@ def create(
     project_context = _project_context(context)
     if project_context is None:
         raise click.ClickException("project not initialized")
+    target_project = _resolve_create_project(
+        project_context, project_label, local_issue
+    )
     try:
         result = create_issue_with_context(
             project_context,
@@ -959,17 +1112,21 @@ def create(
             validate=not no_validate,
             requested_id=requested_id,
             agent=agent_metadata,
+            project=target_project,
         )
     except IssueCreationError as error:
         raise click.ClickException(str(error)) from error
 
-    click.echo(
-        format_issue_for_display(
-            result.issue,
-            configuration=result.configuration,
-            project_context=False,
+    if as_json:
+        click.echo(_issue_as_json(result.issue))
+    else:
+        click.echo(
+            format_issue_for_display(
+                result.issue,
+                configuration=result.configuration,
+                project_context=False,
+            )
         )
-    )
     if quality_result:
         emit_signals(quality_result, "description", issue_id=result.issue.identifier)
     emit_agent_provenance_warning(
@@ -990,7 +1147,7 @@ def create(
 
 @cli.command("show")
 @click.argument("identifier")
-@click.option("--json", "as_json", is_flag=True)
+@click.option("--json", "as_json", is_flag=True, help="Print the issue as JSON.")
 @click.option(
     "--raw", is_flag=True, help="Show raw issue data without summary interception"
 )
@@ -1100,24 +1257,60 @@ def show(context: click.Context, identifier: str, as_json: bool, raw: bool) -> N
 
 @cli.command("update")
 @click.argument("identifier")
-@click.option("--title")
-@click.option("--description")
-@click.option("--status")
-@click.option("--priority", type=int)
-@click.option("--assignee")
-@click.option("--parent")
-@click.option("--add-label", "add_labels", multiple=True)
-@click.option("--remove-label", "remove_labels", multiple=True)
-@click.option("--set-labels", "set_labels")
-@click.option("--claim", is_flag=True, default=False)
-@click.option("--no-validate", "no_validate", is_flag=True, default=False)
-@click.option("--agent-platform")
-@click.option("--agent-model")
-@click.option("--agent-name")
-@click.option("--agent-settings")
+@click.option("--title", help="New title.")
+@click.option("--description", help="New description.")
+@click.option(
+    "--status", help="New status key, such as open, in_progress, blocked or closed."
+)
+@click.option(
+    "--priority", type=int, help="New priority from 0 (critical) to 4 (trivial)."
+)
+@click.option("--assignee", help="New assignee.")
+@click.option("--parent", help="New parent issue identifier.")
+@click.option(
+    "--add-label",
+    "add_labels",
+    multiple=True,
+    help="Label to add; repeat for several labels.",
+)
+@click.option(
+    "--remove-label",
+    "remove_labels",
+    multiple=True,
+    help="Label to remove; repeat for several labels.",
+)
+@click.option(
+    "--set-labels",
+    "set_labels",
+    help="Replace all labels with this comma-separated list.",
+)
+@click.option(
+    "--claim",
+    is_flag=True,
+    default=False,
+    help="Assign the issue to you and move it to in_progress.",
+)
+@click.option(
+    "--no-validate",
+    "no_validate",
+    is_flag=True,
+    default=False,
+    help="Skip configuration validation for this write.",
+)
+@click.option("--agent-platform", help="Platform of the agent making the change.")
+@click.option("--agent-model", help="Model the agent is running.")
+@click.option("--agent-name", help="Name of the agent session or bot.")
+@click.option("--agent-settings", help="Agent settings as a JSON object.")
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def update(
     context: click.Context,
+    as_json: bool,
     identifier: str,
     title: str | None,
     description: str | None,
@@ -1174,7 +1367,6 @@ def update(
         except ContentValidationError as error:
             raise click.ClickException(str(error)) from error
 
-    # Parse set_labels if provided
     parsed_set_labels = None
     if set_labels:
         parsed_set_labels = [label.strip() for label in set_labels.split(",")]
@@ -1320,7 +1512,10 @@ def update(
             raise click.ClickException(str(error)) from error
         updated_issue = load_beads_issue(root, identifier)
         formatted_identifier = format_issue_key(identifier, project_context=False)
-        click.echo(f"Updated {formatted_identifier}")
+        if as_json:
+            click.echo(_issue_as_json(updated_issue))
+        else:
+            click.echo(f"Updated {formatted_identifier}")
         if update_quality_result:
             emit_signals(
                 update_quality_result,
@@ -1341,7 +1536,6 @@ def update(
         )
         return
 
-    # Regular Kanbus mode
     project_context = _project_context(context)
     before_issue_snapshot: IssueData | None = None
     try:
@@ -1396,7 +1590,9 @@ def update(
 
     updated_issue = update_result.issue
     formatted_identifier = format_issue_key(identifier, project_context=False)
-    if update_result.changed:
+    if as_json:
+        click.echo(_issue_as_json(updated_issue))
+    elif update_result.changed:
         click.echo(f"Updated {formatted_identifier}")
     else:
         click.echo(f"No changes for {formatted_identifier}")
@@ -1424,12 +1620,29 @@ def bulk() -> None:
 
 
 @bulk.command("update")
-@click.option("--id", "ids", multiple=True)
-@click.option("--where-type", "where_type")
-@click.option("--where-status", "where_status")
-@click.option("--set-status", "set_status")
-@click.option("--set-assignee", "set_assignee")
-@click.option("--no-validate", "no_validate", is_flag=True, default=False)
+@click.option(
+    "--id",
+    "ids",
+    multiple=True,
+    help="Identifier of an issue to update; repeat for several issues.",
+)
+@click.option("--where-type", "where_type", help="Update every issue of this type.")
+@click.option(
+    "--where-status", "where_status", help="Update every issue with this status."
+)
+@click.option(
+    "--set-status", "set_status", help="Status to set on each matching issue."
+)
+@click.option(
+    "--set-assignee", "set_assignee", help="Assignee to set on each matching issue."
+)
+@click.option(
+    "--no-validate",
+    "no_validate",
+    is_flag=True,
+    default=False,
+    help="Skip configuration validation for these writes.",
+)
 @click.pass_context
 def bulk_update(
     context: click.Context,
@@ -1555,8 +1768,16 @@ def bulk_update(
 @cli.command("close")
 @click.argument("identifier")
 @click.option("--comment", "comment_text", help="Add a comment before closing.")
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
-def close(context: click.Context, identifier: str, comment_text: Optional[str]) -> None:
+def close(
+    context: click.Context, as_json: bool, identifier: str, comment_text: Optional[str]
+) -> None:
     """Close an issue.
 
     :param identifier: Issue identifier.
@@ -1678,7 +1899,10 @@ def close(context: click.Context, identifier: str, comment_text: Optional[str]) 
     except (IssueCloseError, BeadsWriteError, MigrationError) as error:
         raise click.ClickException(str(error)) from error
     formatted_identifier = format_issue_key(identifier, project_context=False)
-    click.echo(f"Closed {formatted_identifier}")
+    if as_json:
+        click.echo(_issue_as_json(issue))
+    else:
+        click.echo(f"Closed {formatted_identifier}")
     _run_lifecycle_hooks_for_context(
         context,
         phase=HookPhase.AFTER,
@@ -1716,8 +1940,14 @@ def commit() -> None:
 @cli.command("move")
 @click.argument("identifier")
 @click.argument("issue_type")
-@click.option("--status")
-@click.option("--no-validate", "no_validate", is_flag=True, default=False)
+@click.option("--status", help="Also set this status after the move.")
+@click.option(
+    "--no-validate",
+    "no_validate",
+    is_flag=True,
+    default=False,
+    help="Skip configuration validation for this write.",
+)
 @click.pass_context
 def move(
     context: click.Context,
@@ -1780,8 +2010,19 @@ def move(
 
 @cli.command("delete")
 @click.argument("identifier")
-@click.option("--yes", "yes_flag", is_flag=True, default=False)
-@click.option("--recursive", is_flag=True, default=False)
+@click.option(
+    "--yes",
+    "yes_flag",
+    is_flag=True,
+    default=False,
+    help="Delete without asking for confirmation.",
+)
+@click.option(
+    "--recursive",
+    is_flag=True,
+    default=False,
+    help="Also delete the issue's descendants.",
+)
 @click.pass_context
 def delete(
     context: click.Context, identifier: str, yes_flag: bool, recursive: bool
@@ -2112,12 +2353,23 @@ def _update_issue_comment(
 
 @cli.command("comment")
 @click.argument("tokens", nargs=-1)
-@click.option("--body-file", type=click.File("r"), default=None)
-@click.option("--no-validate", "no_validate", is_flag=True, default=False)
-@click.option("--agent-platform")
-@click.option("--agent-model")
-@click.option("--agent-name")
-@click.option("--agent-settings")
+@click.option(
+    "--body-file",
+    type=click.File("r"),
+    default=None,
+    help="Read the comment text from a file; use - for standard input.",
+)
+@click.option(
+    "--no-validate",
+    "no_validate",
+    is_flag=True,
+    default=False,
+    help="Skip configuration validation for this write.",
+)
+@click.option("--agent-platform", help="Platform of the agent writing the comment.")
+@click.option("--agent-model", help="Model the agent is running.")
+@click.option("--agent-name", help="Name of the agent session or bot.")
+@click.option("--agent-settings", help="Agent settings as a JSON object.")
 @click.option(
     "--no-agent-provenance",
     "no_agent_provenance",
@@ -2125,9 +2377,16 @@ def _update_issue_comment(
     default=False,
     help="Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def comment(
     context: click.Context,
+    as_json: bool,
     tokens: tuple[str, ...],
     body_file: Optional[click.File],
     no_validate: bool = False,
@@ -2174,7 +2433,6 @@ def comment(
     if beads_mode:
         reject_agent_metadata_in_beads_mode(agent_metadata is not None)
 
-    # Handle body-file input
     comment_text = text or ""
     if body_file is not None:
         comment_text = body_file.read()
@@ -2239,7 +2497,11 @@ def comment(
                 comment_id=result_comment.comment.id,
                 silenced=no_agent_provenance,
             )
-            if result_comment.comment.agent is not None:
+            if as_json:
+                click.echo(
+                    json.dumps(_json_ready_comment(result_comment.comment), indent=2)
+                )
+            elif result_comment.comment.agent is not None:
                 click.echo(
                     f"Agent: {format_agent_display_line(result_comment.comment.agent)}"
                 )
@@ -2274,16 +2536,26 @@ def comment(
 
 
 @cli.command("list")
-@click.option("--status")
-@click.option("--type", "issue_type")
-@click.option("--assignee")
-@click.option("--label")
-@click.option("--parent")
-@click.option("--sort")
-@click.option("--search")
+@click.option("--status", help="Only issues with this status.")
+@click.option("--type", "issue_type", help="Only issues of this type.")
+@click.option("--assignee", help="Only issues assigned to this person.")
+@click.option("--label", help="Only issues with this label.")
+@click.option("--parent", help="Only children of this issue.")
+@click.option("--sort", help="Sort by priority.")
+@click.option("--search", help="Only issues whose text matches this search.")
 @click.option("--project", "projects", multiple=True, help="Filter by project label.")
-@click.option("--no-local", is_flag=True, default=False)
-@click.option("--local-only", is_flag=True, default=False)
+@click.option(
+    "--no-local",
+    is_flag=True,
+    default=False,
+    help="Leave out issues from project-local/.",
+)
+@click.option(
+    "--local-only",
+    is_flag=True,
+    default=False,
+    help="Show only issues from project-local/.",
+)
 @click.option(
     "--limit",
     type=int,
@@ -2311,9 +2583,16 @@ def comment(
     default=False,
     help="Show full issue keys even in single-project context.",
 )
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
 @click.pass_context
 def list_command(
     context: click.Context,
+    as_json: bool,
     status: str | None,
     issue_type: str | None,
     assignee: str | None,
@@ -2418,19 +2697,29 @@ def list_command(
         if beads_mode or full_ids
         else not any(issue.custom.get("project_path") for issue in issues)
     )
-    widths = (
-        None if porcelain else compute_widths(issues, project_context=project_context)
-    )
-    for issue in issues:
-        line = format_issue_line(
-            issue,
-            porcelain=porcelain,
-            widths=widths,
-            project_context=project_context,
-            configuration=configuration,
+    if as_json:
+        click.echo(
+            json.dumps(
+                [_json_ready_issue(issue) for issue in issues],
+                indent=2,
+            )
         )
-        click.echo(line)
-    if not porcelain and configuration is not None:
+    with unambiguous_display_ids(issue.identifier for issue in issues):
+        widths = (
+            None
+            if porcelain
+            else compute_widths(issues, project_context=project_context)
+        )
+        for issue in [] if as_json else issues:
+            line = format_issue_line(
+                issue,
+                porcelain=porcelain,
+                widths=widths,
+                project_context=project_context,
+                configuration=configuration,
+            )
+            click.echo(line)
+    if not as_json and not porcelain and configuration is not None:
         for empty_line in format_empty_status_lines(issues, configuration, issue_type):
             click.echo(empty_line)
     _run_lifecycle_hooks_for_context(
@@ -2453,6 +2742,38 @@ def list_command(
         root=root,
         beads_mode=beads_mode,
     )
+
+
+RUNTIME_ONLY_CUSTOM_KEYS = ("project_label", "source")
+
+
+def _json_ready_comment(comment: object) -> dict[str, object]:
+    """Serialize a comment, omitting the optional fields the Rust CLI omits."""
+    payload = comment.model_dump(by_alias=True, mode="json")
+    if not payload.get("data"):
+        payload.pop("data", None)
+    if payload.get("agent") is None:
+        payload.pop("agent", None)
+    return payload
+
+
+def _json_ready_issue(issue: IssueData) -> dict[str, object]:
+    """Serialize an issue without runtime-only listing annotations."""
+    payload = issue.model_dump(by_alias=True, mode="json")
+    for optional_key in ("agent", "agent_assignment"):
+        if payload.get(optional_key) is None:
+            payload.pop(optional_key, None)
+    custom = payload.get("custom")
+    if isinstance(custom, dict):
+        for key in RUNTIME_ONLY_CUSTOM_KEYS:
+            custom.pop(key, None)
+    payload["comments"] = [_json_ready_comment(comment) for comment in issue.comments]
+    return payload
+
+
+def _issue_as_json(issue: IssueData) -> str:
+    """Render an issue as machine-readable JSON."""
+    return json.dumps(_json_ready_issue(issue), indent=2)
 
 
 def _issue_sort_timestamp(issue: IssueData) -> float:
@@ -2515,7 +2836,7 @@ def hooks_list_command() -> None:
         click.echo(
             f"[{row['source']}] {row['phase']} {row['event']} {row['id']}\n"
             f"  command: {row['command']}\n"
-            f"  blocking: {row['blocking']} timeout_ms: {timeout}"
+            f"  blocking: {str(row['blocking']).lower()} timeout_ms: {timeout}"
         )
 
 
@@ -2531,6 +2852,24 @@ def hooks_validate_command() -> None:
     click.echo("Hook configuration is valid.")
 
 
+@hooks_group.command("trust")
+def hooks_trust_command() -> None:
+    """Approve the hooks this repository defines so they may run on this machine."""
+    configuration, repository_root = resolve_hook_configuration(Path.cwd())
+    trust_repository_hooks(repository_root, configuration)
+    click.echo(f"Hooks are now trusted for {repository_root}.")
+
+
+@hooks_group.command("untrust")
+def hooks_untrust_command() -> None:
+    """Withdraw approval of this repository's hooks."""
+    _, repository_root = resolve_hook_configuration(Path.cwd())
+    if untrust_repository_hooks(repository_root):
+        click.echo(f"Hooks are no longer trusted for {repository_root}.")
+    else:
+        click.echo(f"Hooks were not trusted for {repository_root}.")
+
+
 @cli.group("wiki")
 def wiki() -> None:
     """Manage wiki pages."""
@@ -2538,8 +2877,10 @@ def wiki() -> None:
 
 @wiki.command("render")
 @click.argument("page")
-@click.option("--json", "as_json", is_flag=True)
-@click.option("--html", "as_html", is_flag=True)
+@click.option(
+    "--json", "as_json", is_flag=True, help="Print the rendered page as JSON."
+)
+@click.option("--html", "as_html", is_flag=True, help="Render the page as HTML.")
 def render_wiki(page: str, as_json: bool, as_html: bool) -> None:
     """Render a wiki page.
 
@@ -2597,7 +2938,7 @@ def show_wiki(page: str) -> None:
 
 
 @wiki.command("list")
-@click.option("--json", "as_json", is_flag=True)
+@click.option("--json", "as_json", is_flag=True, help="Print the page list as JSON.")
 @click.option(
     "--limit",
     type=int,
@@ -2628,7 +2969,7 @@ def wiki_list(as_json: bool, limit: int) -> None:
 
 @wiki.command("search")
 @click.argument("query")
-@click.option("--json", "as_json", is_flag=True)
+@click.option("--json", "as_json", is_flag=True, help="Print the matches as JSON.")
 @click.option(
     "--limit",
     type=int,
@@ -2731,8 +3072,10 @@ def edit_view_cmd(path: str, view_range: tuple[int, int] | None) -> None:
 
 @edit_group.command("str-replace")
 @click.argument("path", type=click.Path())
-@click.option("--old-str", required=True)
-@click.option("--new-str", required=True)
+@click.option(
+    "--old-str", required=True, help="Exact text to replace; it must occur once."
+)
+@click.option("--new-str", required=True, help="Replacement text.")
 def edit_str_replace_cmd(path: str, old_str: str, new_str: str) -> None:
     """Replace exact text in file (must match exactly one location)."""
     root = Path.cwd()
@@ -2746,7 +3089,7 @@ def edit_str_replace_cmd(path: str, old_str: str, new_str: str) -> None:
 
 @edit_group.command("create")
 @click.argument("path", type=click.Path())
-@click.option("--file-text", required=True)
+@click.option("--file-text", required=True, help="Content of the new file.")
 def edit_create_cmd(path: str, file_text: str) -> None:
     """Create a new file with the given content."""
     root = Path.cwd()
@@ -2760,8 +3103,10 @@ def edit_create_cmd(path: str, file_text: str) -> None:
 
 @edit_group.command("insert")
 @click.argument("path", type=click.Path())
-@click.option("--insert-line", type=int, required=True)
-@click.option("--insert-text", required=True)
+@click.option(
+    "--insert-line", type=int, required=True, help="Line number after which to insert."
+)
+@click.option("--insert-text", required=True, help="Text to insert.")
 def edit_insert_cmd(path: str, insert_line: int, insert_text: str) -> None:
     """Insert text after the given line number (0 = beginning)."""
     root = Path.cwd()
@@ -3165,7 +3510,7 @@ def console_screenshot(
     click.echo(str(path))
 
 
-@console.command("focus")
+@console.command("focus", deprecated=True)
 @click.argument("identifier")
 @click.option("--comment", default=None, help="Comment ID to scroll to.")
 def console_focus(identifier: str, comment: Optional[str]) -> None:
@@ -3173,20 +3518,20 @@ def console_focus(identifier: str, comment: Optional[str]) -> None:
     raise _deprecated_console_control("focus")
 
 
-@console.command("unfocus")
+@console.command("unfocus", deprecated=True)
 def console_unfocus() -> None:
     """Clear the current focus filter in the console."""
     raise _deprecated_console_control("unfocus")
 
 
-@console.command("view")
+@console.command("view", deprecated=True)
 @click.argument("mode", type=click.Choice(["initiatives", "epics", "issues"]))
 def console_view(mode: str) -> None:
     """Switch the console to a different view mode."""
     raise _deprecated_console_control("view")
 
 
-@console.command("search")
+@console.command("search", deprecated=True)
 @click.argument("query", required=False, default=None)
 @click.option("--clear", is_flag=True, help="Clear the active search query.")
 def console_search(query: Optional[str], clear: bool) -> None:
@@ -3194,37 +3539,37 @@ def console_search(query: Optional[str], clear: bool) -> None:
     raise _deprecated_console_control("search")
 
 
-@console.command("maximize")
+@console.command("maximize", deprecated=True)
 def console_maximize() -> None:
     """Deprecated console command."""
     raise _deprecated_console_control("maximize")
 
 
-@console.command("restore")
+@console.command("restore", deprecated=True)
 def console_restore() -> None:
     """Deprecated console command."""
     raise _deprecated_console_control("restore")
 
 
-@console.command("close-detail")
+@console.command("close-detail", deprecated=True)
 def console_close_detail() -> None:
     """Deprecated console command."""
     raise _deprecated_console_control("close-detail")
 
 
-@console.command("toggle-settings")
+@console.command("toggle-settings", deprecated=True)
 def console_toggle_settings() -> None:
     """Deprecated console command."""
     raise _deprecated_console_control("toggle-settings")
 
 
-@console.command("reload")
+@console.command("reload", deprecated=True)
 def console_reload() -> None:
     """Deprecated console command."""
     raise _deprecated_console_control("reload")
 
 
-@console.command("set-setting")
+@console.command("set-setting", deprecated=True)
 @click.argument("key")
 @click.argument("value")
 def console_set_setting(key: str, value: str) -> None:
@@ -3233,7 +3578,7 @@ def console_set_setting(key: str, value: str) -> None:
     raise _deprecated_console_control("set-setting")
 
 
-@console.command("collapse")
+@console.command("collapse", deprecated=True)
 @click.argument("column")
 def console_collapse(column: str) -> None:
     """Deprecated console command."""
@@ -3241,7 +3586,7 @@ def console_collapse(column: str) -> None:
     raise _deprecated_console_control("collapse")
 
 
-@console.command("collapse-column")
+@console.command("collapse-column", deprecated=True)
 @click.argument("column")
 def console_collapse_column(column: str) -> None:
     """Deprecated console command."""
@@ -3249,7 +3594,7 @@ def console_collapse_column(column: str) -> None:
     raise _deprecated_console_control("collapse-column")
 
 
-@console.command("expand")
+@console.command("expand", deprecated=True)
 @click.argument("column")
 def console_expand(column: str) -> None:
     """Deprecated console command."""
@@ -3257,7 +3602,7 @@ def console_expand(column: str) -> None:
     raise _deprecated_console_control("expand")
 
 
-@console.command("expand-column")
+@console.command("expand-column", deprecated=True)
 @click.argument("column")
 def console_expand_column(column: str) -> None:
     """Deprecated console command."""
@@ -3265,7 +3610,7 @@ def console_expand_column(column: str) -> None:
     raise _deprecated_console_control("expand-column")
 
 
-@console.command("select")
+@console.command("select", deprecated=True)
 @click.argument("identifier")
 def console_select(identifier: str) -> None:
     """Deprecated console command."""
@@ -3328,13 +3673,24 @@ def console_get_search() -> None:
 
 
 @cli.command("validate")
-def validate() -> None:
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print machine-readable JSON instead of text.",
+)
+def validate(as_json: bool) -> None:
     """Validate project integrity."""
     root = Path.cwd()
     try:
         validate_project(root)
     except ProjectValidationError as error:
+        if as_json:
+            click.echo(json.dumps({"valid": False, "errors": [str(error)]}))
+            raise SystemExit(1) from error
         raise click.ClickException(str(error)) from error
+    if as_json:
+        click.echo(json.dumps({"valid": True, "errors": []}))
 
 
 @cli.command("stats")
@@ -3375,7 +3731,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
     # Check if this is a tree command - handle it separately since it needs options
     if args[0] == "tree":
-        # Redirect to separate tree implementation
         if len(args) < 2:
             raise click.ClickException("tree requires an identifier")
 
@@ -3386,7 +3741,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
         if not tree_identifier:
             raise click.ClickException("tree requires an identifier")
 
-        # Simple option parsing
         depth = None
         output_format = "text"
         i = 1
@@ -3417,7 +3771,6 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
     identifier = args[0]
 
-    # Check if this is a remove operation
     if len(args) > 1 and args[1] == "remove":
         if len(args) < 4:
             raise click.ClickException("dependency target is required")
@@ -3515,8 +3868,18 @@ def dep(context: click.Context, args: tuple[str, ...]) -> None:
 
 
 @cli.command("ready")
-@click.option("--no-local", is_flag=True, default=False)
-@click.option("--local-only", is_flag=True, default=False)
+@click.option(
+    "--no-local",
+    is_flag=True,
+    default=False,
+    help="Leave out issues from project-local/.",
+)
+@click.option(
+    "--local-only",
+    is_flag=True,
+    default=False,
+    help="Show only issues from project-local/.",
+)
 @click.pass_context
 def ready(context: click.Context, no_local: bool, local_only: bool) -> None:
     """List issues that are ready (not blocked)."""
@@ -3562,16 +3925,49 @@ def ready(context: click.Context, no_local: bool, local_only: bool) -> None:
 
 @cli.command("now")
 @click.argument("issue_ids", nargs=-1)
-@click.option("--limit", default=None, type=int)
-@click.option("--all", "show_all", is_flag=True, default=False)
-@click.option("--list", "as_list", is_flag=True, default=False)
-@click.option("--no-recursive", is_flag=True, default=False)
-@click.option("--expanded", is_flag=True, default=False)
-@click.option("--collapsed", is_flag=True, default=False)
-@click.option("--raw", is_flag=True, default=False)
-@click.option("--yaml", "as_yaml", is_flag=True, default=False)
-@click.option("--json", "as_json", is_flag=True, default=False)
-@click.option("--text", "as_text", is_flag=True, default=False)
+@click.option(
+    "--limit",
+    default=None,
+    type=int,
+    help="Show only this many of the most recently updated issues.",
+)
+@click.option(
+    "--all",
+    "show_all",
+    is_flag=True,
+    default=False,
+    help="Show every issue as a YAML tree.",
+)
+@click.option(
+    "--list",
+    "as_list",
+    is_flag=True,
+    default=False,
+    help="Print a reverse-chronological YAML list instead of the tree.",
+)
+@click.option(
+    "--no-recursive", is_flag=True, default=False, help="Do not include descendants."
+)
+@click.option(
+    "--expanded",
+    is_flag=True,
+    default=False,
+    help="Show tree nodes with expanded markers.",
+)
+@click.option(
+    "--collapsed",
+    is_flag=True,
+    default=False,
+    help="Show tree nodes with collapsed markers.",
+)
+@click.option(
+    "--raw", is_flag=True, default=False, help="Show titles only, without summaries."
+)
+@click.option("--yaml", "as_yaml", is_flag=True, default=False, help="Print YAML.")
+@click.option("--json", "as_json", is_flag=True, default=False, help="Print JSON.")
+@click.option(
+    "--text", "as_text", is_flag=True, default=False, help="Print plain text."
+)
 @click.option(
     "--status",
     default=None,
@@ -3663,10 +4059,24 @@ def right_now_command(
     default=None,
     help="Rolling lookback duration (for example 24h or 1d).",
 )
-@click.option("--skip-weekends", is_flag=True, default=False)
-@click.option("--no-skip-weekends", is_flag=True, default=False)
-@click.option("--json", "as_json", is_flag=True, default=False)
-@click.option("--no-recursive", is_flag=True, default=False)
+@click.option(
+    "--skip-weekends",
+    is_flag=True,
+    default=False,
+    help="Skip weekends when computing the reporting window.",
+)
+@click.option(
+    "--no-skip-weekends",
+    is_flag=True,
+    default=False,
+    help="Include weekends when computing the reporting window.",
+)
+@click.option(
+    "--json", "as_json", is_flag=True, default=False, help="Print the standup as JSON."
+)
+@click.option(
+    "--no-recursive", is_flag=True, default=False, help="Do not include descendants."
+)
 @click.option(
     "--rollup",
     default=None,
@@ -3816,7 +4226,12 @@ def gossip() -> None:
 
 
 @gossip.command("broker")
-@click.option("--socket", "socket_path", type=click.Path(path_type=Path))
+@click.option(
+    "--socket",
+    "socket_path",
+    type=click.Path(path_type=Path),
+    help="Path of the Unix socket to listen on.",
+)
 def gossip_broker(socket_path: Optional[Path]) -> None:
     """Run a local UDS gossip broker."""
     root = Path.cwd()
@@ -3827,11 +4242,21 @@ def gossip_broker(socket_path: Optional[Path]) -> None:
 
 
 @gossip.command("watch")
-@click.option("--project", "project_label", default=None)
-@click.option("--transport", default=None)
-@click.option("--broker", default=None)
-@click.option("--autostart/--no-autostart", default=None)
-@click.option("--keepalive/--no-keepalive", default=None)
+@click.option(
+    "--project", "project_label", default=None, help="Project label to watch."
+)
+@click.option("--transport", default=None, help="Realtime transport, such as mqtt.")
+@click.option("--broker", default=None, help="Broker URL, such as mqtt://host:1883.")
+@click.option(
+    "--autostart/--no-autostart",
+    default=None,
+    help="Whether to start a local broker automatically.",
+)
+@click.option(
+    "--keepalive/--no-keepalive",
+    default=None,
+    help="Whether to keep the connection alive between events.",
+)
 @click.option(
     "--print/--no-print",
     "print_envelopes",
@@ -3868,8 +4293,12 @@ def overlay() -> None:
 
 
 @overlay.command("gc")
-@click.option("--project", "project_label", default=None)
-@click.option("--all", "all_projects", is_flag=True, default=False)
+@click.option(
+    "--project", "project_label", default=None, help="Project label to clean."
+)
+@click.option(
+    "--all", "all_projects", is_flag=True, default=False, help="Clean every project."
+)
 def overlay_gc(project_label: Optional[str], all_projects: bool) -> None:
     """Sweep overlay cache entries."""
     root = Path.cwd()
@@ -3881,10 +4310,29 @@ def overlay_gc(project_label: Optional[str], all_projects: bool) -> None:
 
 
 @overlay.command("reconcile")
-@click.option("--project", "project_label", default=None)
-@click.option("--all", "all_projects", is_flag=True, default=False)
-@click.option("--prune", is_flag=True, default=False)
-@click.option("--dry-run", "dry_run", is_flag=True, default=False)
+@click.option(
+    "--project", "project_label", default=None, help="Project label to reconcile."
+)
+@click.option(
+    "--all",
+    "all_projects",
+    is_flag=True,
+    default=False,
+    help="Reconcile every project.",
+)
+@click.option(
+    "--prune",
+    is_flag=True,
+    default=False,
+    help="Remove overlay entries that no longer match a file.",
+)
+@click.option(
+    "--dry-run",
+    "dry_run",
+    is_flag=True,
+    default=False,
+    help="Report what would change without changing it.",
+)
 def overlay_reconcile(
     project_label: Optional[str],
     all_projects: bool,
@@ -4339,7 +4787,7 @@ def cost(context: click.Context, days: int | None) -> None:
     click.echo(build_llm_cost_report(Path.cwd(), days))
 
 
-@click.group()
+@click.group(cls=KanbusGroup)
 def lifecycle() -> None:
     """Issue lifecycle management commands."""
     pass

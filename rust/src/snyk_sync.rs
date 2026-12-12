@@ -23,12 +23,6 @@ use crate::issue_files::{
 };
 use crate::models::{IssueData, SnykConfiguration};
 
-/*
-TODO(Epic 4): Route Snyk sync issue writes through persist_issue_mutation.
-Sync creates and updates many issues in one pull without per-issue events;
-routing requires sync-specific mutation handling without breaking sync specs.
-*/
-
 fn snyk_api_base() -> String {
     std::env::var("KANBUS_SNYK_API_BASE").unwrap_or_else(|_| "https://api.snyk.io".to_string())
 }
@@ -84,37 +78,15 @@ pub fn pull_from_snyk(
 
     let min_priority = severity_to_priority(&snyk_config.min_severity);
 
-    // Resolve repo filter: use config value or auto-detect from git remote
     let repo_filter = snyk_config
         .repo
         .clone()
         .or_else(|| detect_repo_from_git(root));
 
-    // Fetch projects map: project_id → target_file name (filtered to this repo)
     let project_map = fetch_snyk_projects(&snyk_config.org_id, &token, repo_filter.as_deref())?;
 
-    // Fetch all vulnerabilities
     let issue_types = ["package_vulnerability", "code"];
     let vulns = fetch_all_snyk_issues(&snyk_config.org_id, &token, min_priority, &issue_types)?;
-
-    if std::env::var("KANBUS_SNYK_DEBUG").ok().as_deref() == Some("1") {
-        println!(
-            "debug: repo_filter={:?} projects={} issues={}",
-            repo_filter,
-            project_map.len(),
-            vulns.len()
-        );
-        if let Some((id, target)) = project_map.iter().next() {
-            println!("debug: sample_project_id={} target_file={}", id, target);
-        }
-        if let Some(issue) = vulns.first() {
-            let scan_id = issue["relationships"]["scan_item"]["data"]["id"]
-                .as_str()
-                .unwrap_or("");
-            let key = issue["attributes"]["key"].as_str().unwrap_or("");
-            println!("debug: sample_issue_key={} scan_item_id={}", key, scan_id);
-        }
-    }
 
     // Fetch enrichment data (fixedIn, description, cvssScore, etc.) from v1 API
     // per-project, keyed by snyk_key → enrichment map
@@ -124,14 +96,11 @@ pub fn pull_from_snyk(
         project_map.keys().cloned().collect(),
     )?;
 
-    // Resolve or auto-create the parent epic(s) after we know which categories exist.
     let mut all_existing = list_issue_identifiers(&issues_dir)?;
 
-    // Build indexes for idempotency
     let snyk_key_index = build_snyk_key_index(&all_existing, &issues_dir);
     let file_task_index = build_file_task_index(&all_existing, &issues_dir);
 
-    // Group vulnerabilities by target_file, deduplicating by (project_id, key).
     let mut file_to_vulns: BTreeMap<(String, String), Vec<&Value>> = BTreeMap::new();
     let mut has_code = false;
     let mut has_dependency = false;
@@ -205,7 +174,6 @@ pub fn pull_from_snyk(
             .cloned()
             .or_else(|| epic_ids.get("dependency").cloned())
             .unwrap_or_else(|| epic_ids.values().next().cloned().unwrap_or_default());
-        // Highest priority (lowest number) among this file's vulnerabilities
         let file_priority = file_vulns
             .iter()
             .map(|v| {
@@ -217,7 +185,6 @@ pub fn pull_from_snyk(
             .min()
             .unwrap_or(3);
 
-        // Resolve or create a task for this file
         let task_id = resolve_file_task(
             &issues_dir,
             project_key,
@@ -232,7 +199,6 @@ pub fn pull_from_snyk(
             &mut all_existing,
         )?;
 
-        // Create/update sub-tasks for each vulnerability in this file
         for vuln in file_vulns {
             let snyk_key = vuln_key(vuln);
 
@@ -258,7 +224,6 @@ pub fn pull_from_snyk(
                 map_snyk_to_kanbus(vuln, &Some(task_id.clone()), v1_data, target_file, root)?;
             issue.identifier = kanbus_id.clone();
 
-            // Preserve created_at for updates
             let issue_path = issue_path_for_identifier(&issues_dir, &kanbus_id);
             if action == "updated" {
                 if let Ok(existing) = read_issue_from_file(&issue_path) {
@@ -715,7 +680,7 @@ fn resolve_file_task(
 }
 
 /// Detect the GitHub repo slug from git remote origin URL.
-/// Returns e.g. "AnthusAI/Primus" from "https://github.com/AnthusAI/Primus.git".
+/// Returns e.g. "acme/widgets" from "https://github.com/acme/widgets.git".
 fn detect_repo_from_git(root: &Path) -> Option<String> {
     let output = std::process::Command::new("git")
         .args(["remote", "get-url", "origin"])
@@ -792,18 +757,9 @@ fn fetch_snyk_projects(
             for project in data {
                 let id = project["id"].as_str().unwrap_or("").to_string();
                 let name = project["attributes"]["name"].as_str().unwrap_or("");
-                // Filter by repo if specified
                 if let Some(ref p) = prefix {
                     let repo = p.trim_end_matches(':');
                     let matches_repo = name == repo || name.starts_with(p.as_str());
-                    if std::env::var("KANBUS_SNYK_DEBUG").ok().as_deref() == Some("1")
-                        && (name.starts_with(repo) || name == repo)
-                    {
-                        println!(
-                            "debug: project name={:?} repo={:?} matches={}",
-                            name, repo, matches_repo
-                        );
-                    }
                     if !matches_repo {
                         continue;
                     }
@@ -814,14 +770,6 @@ fn fetch_snyk_projects(
                     .or_else(|| project["attributes"]["name"].as_str())
                     .unwrap_or("")
                     .to_string();
-                if std::env::var("KANBUS_SNYK_DEBUG").ok().as_deref() == Some("1")
-                    && repo_filter == Some(name)
-                {
-                    println!(
-                        "debug: base_project id='{}' target_file='{}'",
-                        id, target_file
-                    );
-                }
                 if !id.is_empty() && !target_file.is_empty() {
                     map.insert(id, target_file);
                 }
@@ -861,7 +809,6 @@ fn fetch_v1_enrichment(
             .map_err(|e| KanbusError::IssueOperation(format!("Snyk v1 request failed: {e}")))?;
 
         if !response.status().is_success() {
-            // Non-fatal: skip this project if v1 call fails
             continue;
         }
 
@@ -1260,7 +1207,6 @@ fn map_snyk_to_kanbus(
             .as_str()
             .unwrap_or("");
 
-        // Prefer v1 human-readable title over key
         let vuln_title = v1
             .and_then(|v| v["issueData"]["title"].as_str())
             .unwrap_or(&snyk_key);
@@ -1300,7 +1246,6 @@ fn map_snyk_to_kanbus(
             .as_bool()
             .unwrap_or(false);
 
-        // Get exact fixed version from v1 if available
         let fixed_in: Vec<String> = v1
             .and_then(|v| v["fixInfo"]["fixedIn"].as_array())
             .map(|arr| {
@@ -1328,7 +1273,6 @@ fn map_snyk_to_kanbus(
             "**Fix:** No automatic fix available. Review manually.".to_string()
         };
 
-        // Extra metadata from v1
         let cvss_score = v1
             .and_then(|v| v["issueData"]["cvssScore"].as_f64())
             .map(|s| format!("{s:.1}"))

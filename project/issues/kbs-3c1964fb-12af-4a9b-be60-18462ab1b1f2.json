@@ -1,0 +1,38 @@
+{
+  "id": "kbs-3c1964fb-12af-4a9b-be60-18462ab1b1f2",
+  "title": "Design a trust model for repo-defined hooks and methodology tools",
+  "description": "Cloning a repository and running a read-only Kanbus command executes code defined by that repository, with no prompt.\n\nEvidence:\n- Adding an `after: issue.list` hook to a scratch `.kanbus.yml` and running `kbs list` ran the hook command. `rust/src/hooks.rs:467` spawns `hook.command[0]`; methodology bundle tools do the same (`rust/src/methodology_bundles.rs:423`). Python mirrors this.\n- `docs/LIFECYCLE_HOOKS.md` and `SECURITY.md` contain no mention of trust or untrusted repositories. Only global opt-outs exist (`--no-hooks`, `KANBUS_NO_HOOKS=1`).\n- Agents are the primary users and routinely run `kbs` in freshly cloned repositories. Related: `kbsc` binds `0.0.0.0` by default (`rust/src/bin/console_local.rs:482`), so the board is readable without authentication on the local network.\n\nOwner decision: which model. Options: (a) per-clone opt-in recorded outside the repository, in the style of `direnv allow`, keyed by repository path and a hash of the hook configuration; (b) hooks never run for read commands unless opted in, mutating-command hooks still run; (c) keep current behavior and document it prominently. Recommendation: (a), with a one-line notice when hooks are skipped and `kbs hooks trust` to approve.\n\nDeliverables after the decision: Gherkin scenarios for the trust behavior in `features/hooks/`, implementation in both CLIs, a \"Trust and executed code\" section in `docs/LIFECYCLE_HOOKS.md`, `docs/METHODOLOGIES.md` and `SECURITY.md`, and a statement of the `kbsc` bind default in the console docs.\n\nDone when: in a fresh clone containing a hook, `kbs list` does not execute it until the user has approved it (or the chosen alternative is implemented), in both implementations.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "story",
+  "status": "closed",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "security"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "ea046f40-23bd-4ed0-8805-ff253a320392",
+      "author": "unknown",
+      "text": "Owner decision (Ryan, 2026-12-10): approved the recommended option (a), per-clone opt-in recorded outside the repository. Remove the needs-owner-decision label when starting.",
+      "created_at": "2026-12-10T20:32:15.557036499Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "b17c3c23-bc49-4caf-8f55-45b83fbe0e77",
+      "author": "unknown",
+      "text": "Implemented per Ryan's decision (per-clone opt-in): PR #572. Approval store ~/.kanbus/trusted-hooks.json, kbs hooks trust/untrust, fingerprint parity test, scenarios in features/hooks/hook_trust.feature, docs and SECURITY.md updated.",
+      "created_at": "2026-12-10T22:45:01.181263670Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T20:16:55.587417829Z",
+  "updated_at": "2026-12-11T00:16:41.543441088Z",
+  "closed_at": "2026-12-11T00:16:41.104293970Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

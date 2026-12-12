@@ -1,0 +1,32 @@
+{
+  "id": "kbs-93763cce-35e9-4e6a-86bb-1b159ce0ca5f",
+  "title": "Tighten the remaining test-switch surface in the Python implementation",
+  "description": "Rust test switches are compile-time gated. Python's are gated only by a runtime variable, and some test helpers are public in production modules.\n\nEvidence:\n- 27 distinct `KANBUS_TEST_*` names; 24 change behavior (23 read in Rust, 18 in Python). Rust gating is compile-time (`rust/src/test_hooks.rs:4`). Python gating is `KANBUS_ENABLE_TEST_HOOKS` at runtime (`python/src/kanbus/test_hooks.py:16`), so any user who sets it re-enables all 18.\n- Public test helpers in production modules: `python/src/kanbus/daemon_client.py:51,150,159`, `daemon_server.py:174,197`, `console_screenshot.py:66`. `daemon_client.py:410` (`_daemon_client_is_patched_for_testing`) changes production control flow when functions are monkeypatched.\n- `tools/check_test_switch_gating.py` only matches a read and a switch name on the same line, stops at the first `#[cfg(test)]`, and covers only `rust/src` and `python/src`.\n- `KANBUS_FORCE_INTERACTIVE` is ungated (`rust/src/cli.rs:1575,1732`, `python/src/kanbus/cli.py:374`): confirm it is a real user feature and document it, or gate it.\n- Suppression clusters worth removing while here: 20 `# noqa: BLE001` broad excepts in `python/src/kanbus/beads_write.py`; 26 `#[allow(clippy::too_many_arguments)]` in Rust (9 in `router.rs`, 5 in `standup_rollup.rs`, 4 in `issue_listing.rs`) that parameter structs would remove; 4 `eslint-disable react-hooks/exhaustive-deps` in `apps/console/src/components/WikiPanel.tsx`.\n\nChange: move Python test helpers into the test tree and inject behavior through fixtures or dependency parameters rather than production-module functions; remove the monkeypatch detection; make the checker scan whole files and multi-line reads; resolve `KANBUS_FORCE_INTERACTIVE`.\n\nDone when: no function named `*_for_testing` or `*_for_tests` remains under `python/src`, and the checker fails on a multi-line ungated read.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "closed",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "python",
+    "cruft"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "c258b5c6-47cc-4137-ba73-1f86ad80d713",
+      "author": "unknown",
+      "text": "Done: tools/check_test_switch_gating.py now treats a read that wraps across lines as one statement (both Rust and Python scans), with tests. The checker scans only production code before the first cfg(test), unchanged. The helper moves and KANBUS_FORCE_INTERACTIVE decision are filed as a separate follow-up task because they rewire many daemon tests and steps.",
+      "created_at": "2026-12-12T12:51:45.901300730Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T20:16:56.732718627Z",
+  "updated_at": "2026-12-12T12:51:46.038556149Z",
+  "closed_at": "2026-12-12T12:51:45.968305884Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

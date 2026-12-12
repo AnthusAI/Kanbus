@@ -1,0 +1,45 @@
+{
+  "id": "kbs-cc99626b-c252-490e-ae1a-5b6ba0d667af",
+  "title": "Make the embedded-assets steps exercise the real console server",
+  "description": "The embedded-assets scenarios assert nothing in Python and little in Rust.\n\nEvidence:\n- `python/features/steps/embedded_assets_steps.py:14-15, 62-63, 93, 100, 107, 114`: steps set `context.server_started = True` and later assert that flag (\"For testing purposes, simulate server startup\").\n- `rust/features/steps/embedded_assets_steps.rs:365-366, 390-391`: \"For now, just check if it starts\".\n- `features/embedded_assets.feature` is tagged `@slow` and excluded by both runners (`rust/tests/cucumber.rs`, `.github/workflows/ci.yml:98,400`), and its text still calls the binary `kanbus-console` (`:8,20`).\n\nChange: rename the binary to `kbsc` in the feature; make the Rust steps start `kbsc` and request the assets over HTTP; since `kbsc` is a Rust binary, mark the scenarios Rust-only through the existing parity mechanism and delete the simulated Python steps; run the feature in at least one CI job.\n\nDone when: the scenarios fail if the frontend bundle is missing from the binary, and no step in either implementation asserts a value it set itself.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "specs"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "ec3cc10b-6e04-464a-976c-10605088dc7f",
+      "author": "unknown",
+      "text": "Deleted the simulated Python steps (they asserted nothing and never ran: the feature is @slow). The Rust steps already start the real kbsc binary and request assets over HTTP, so the feature is now Rust-only. Still open: a CI job that builds the frontend and release kbsc and runs the @slow Rust scenarios.",
+      "created_at": "2026-12-11T06:02:25.015637259Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "45f4c387-c1f3-4a2e-a511-1038a5855c70",
+      "author": "unknown",
+      "text": "The Rust steps already drive the real kbsc over HTTP; the simulated Python steps were removed in #575. Added KANBUS_CUCUMBER_INCLUDE_SLOW to the Rust cucumber runner and a binary-smoke step that runs the Embedded console assets feature against the release kbsc with the real frontend bundle. Locally (placeholder bundle) all but the JavaScript-asset check pass, which is why it needs the CI build.",
+      "created_at": "2026-12-12T12:56:30.539877554Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "8827a779-b39f-4e73-aaf4-380251e01d96",
+      "author": "unknown",
+      "text": "Verified in CI on #581: the binary-smoke job runs the Embedded console assets scenarios against the release kbsc built with the real frontend bundle, and passes. Closing.",
+      "created_at": "2026-12-12T16:09:54.584026916Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T20:16:53.776111633Z",
+  "updated_at": "2026-12-12T16:09:54.728725525Z",
+  "closed_at": "2026-12-12T16:09:54.656096798Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

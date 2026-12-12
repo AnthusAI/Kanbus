@@ -161,6 +161,249 @@ Then("no other issue card is rendered again", async function () {
   expect(others).toEqual([]);
 });
 
+const STACKED_ROOT = "[data-layout]";
+
+async function renderStackedBoardAt(world, width, height, settings) {
+  await world.page.setViewportSize({ width, height });
+  await world.page.evaluate((value) => window.renderStackedBoard(value), { dataset: "articles", ...settings });
+  await expect(world.page.locator(STACKED_ROOT)).toHaveCount(1);
+}
+
+When("the host renders a stacked board of articles at {int} by {int}", async function (width, height) {
+  await renderStackedBoardAt(this, width, height, { dataset: "articles" });
+});
+When("the host renders a stacked board of {word} data at {int} by {int}", async function (dataset, width, height) {
+  await renderStackedBoardAt(this, width, height, { dataset: { large: "large", long: "long" }[dataset] ?? "sections" });
+});
+When("the host renders a stacked board of articles at {int} by {int} with layout {string}", async function (width, height, layout) {
+  await renderStackedBoardAt(this, width, height, { layout });
+});
+When("the host renders a stacked board of articles at {int} by {int} with stackedBelowWidth {int}", async function (width, height, stackedBelowWidth) {
+  await renderStackedBoardAt(this, width, height, { stackedBelowWidth });
+});
+When("the host renders a stacked board of articles at {int} by {int} with columnStateKey {string}", async function (width, height, columnStateKey) {
+  await renderStackedBoardAt(this, width, height, { columnStateKey });
+});
+When("the host renders a stacked board of articles at {int} by {int} with published collapsed by configuration", async function (width, height) {
+  await renderStackedBoardAt(this, width, height, { collapsePublishedByConfiguration: true });
+});
+When("the host renders a stacked board of articles at {int} by {int} with animated motion", async function (width, height) {
+  await renderStackedBoardAt(this, width, height, { motionMode: "css" });
+});
+When("the host renders a stacked board of articles at {int} by {int} with reduced motion", async function (width, height) {
+  await this.page.emulateMedia({ reducedMotion: "reduce" });
+  await renderStackedBoardAt(this, width, height, { motionMode: "css" });
+});
+When("the host renders a standalone stacked Board at {int} by {int}", async function (width, height) {
+  await renderStackedBoardAt(this, width, height, { component: "board" });
+});
+When("the viewport becomes {int} by {int}", async function (width, height) {
+  await this.page.setViewportSize({ width, height });
+});
+When("I reload the page and render a stacked board of articles at {int} by {int} with columnStateKey {string}", async function (width, height, columnStateKey) {
+  await this.page.reload();
+  await this.page.waitForFunction(() => window.hostReady);
+  await renderStackedBoardAt(this, width, height, { columnStateKey });
+});
+When("the host moves stacked issue {string} to status {string}", async function (identifier, status) {
+  await this.page.evaluate(({ identifier, status }) => window.updateStackedIssue(identifier, status), { identifier, status });
+});
+
+Then("the board layout is {string}", async function (layout) {
+  await expect(this.page.locator(STACKED_ROOT)).toHaveAttribute("data-layout", layout);
+});
+Then("the board sections are {string}", async function (expected) {
+  const names = expected.split(", ");
+  const headers = this.page.locator(".kb-column-header");
+  await expect(headers).toHaveCount(names.length);
+  for (let index = 0; index < names.length; index++) {
+    await expect(headers.nth(index)).toContainText(names[index]);
+  }
+});
+Then("the board has no horizontal overflow", async function () {
+  const overflow = await this.page.evaluate(() => {
+    const board = document.querySelector("[data-layout]");
+    const elementsPastTheViewport = [...board.querySelectorAll(".issue-card, .kb-column-header, .kb-stacked-scroll")]
+      .filter((element) => element.getBoundingClientRect().right > innerWidth + 0.5)
+      .map((element) => `${element.tagName}.${element.getAttribute("class")} right=${element.getBoundingClientRect().right}`);
+    return { page: document.documentElement.scrollWidth - innerWidth, board: board.scrollWidth - board.clientWidth, elementsPastTheViewport };
+  });
+  expect(overflow.page).toBeLessThanOrEqual(0);
+  expect(overflow.board).toBeLessThanOrEqual(0);
+  expect(overflow.elementsPastTheViewport).toEqual([]);
+});
+Then("the issue cards are stacked vertically", async function () {
+  const boxes = await this.page.locator(".issue-card").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect()));
+  expect(boxes.length).toBeGreaterThan(1);
+  for (let index = 1; index < boxes.length; index++) {
+    expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom - 1);
+  }
+});
+Then("the board has not scrolled horizontally", async function () {
+  const offsets = await this.page.evaluate(() => [...document.querySelectorAll("[data-layout], [data-layout] *")].map((element) => element.scrollLeft));
+  expect(offsets.every((offset) => offset === 0)).toBe(true);
+});
+Then("the board columns sit side by side", async function () {
+  const boxes = await this.page.locator(".kb-column").evaluateAll((columns) => columns.map((column) => column.getBoundingClientRect()));
+  expect(boxes.length).toBe(3);
+  expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(1);
+  expect(boxes[1].left).toBeGreaterThan(boxes[0].left);
+});
+Then("no stacked scroller is rendered", async function () {
+  await expect(this.page.locator(".kb-stacked-scroll")).toHaveCount(0);
+  await expect(this.page.locator(".kb-column-scroll").first()).toBeVisible();
+});
+Then("the issue card {string} is selected", async function (identifier) {
+  await expect(this.page.locator(`.issue-card[data-issue-id="${identifier}"]`)).toHaveAttribute("data-selected", "true");
+});
+
+When("I scroll the stacked board to its end", async function () {
+  const scroller = this.page.locator(".kb-stacked-scroll");
+  await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await this.page.waitForTimeout(200);
+  await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await this.page.waitForTimeout(200);
+});
+When("I scroll the stacked board by {int} pixels", async function (pixels) {
+  await this.page.locator(".kb-stacked-scroll").evaluate((element, offset) => { element.scrollTop = offset; }, pixels);
+  await this.page.waitForTimeout(250);
+});
+When("I remember the position of the first visible issue card", async function () {
+  const remembered = await this.page.locator(".kb-stacked-scroll").evaluate((scroller) => {
+    const top = scroller.getBoundingClientRect().top;
+    const visible = [...scroller.querySelectorAll(".issue-card")]
+      .filter((card) => card.getBoundingClientRect().top > top + 60)
+      .sort((left, right) => left.getBoundingClientRect().top - right.getBoundingClientRect().top);
+    return { identifier: visible[0].dataset.issueId, offset: visible[0].getBoundingClientRect().top - top };
+  });
+  this.rememberedOffset = remembered.offset;
+  this.rememberedIdentifier = remembered.identifier;
+});
+When("I select the first visible issue card with the keyboard", async function () {
+  const card = this.page.locator(`.issue-card[data-issue-id="${this.rememberedIdentifier}"]`);
+  await card.focus();
+  await card.press("Enter");
+  await expect(this.page.locator(".kb-issue-detail")).toBeVisible();
+});
+Then("the remembered issue card is displayed", async function () {
+  await expect(this.page.locator(`.issue-card[data-issue-id="${this.rememberedIdentifier}"]`)).toHaveCount(1);
+});
+Then("the remembered issue card is in its remembered position", async function () {
+  const card = this.page.locator(`.issue-card[data-issue-id="${this.rememberedIdentifier}"]`);
+  await expect(card).toHaveCount(1);
+  const offset = await this.page.locator(".kb-stacked-scroll").evaluate(
+    (scroller, identifier) => scroller.querySelector(`.issue-card[data-issue-id="${identifier}"]`).getBoundingClientRect().top - scroller.getBoundingClientRect().top,
+    this.rememberedIdentifier
+  );
+  expect(Math.abs(offset - this.rememberedOffset)).toBeLessThanOrEqual(1);
+});
+When("I close the shared detail panel with Escape", async function () {
+  await this.page.locator(".kb-issue-detail h2").focus();
+  await this.page.keyboard.press("Escape");
+  await expect(this.page.locator(".kb-issue-detail")).toHaveCount(0);
+});
+
+Then("a single section header is pinned at the top of the board", async function () {
+  const pinnedHeaders = await this.page.locator(".kb-stacked-scroll").evaluate((scroller) => {
+    const top = scroller.getBoundingClientRect().top;
+    return [...scroller.querySelectorAll(".kb-column-header")]
+      .map((header) => header.getBoundingClientRect())
+      .filter((box) => Math.abs(box.top - top) <= 1);
+  });
+  expect(pinnedHeaders.length).toBe(1);
+});
+Then("the pinned section header belongs to the section of the first visible card", async function () {
+  await expect.poll(async () => this.page.locator(".kb-stacked-scroll").evaluate((scroller) => {
+    const top = scroller.getBoundingClientRect().top;
+    const pinned = [...scroller.querySelectorAll(".kb-column-header")]
+      .find((header) => Math.abs(header.getBoundingClientRect().top - top) <= 1);
+    const firstCard = [...scroller.querySelectorAll(".issue-card")]
+      .filter((card) => card.getBoundingClientRect().bottom > top + 60)
+      .sort((left, right) => left.getBoundingClientRect().top - right.getBoundingClientRect().top)[0];
+    if (!pinned || !firstCard) return "missing";
+    const pinnedSection = pinned.closest("[data-column-key]").dataset.columnKey;
+    const cardSection = firstCard.closest("[data-column-key]").dataset.columnKey;
+    return pinnedSection === cardSection ? "match" : `${pinnedSection} versus ${cardSection}`;
+  })).toBe("match");
+});
+
+Then("column {string} is collapsed in the stacked board", async function (name) {
+  const button = this.page.getByRole("button", { name: `Expand ${name}`, exact: true });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  const sectionKey = await button.evaluate((element) => element.closest("[data-column-key]").dataset.columnKey);
+  await expect(this.page.locator(`.issue-card`).locator(`xpath=ancestor::*[@data-column-key="${sectionKey}"]`)).toHaveCount(0);
+});
+Then("the stacked section {string} has the vertical text style disabled", async function (name) {
+  const button = this.page.getByRole("button", { name: `Expand ${name}`, exact: true });
+  await expect(this.page.locator(".kb-column-collapsed")).toHaveCount(0);
+  expect(await button.locator(".kb-column-title").evaluate((title) => getComputedStyle(title).writingMode)).toBe("horizontal-tb");
+  expect((await button.boundingBox()).width).toBeGreaterThan(200);
+});
+Then("the chevron of section {string} points {word}", async function (name, direction) {
+  const label = direction === "down" ? `Collapse ${name}` : `Expand ${name}`;
+  const icon = this.page.getByRole("button", { name: label, exact: true }).locator(".kb-collapse-icon");
+  await expect(icon).toHaveAttribute("class", direction === "down" ? /lucide-chevron-down/ : /lucide-chevron-right/);
+});
+Then("the board is not flipping", async function () {
+  await this.page.waitForTimeout(800);
+  await expect(this.page.locator(".is-flipping")).toHaveCount(0);
+});
+
+When("the host hydrates a server rendered board at {int} by {int}", async function (width, height) {
+  this.consoleEntries = [];
+  this.page.on("console", (message) => this.consoleEntries.push(`${message.type()}: ${message.text()}`));
+  await this.page.setViewportSize({ width, height });
+  const hydrationSettings = { columnStateKey: "fixture-hydration-state" };
+  const serverModule = await server.ssrLoadModule("/tests/fixture/server-render.tsx");
+  const serverRenderedMarkup = serverModule.renderStackedBoardMarkupOnServer(hydrationSettings);
+  expect(serverRenderedMarkup).toContain('data-layout="columns"');
+  await this.page.evaluate(
+    ({ markup, settings }) => window.hydrateStackedBoard(markup, settings),
+    { markup: serverRenderedMarkup, settings: hydrationSettings }
+  );
+});
+Then("the hydrated board layout becomes {string}", async function (layout) {
+  await expect(this.page.locator("#hydration-root [data-layout]")).toHaveAttribute("data-layout", layout);
+  await expect(this.page.locator("#hydration-root .issue-card").first()).toBeVisible();
+});
+Then("the console reported no hydration warning", async function () {
+  const warnings = this.consoleEntries.filter((entry) => /Warning:|hydrat|did not match/i.test(entry));
+  expect(warnings).toEqual([]);
+});
+
+When("I collapse the pinned section header with the keyboard", async function () {
+  const button = this.page.locator(".kb-stacked-sticky-header .kb-column-header");
+  await button.focus();
+  await button.press("Enter");
+});
+Then("the header of section {string} is at the top of the board", async function (name) {
+  const header = this.page.getByRole("button", { name: `Expand ${name}`, exact: true });
+  await expect.poll(async () => {
+    const headerTop = (await header.boundingBox()).y;
+    const scrollerTop = (await this.page.locator(".kb-stacked-scroll").boundingBox()).y;
+    return Math.abs(headerTop - scrollerTop) <= 1;
+  }).toBe(true);
+});
+Then("the header of section {string} shows the count {int}", async function (name, count) {
+  const header = this.page.getByRole("button", { name: `Expand ${name}`, exact: true });
+  await expect(header.locator("span").last()).toHaveText(String(count));
+});
+Then("focus is on the header of section {string}", async function (name) {
+  await expect(this.page.getByRole("button", { name: `Expand ${name}`, exact: true })).toBeFocused();
+});
+Then("the remembered issue card is within the viewport", async function () {
+  await expect.poll(async () => this.page.locator(`.issue-card[data-issue-id="${this.rememberedIdentifier}"]`).evaluate((card) => {
+    const box = card.getBoundingClientRect();
+    return box.top >= -1 && box.left >= -1 && box.bottom <= innerHeight + 1 && box.right <= innerWidth + 1;
+  })).toBe(true);
+});
+Then("the issue card {string} is within the viewport", async function (identifier) {
+  await expect.poll(async () => this.page.locator(`.issue-card[data-issue-id="${identifier}"]`).evaluate((card) => {
+    const box = card.getBoundingClientRect();
+    return box.top >= -1 && box.left >= -1 && box.bottom <= innerHeight + 1 && box.right <= innerWidth + 1;
+  })).toBe(true);
+});
+
 setDefaultTimeout(15000);
 
 BeforeAll(async () => {
@@ -585,4 +828,346 @@ Then("the card {string} has no subtitle element", async function (identifier) {
 });
 When("the host changes the subtitle of issue {string} to {string}", async function (identifier, subtitle) {
   await this.page.evaluate(({ identifier, subtitle }) => window.updateIssueSubtitle(identifier, subtitle), { identifier, subtitle });
+});
+
+const LONG_ISSUE_IDENTIFIER = `host-${"identifier".repeat(9)}`;
+const SECTION_STYLE_PROPERTIES = [
+  "display", "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "borderTopWidth", "borderBottomWidth", "borderLeftWidth", "borderTopColor", "borderBottomColor",
+  "fontFamily", "fontSize", "fontWeight", "letterSpacing", "textTransform", "color", "backgroundColor"
+];
+
+async function renderThemedStackedBoardAt(world, width, height, theme, mode, layout) {
+  await world.page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
+  await renderStackedBoardAt(world, width, height, { dataset: "long", theme, mode, layout });
+  await expect(world.page.locator(".issue-card").first()).toBeVisible();
+}
+
+When("the host renders a themed stacked board of long data at {int} by {int} with theme {string} in {word} mode", async function (width, height, theme, mode) {
+  await renderThemedStackedBoardAt(this, width, height, theme, mode, undefined);
+});
+When("the host renders a themed stacked board of long data at {int} by {int} with theme {string} in {word} mode and layout {string}", async function (width, height, theme, mode, layout) {
+  await renderThemedStackedBoardAt(this, width, height, theme, mode, layout);
+});
+
+Then("no element of the board is wider than the viewport and nothing scrolls horizontally", async function () {
+  const report = await this.page.evaluate(() => {
+    const board = document.querySelector("[data-layout]");
+    const wider = [board, ...board.querySelectorAll("*")]
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > innerWidth + 0.5 || box.right > innerWidth + 0.5 || box.left < -0.5;
+      })
+      .map((element) => `${element.tagName}.${element.getAttribute("class")} left=${element.getBoundingClientRect().left} right=${element.getBoundingClientRect().right}`);
+    const scrolledSideways = [document.documentElement, document.body, board, ...board.querySelectorAll("*")]
+      .filter((element) => element.scrollLeft !== 0 || (element.scrollWidth > element.clientWidth + 0.5 && getComputedStyle(element).overflowX !== "visible" && getComputedStyle(element).overflowX !== "hidden"))
+      .map((element) => `${element.tagName}.${element.getAttribute("class")}`);
+    return { wider, scrolledSideways, pageOverflow: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(report.wider).toEqual([]);
+  expect(report.scrolledSideways).toEqual([]);
+  expect(report.pageOverflow).toBeLessThanOrEqual(0);
+});
+Then("every priority chip sits inside its card with its full text visible", async function () {
+  const problems = await this.page.evaluate(() => [...document.querySelectorAll(".issue-card")].flatMap((card) => {
+    const chip = card.querySelector(".issue-accent-priority");
+    const cardBox = card.getBoundingClientRect();
+    const chipBox = chip.getBoundingClientRect();
+    const found = [];
+    if (chipBox.right > cardBox.right + 0.5) found.push(`${card.dataset.issueId} chip right ${chipBox.right} beyond card right ${cardBox.right}`);
+    if (chipBox.left < cardBox.left - 0.5) found.push(`${card.dataset.issueId} chip left ${chipBox.left} before card left ${cardBox.left}`);
+    if (chip.scrollWidth > chip.clientWidth + 0.5) found.push(`${card.dataset.issueId} chip text is cut off`);
+    return found;
+  }));
+  expect(problems).toEqual([]);
+});
+Then("every section header is at least 44 pixels tall", async function () {
+  const heights = await this.page.locator(".kb-column-header").evaluateAll((headers) => headers.map((header) => header.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThanOrEqual(2);
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+});
+Then("every card has a side gutter at least as wide as its shadow", async function () {
+  const problems = await this.page.evaluate(() => {
+    const scroller = document.querySelector(".kb-stacked-scroll").getBoundingClientRect();
+    return [...document.querySelectorAll(".issue-card")].flatMap((card) => {
+      const box = card.getBoundingClientRect();
+      const shadow = getComputedStyle(card).boxShadow;
+      const extents = shadow === "none" ? [] : shadow.split(/,(?![^(]*\))/).map((layer) => {
+        const lengths = (layer.match(/-?\d+(\.\d+)?px/g) ?? []).map(parseFloat);
+        const [offsetX = 0, , blur = 0, spread = 0] = lengths;
+        return { left: Math.max(0, blur + spread - offsetX), right: Math.max(0, blur + spread + offsetX) };
+      });
+      const leftNeeded = Math.max(0, ...extents.map((extent) => extent.left));
+      const rightNeeded = Math.max(0, ...extents.map((extent) => extent.right));
+      const found = [];
+      if (box.left - scroller.left < Math.max(8, leftNeeded)) found.push(`${card.dataset.issueId} left gutter ${box.left - scroller.left}`);
+      if (scroller.right - box.right < Math.max(8, rightNeeded)) found.push(`${card.dataset.issueId} right gutter ${scroller.right - box.right}`);
+      return found;
+    });
+  });
+  expect(problems).toEqual([]);
+});
+Then("the sticky section header has an opaque background", async function () {
+  const alpha = await this.page.evaluate(() => {
+    const sticky = document.querySelector(".kb-stacked-sticky-header");
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.fillStyle = getComputedStyle(sticky).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    const backgroundImage = getComputedStyle(sticky).backgroundImage;
+    return { alpha: context.getImageData(0, 0, 1, 1).data[3], backgroundImage, declared: getComputedStyle(sticky).backgroundColor };
+  });
+  expect(alpha.declared).not.toBe("rgba(0, 0, 0, 0)");
+  expect(alpha.alpha).toBe(255);
+});
+Then("the long issue card shows its whole title and identifier inside the card", async function () {
+  const report = await this.page.evaluate((identifier) => {
+    const card = document.querySelector(`.issue-card[data-issue-id="${identifier}"]`);
+    if (!card) return { missing: true };
+    const cardBox = card.getBoundingClientRect();
+    const title = card.querySelector("h3");
+    const idLabel = card.querySelector(".issue-accent-id");
+    const titleRange = document.createRange();
+    titleRange.selectNodeContents(title);
+    const titleBox = titleRange.getBoundingClientRect();
+    return {
+      missing: false,
+      titleInside: titleBox.right <= cardBox.right + 0.5 && titleBox.left >= cardBox.left - 0.5,
+      titleWraps: titleRange.getClientRects().length > 1,
+      identifierInside: idLabel.getBoundingClientRect().right <= cardBox.right + 0.5,
+      identifierFullyShown: idLabel.scrollWidth <= idLabel.clientWidth + 0.5 || getComputedStyle(idLabel).whiteSpace !== "nowrap",
+      identifierWraps: idLabel.getBoundingClientRect().height > parseFloat(getComputedStyle(idLabel).fontSize) * 1.8
+    };
+  }, LONG_ISSUE_IDENTIFIER);
+  expect(report).toEqual({ missing: false, titleInside: true, titleWraps: true, identifierInside: true, identifierFullyShown: true, identifierWraps: true });
+});
+
+When("the host renders a stacked board of long data at {int} by {int} with layout {string}", async function (width, height, layout) {
+  await renderStackedBoardAt(this, width, height, { dataset: "long", layout });
+  await expect(this.page.locator(".issue-card").first()).toBeVisible();
+});
+Then("every card title stays inside its card without being cut off", async function () {
+  const problems = await this.page.evaluate(() => [...document.querySelectorAll(".issue-card")].flatMap((card) => {
+    const cardBox = card.getBoundingClientRect();
+    const title = card.querySelector("h3");
+    const titleBox = title.getBoundingClientRect();
+    const found = [];
+    if (titleBox.right > cardBox.right + 0.5) found.push(`${card.dataset.issueId} title right ${titleBox.right} beyond card right ${cardBox.right}`);
+    if (title.scrollWidth > title.clientWidth + 0.5) found.push(`${card.dataset.issueId} title scrollWidth ${title.scrollWidth} exceeds clientWidth ${title.clientWidth}`);
+    return found;
+  }));
+  expect(problems).toEqual([]);
+});
+Then("the long unbroken title stays inside its card", async function () {
+  const report = await this.page.evaluate((identifier) => {
+    const card = document.querySelector(`.issue-card[data-issue-id="${identifier}"]`);
+    if (!card) return { missing: true };
+    const cardBox = card.getBoundingClientRect();
+    const title = card.querySelector("h3");
+    const titleRange = document.createRange();
+    titleRange.selectNodeContents(title);
+    const textBox = titleRange.getBoundingClientRect();
+    return { missing: false, textInside: textBox.right <= cardBox.right + 0.5 && textBox.left >= cardBox.left - 0.5, notCut: title.scrollWidth <= title.clientWidth + 0.5 };
+  }, LONG_ISSUE_IDENTIFIER);
+  expect(report).toEqual({ missing: false, textInside: true, notCut: true });
+});
+Then("the long issue identifier stays inside its card on a single line", async function () {
+  const report = await this.page.evaluate((identifier) => {
+    const card = document.querySelector(`.issue-card[data-issue-id="${identifier}"]`);
+    if (!card) return { missing: true };
+    const idLabel = card.querySelector(".issue-accent-id");
+    const idBox = idLabel.getBoundingClientRect();
+    return {
+      missing: false,
+      inside: idBox.right <= card.getBoundingClientRect().right + 0.5,
+      singleLine: idBox.height < parseFloat(getComputedStyle(idLabel).fontSize) * 1.8
+    };
+  }, LONG_ISSUE_IDENTIFIER);
+  expect(report).toEqual({ missing: false, inside: true, singleLine: true });
+});
+
+Then("the multi-word title under a long path identifier wraps inside its card", async function () {
+  const report = await this.page.evaluate(() => {
+    const card = document.querySelector('.issue-card[data-issue-id="news/three-sources-confirm-the-zoning-reversal"]');
+    if (!card) return { missing: true };
+    const cardBox = card.getBoundingClientRect();
+    const title = card.querySelector("h3");
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const chipBox = card.querySelector(".issue-accent-priority").getBoundingClientRect();
+    return {
+      missing: false,
+      titleInside: title.getBoundingClientRect().right <= cardBox.right + 0.5 && range.getBoundingClientRect().right <= cardBox.right + 0.5,
+      titleWraps: range.getClientRects().length > 1,
+      chipInside: chipBox.right <= cardBox.right + 0.5
+    };
+  });
+  expect(report).toEqual({ missing: false, titleInside: true, titleWraps: true, chipInside: true });
+});
+
+When("I move keyboard focus to the first section header", async function () {
+  await this.page.locator("body").click({ position: { x: 1, y: 1 } });
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await this.page.keyboard.press("Tab");
+    if (await this.page.evaluate(() => document.activeElement?.classList.contains("kb-column-header"))) return;
+  }
+  throw new Error("Keyboard focus never reached a section header");
+});
+Then("the focused section header shows a visible focus ring inside the board", async function () {
+  const ring = await this.page.evaluate(() => {
+    const header = document.activeElement;
+    const style = getComputedStyle(header);
+    const scroller = document.querySelector(".kb-stacked-scroll").getBoundingClientRect();
+    const box = header.getBoundingClientRect();
+    const width = parseFloat(style.outlineWidth);
+    const offset = parseFloat(style.outlineOffset);
+    return {
+      matchesFocusVisible: header.matches(":focus-visible"),
+      style: style.outlineStyle,
+      width,
+      offset,
+      colorVisible: style.outlineColor !== "rgba(0, 0, 0, 0)" && style.outlineColor !== "transparent",
+      outerLeft: box.left - width - offset - scroller.left,
+      outerRight: scroller.right - (box.right + width + offset),
+      outerTop: box.top - width - offset - scroller.top
+    };
+  });
+  expect(ring.matchesFocusVisible).toBe(true);
+  expect(ring.style).toBe("solid");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  expect(ring.colorVisible).toBe(true);
+  expect(ring.outerLeft).toBeGreaterThanOrEqual(-0.5);
+  expect(ring.outerRight).toBeGreaterThanOrEqual(-0.5);
+  expect(ring.outerTop).toBeGreaterThanOrEqual(-0.5);
+});
+
+async function collectSectionStyling(page) {
+  return page.evaluate((properties) => {
+    const pick = (element) => Object.fromEntries(properties.map((property) => [property, getComputedStyle(element)[property]]));
+    const rows = [...document.querySelectorAll(".kb-stacked-header-row")];
+    const sticky = document.querySelector(".kb-stacked-sticky-header");
+    const firstHeader = sticky.querySelector(".kb-column-header");
+    const laterRow = rows.find((row) => row.querySelector(".kb-column-header"));
+    return {
+      stickyWrapper: pick(sticky),
+      stickyButton: pick(firstHeader),
+      laterButton: laterRow ? pick(laterRow.querySelector(".kb-column-header")) : null,
+      laterRow: laterRow ? pick(laterRow) : null
+    };
+  }, SECTION_STYLE_PROPERTIES);
+}
+When("I remember the section styling", async function () {
+  this.rememberedSectionStyling = await collectSectionStyling(this.page);
+});
+Then("the section styling matches the remembered section styling", async function () {
+  const current = await collectSectionStyling(this.page);
+  const widthDependent = ["width"];
+  for (const group of Object.keys(this.rememberedSectionStyling)) {
+    const remembered = this.rememberedSectionStyling[group];
+    for (const property of SECTION_STYLE_PROPERTIES.filter((name) => !widthDependent.includes(name))) {
+      expect(`${group}.${property}=${current[group]?.[property]}`).toBe(`${group}.${property}=${remembered?.[property]}`);
+    }
+  }
+});
+Then("every section header spans the width of the board", async function () {
+  const report = await this.page.evaluate(() => {
+    const scroller = document.querySelector(".kb-stacked-scroll");
+    return [...scroller.querySelectorAll(".kb-column-header")].map((header) => [header.getBoundingClientRect().width, scroller.clientWidth]);
+  });
+  for (const [headerWidth, scrollerWidth] of report) expect(Math.abs(headerWidth - scrollerWidth)).toBeLessThanOrEqual(1);
+});
+Then("every section header after the first has a 1px top rule and no left rule", async function () {
+  const report = await this.page.evaluate(() => [...document.querySelectorAll(".kb-stacked-header-row")]
+    .filter((row) => row.dataset.index !== "0" && row.querySelector(".kb-column-header") !== null)
+    .map((row) => {
+      const header = getComputedStyle(row.querySelector(".kb-column-header"));
+      return { topRule: header.borderTopWidth, topStyle: header.borderTopStyle, leftRule: header.borderLeftWidth };
+    }));
+  expect(report.length).toBeGreaterThanOrEqual(1);
+  for (const entry of report) {
+    expect(entry.topRule).toBe("1px");
+    expect(entry.topStyle).toBe("solid");
+    expect(entry.leftRule).toBe("0px");
+  }
+});
+Then("every column after the first has a 1px left rule and 12px left padding", async function () {
+  const report = await this.page.locator(".kb-column").evaluateAll((columns) => columns.slice(1).map((column) => {
+    const style = getComputedStyle(column);
+    return { rule: style.borderLeftWidth, padding: style.paddingLeft };
+  }));
+  expect(report.length).toBe(2);
+  for (const entry of report) {
+    expect(entry.rule).toBe("1px");
+    expect(entry.padding).toBe("12px");
+  }
+});
+
+async function renderPagedBoardAt(world, dataset, width, height, settings) {
+  world.pageErrors = [];
+  world.page.on("pageerror", (error) => world.pageErrors.push(error.message));
+  await renderStackedBoardAt(world, width, height, { dataset, ...settings });
+}
+
+When("the host renders a paged board of {word} data at {int} by {int}", async function (dataset, width, height) {
+  await renderPagedBoardAt(this, dataset, width, height, {});
+});
+When("the host renders a paged board of {word} data at {int} by {int} with threshold {int}", async function (dataset, width, height, columnNearEndThreshold) {
+  await renderPagedBoardAt(this, dataset, width, height, { columnNearEndThreshold });
+});
+When("the host renders a paged board of {word} data at {int} by {int} with {word} collapsed", async function (dataset, width, height, collapsedStatusKey) {
+  await renderPagedBoardAt(this, dataset, width, height, { collapsedStatusKey });
+});
+When("the host renders a paged board of {word} data at {int} by {int} with issue {string} selected", async function (dataset, width, height, initialSelectedIssueId) {
+  await renderPagedBoardAt(this, dataset, width, height, { initialSelectedIssueId });
+});
+
+async function pagedScroller(world, columnKey) {
+  const layout = await world.page.locator(STACKED_ROOT).getAttribute("data-layout");
+  return layout === "stacked"
+    ? world.page.locator(".kb-stacked-scroll")
+    : world.page.locator(`.kb-column[data-column-key="${columnKey}"] .kb-column-scroll`);
+}
+
+When("I scroll the {string} cards until the issue card {string} is displayed", async function (columnKey, identifier) {
+  const scroller = await pagedScroller(this, columnKey);
+  await expect.poll(async () => {
+    await scroller.evaluate((element) => { element.scrollTop += 500; });
+    await this.page.waitForTimeout(60);
+    return this.page.locator(`.issue-card[data-issue-id="${identifier}"]`).count();
+  }, { timeout: 20000 }).toBe(1);
+  await this.page.waitForTimeout(300);
+});
+When("I scroll the {string} cards a little further", async function (columnKey) {
+  const scroller = await pagedScroller(this, columnKey);
+  await scroller.evaluate((element) => { element.scrollTop += 100; });
+  await this.page.waitForTimeout(300);
+});
+When("the host appends {int} issues to the status {string}", async function (count, status) {
+  await this.page.evaluate(({ count, status }) => window.appendStackedIssues(status, count), { count, status });
+  await this.page.waitForTimeout(300);
+});
+When("the host replaces every issue with a copy", async function () {
+  await this.page.evaluate(() => window.copyStackedIssues());
+  await this.page.waitForTimeout(300);
+});
+
+async function readNearEndCalls(world) {
+  await world.page.waitForTimeout(300);
+  return world.page.evaluate(() => [...window.nearEndCalls].sort());
+}
+Then("the near end calls are {string}", async function (expected) {
+  expect(await readNearEndCalls(this)).toEqual(expected.split(", ").sort());
+});
+Then("there are no near end calls", async function () {
+  expect(await readNearEndCalls(this)).toEqual([]);
+});
+Then("the board raised no page errors", async function () {
+  expect(this.pageErrors).toEqual([]);
+});
+
+When("the host searches the issues for {string}", async function (searchText) {
+  await this.page.evaluate((value) => window.updateStackedBoard({ searchText: value }), searchText);
+  await this.page.waitForTimeout(300);
 });

@@ -24,7 +24,6 @@ pub fn plan_rekey(
 ) -> Result<RekeyPlan, KanbusError> {
     validate_project_key(new_key)?;
 
-    // If already rekeyed to this key, return empty plan
     if old_key == new_key {
         return Ok(RekeyPlan {
             old_key: old_key.to_string(),
@@ -104,7 +103,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
 
         issue_data["id"] = json!(new_id);
 
-        // Rewrite parent references
         if let Some(parent) = issue_data.get("parent").and_then(|p| p.as_str()) {
             if parent.contains(&format!("{}-", plan.old_key)) {
                 let new_parent = parent.replacen(
@@ -118,7 +116,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
             }
         }
 
-        // Rewrite dependency references
         if let Some(dependencies) = issue_data
             .get_mut("dependencies")
             .and_then(|d| d.as_array_mut())
@@ -134,7 +131,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
             }
         }
 
-        // Rewrite text fields
         for field in &["title", "description"] {
             if let Some(text) = issue_data.get(field).and_then(|f| f.as_str()) {
                 let (rewritten, count) =
@@ -152,7 +148,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
             .and_then(|c| c.as_array_mut())
         {
             for comment in comments {
-                // Try "text" first (the correct field name), then fall back to "body"
                 let text_field = if comment.get("text").is_some() {
                     "text"
                 } else {
@@ -180,7 +175,6 @@ pub fn execute_rekey(root: &Path, plan: &mut RekeyPlan) -> Result<(), KanbusErro
         }
     }
 
-    // Update .kanbus.yml
     let config_path = get_configuration_path(root)?;
     let config_content =
         fs::read_to_string(&config_path).map_err(|e| KanbusError::Io(e.to_string()))?;
@@ -223,12 +217,10 @@ fn rewrite_id_references(
 
     let result = re.replace_all(text, |caps: &regex::Captures| {
         let full_match = caps.get(0).unwrap().as_str();
-        // Check if this is a full ID in valid_ids
         if valid_ids.contains(full_match) {
             count += 1;
             full_match.replacen(&format!("{}-", old_key), &format!("{}-", new_key), 1)
         } else {
-            // Check if this could be a short ID that matches a full ID prefix
             for valid_id in valid_ids {
                 if valid_id.starts_with(full_match) {
                     count += 1;

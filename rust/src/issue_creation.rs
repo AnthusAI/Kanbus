@@ -35,6 +35,9 @@ pub struct IssueCreationRequest {
     pub validate: bool,
     pub requested_id: Option<String>,
     pub agent: Option<crate::models::AgentMetadata>,
+    /// Label of the project to create the issue in: the primary project key or
+    /// a virtual project label. `None` means the primary project.
+    pub project: Option<String>,
 }
 
 /// Result payload for issue creation.
@@ -68,18 +71,16 @@ pub fn create_issue_with_context(
     request: &IssueCreationRequest,
     context: &ProjectContext,
 ) -> Result<IssueCreationResult, KanbusError> {
-    let project_dir = context.primary_project_directory()?;
+    let (project_dir, configuration) = resolve_target_project(context, request.project.as_deref())?;
     let mut issues_dir = project_dir.join("issues");
     let mut local_dir = find_project_local_directory(&project_dir);
     if request.local {
         local_dir = Some(ensure_project_local_directory(&project_dir)?);
         issues_dir = local_dir.as_ref().expect("local dir").join("issues");
     }
-    let configuration = context.configuration.clone();
 
     let resolved_type = request.issue_type.as_deref().unwrap_or("task");
     let resolved_priority = request.priority.unwrap_or(configuration.default_priority);
-    // Resolve parent: accept full id or unique short id (projectkey-<prefix>).
     let mut resolved_parent = request.parent.clone();
     if let Some(parent_identifier) = resolved_parent.clone() {
         let full_id =
@@ -201,7 +202,7 @@ pub fn create_issue_with_context(
             before_issue: None,
             relocate_to: None,
         },
-        context.configuration.events,
+        configuration.events,
     )?;
     let event_id = event.event_id.clone();
 
@@ -219,6 +220,34 @@ pub fn create_issue_with_context(
         issue,
         configuration,
     })
+}
+
+/// Resolve the project directory and configuration a new issue is written to.
+fn resolve_target_project(
+    context: &ProjectContext,
+    project: Option<&str>,
+) -> Result<(PathBuf, ProjectConfiguration), KanbusError> {
+    match project {
+        None => Ok((
+            context.primary_project_directory()?,
+            context.configuration.clone(),
+        )),
+        Some(label) if label == context.configuration.project_key => Ok((
+            context.primary_project_directory()?,
+            context.configuration.clone(),
+        )),
+        Some(label) => {
+            let labeled = context
+                .labeled_projects()?
+                .into_iter()
+                .find(|candidate| candidate.label == label)
+                .ok_or_else(|| KanbusError::IssueOperation(format!("unknown project: {label}")))?;
+            let configuration = context
+                .configuration_for_project_directory(&labeled.project_dir)?
+                .into_owned();
+            Ok((labeled.project_dir, configuration))
+        }
+    }
 }
 
 fn validate_issue_type(
@@ -265,7 +294,6 @@ pub fn resolve_issue_identifier(
     _project_key: &str,
     candidate: &str,
 ) -> Result<String, KanbusError> {
-    // First, try exact match on filename.
     let exact_path = issue_path_for_identifier(issues_dir, candidate);
     if exact_path.exists() {
         return Ok(candidate.to_string());
@@ -343,6 +371,7 @@ mod tests {
             validate: true,
             requested_id: None,
             agent: None,
+            project: None,
         }
     }
 

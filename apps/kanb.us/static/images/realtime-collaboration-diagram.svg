@@ -43,7 +43,7 @@
     <text x="88" y="262" class="t-mono">kbs</text>
     <text x="148" y="262" class="t-mono">kanbus</text>
     <text x="248" y="262" class="t-mono">kbsc</text>
-    <text x="326" y="262" class="t-mono">kanbus-console</text>
+    <text x="326" y="262" class="t-mono">kbsc</text>
     <text x="88" y="300" class="t-b">Mutations still write files first.</text>
     <text x="88" y="326" class="t-b">Realtime publish is best-effort.</text>
   </g>

@@ -1,14 +1,15 @@
 # CLI Reference
 
-This reference describes the intended Kanbus CLI for the first release. It is based on the current specification and will be kept in parity with both implementations. Rust installs `kbs` with identical subcommands.
+This reference describes the Kanbus command line. The Python package installs `kanbus` and the Rust crate installs `kbs` and `kanbus`; both implement the same subcommands and are tested against the same behavior specifications. The command index below is generated from the Python command tree. Commands that only the Rust implementation documents are listed after it.
 
 ## Global Flags
 
 All commands support:
 
-- `--json` Emit machine-readable JSON output
 - `--help` Show command help
 - `--version` Show CLI version (exempt from `kanbus-version` checks)
+
+These commands print machine-readable JSON with their own `--json` flag: `create`, `list`, `show`, `update`, `close`, `comment`, `validate`, `ready`, `now`, `standup`, `wiki list`, `wiki render`, `wiki search`, and `router plan` and `router recover`. Other commands print text. See [Machine-readable output](MACHINE_OUTPUT.md) for the shapes and exit codes.
 
 ## Project CLI version requirement
 
@@ -132,6 +133,8 @@ Options:
 - `--label <label>` Add a label (repeatable)
 - `--blocked-by <id>` Add a blocked-by dependency (repeatable)
 - `--description <text>` Set description body (use `-` to read from stdin)
+- `--local` Create the issue in `project-local/` instead of the shared board
+- `--project <label>` Create the issue in this project or a virtual project (see Virtual project routing below)
 - `--agent-platform <name>` Agent product name (Title Case; see Agent metadata)
 - `--agent-model <name>` Model name (Title Case)
 - `--agent-name <name>` Session or bot display name (required for complete provenance)
@@ -142,6 +145,8 @@ Example:
 ```bash
 kanbus create "Implement OAuth2 flow" --type task --priority 1 --label auth
 ```
+
+Virtual project routing: `create` writes to the current project unless `--project <label>` names another project (the current project key or a virtual project label) or `new_issue_project` is set in `.kanbus.yml`. `--project` overrides `new_issue_project`. `--local` without `--project` ignores `new_issue_project` and writes to the current project's `project-local/`; with `--project` it writes to that project's local directory. When `new_issue_project` is `ask`, `create` lists the project labels on stderr and reads one from stdin. If the session is not interactive (`KANBUS_NON_INTERACTIVE=1`, or stdin or stdout is not a terminal and `KANBUS_FORCE_INTERACTIVE` is not `1`), or stdin ends without an answer, `create` fails with exit code 1 and names the labels to pass to `--project`. An unknown label fails with `unknown project: <label>`.
 
 Example with agent metadata:
 
@@ -298,7 +303,7 @@ kbs standup [issue-ids...] \
 - **`--lookback`**: Rolling duration string (`8h`, `24h`, `1d` sugar for 24h). Ignored for calendar completed-day selection except as configured lookback metadata.
 - **`--skip-weekends` / `--no-skip-weekends`**: Calendar only. On Monday with skip enabled, completed bucket includes Friday–Sunday; otherwise previous calendar day only. No-op when `--window rolling`.
 - Profile defaults: `meeting-script` uses calendar + skip weekends; `director-brief` inherits global rolling + 24h. CLI flags override config and profile.
-- **Default fact feed** (no issue IDs): congregation scope (`in_progress` and `blocked`, cap 30).
+- **Default fact feed** (no issue IDs): congregation scope (see [Virtual projects](VIRTUAL_PROJECTS.md)) (`in_progress` and `blocked`, cap 30).
 - **`--rollup`**: `flat` (per-leaf bullets), `project` (one labeled bullet per project with bottom-up LLM rollup of right-now facts), or `tree` (nested by hierarchy with upward rollup on parents when children differ). When omitted: `project` for `virtual_projects` boards; `flat` for single-project board-wide; `tree` for explicit scoped issue IDs.
 - **Project labels** (congregation / `virtual_projects`): bracket prefixes use one canonical display name per partition — `virtual_projects.<key>.display_name` when set, else congregation `name` for the primary board, else the partition key. Issue `project_label` metadata is normalized so the same board never appears under two labels in one report.
 - **Close-out** section (both profiles): merged-but-open WIP, ready-to-close, external blocks, and a narrow stale WIP class (finishable phrasing such as waiting on review/deploy, no recent descendant activity). Capped at six bullets, prioritized for actionability. Likely questions skip issues already listed in Close-out.
@@ -685,12 +690,12 @@ Bulk issue operations.
 
 Update multiple issues selected by IDs and/or filters.
 
-- `--id` `TEXT`
-- `--where-type` `TEXT`
-- `--where-status` `TEXT`
-- `--set-status` `TEXT`
-- `--set-assignee` `TEXT`
-- `--no-validate`
+- `--id` `TEXT`: Identifier of an issue to update; repeat for several issues.
+- `--where-type` `TEXT`: Update every issue of this type.
+- `--where-status` `TEXT`: Update every issue with this status.
+- `--set-status` `TEXT`: Status to set on each matching issue.
+- `--set-assignee` `TEXT`: Assignee to set on each matching issue.
+- `--no-validate`: Skip configuration validation for these writes.
 
 ### `kanbus close`
 
@@ -698,19 +703,21 @@ Close an issue.
 
 - `IDENTIFIER` (argument)
 - `--comment` `TEXT`: Add a comment before closing.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus comment`
 
 Add a comment to an issue.
 
 - `[TOKENS]...` (argument)
-- `--body-file` `FILENAME`
-- `--no-validate`
-- `--agent-platform` `TEXT`
-- `--agent-model` `TEXT`
-- `--agent-name` `TEXT`
-- `--agent-settings` `TEXT`
+- `--body-file` `FILENAME`: Read the comment text from a file; use - for standard input.
+- `--no-validate`: Skip configuration validation for this write.
+- `--agent-platform` `TEXT`: Platform of the agent writing the comment.
+- `--agent-model` `TEXT`: Model the agent is running.
+- `--agent-name` `TEXT`: Name of the agent session or bot.
+- `--agent-settings` `TEXT`: Agent settings as a JSON object.
 - `--no-agent-provenance`: Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus commit`
 
@@ -722,9 +729,13 @@ Console-related utilities.
 
 #### `kanbus console close-detail`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 #### `kanbus console collapse`
+
+Deprecated: this command only reports that it is unavailable.
 
 Deprecated console command.
 
@@ -732,11 +743,15 @@ Deprecated console command.
 
 #### `kanbus console collapse-column`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 - `COLUMN` (argument)
 
 #### `kanbus console expand`
+
+Deprecated: this command only reports that it is unavailable.
 
 Deprecated console command.
 
@@ -744,11 +759,15 @@ Deprecated console command.
 
 #### `kanbus console expand-column`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 - `COLUMN` (argument)
 
 #### `kanbus console focus`
+
+Deprecated: this command only reports that it is unavailable.
 
 Focus on an issue and its descendants in the console.
 
@@ -773,6 +792,8 @@ Print the current view mode, or 'none'.
 
 #### `kanbus console maximize`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 #### `kanbus console now`
@@ -781,9 +802,13 @@ Emit JSON issues for the Now panel with JIT right-now summaries.
 
 #### `kanbus console reload`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 #### `kanbus console restore`
+
+Deprecated: this command only reports that it is unavailable.
 
 Deprecated console command.
 
@@ -800,6 +825,8 @@ Capture a PNG screenshot of the console board.
 
 #### `kanbus console search`
 
+Deprecated: this command only reports that it is unavailable.
+
 Set or clear the search query in the console.
 
 - `[QUERY]` (argument)
@@ -807,11 +834,15 @@ Set or clear the search query in the console.
 
 #### `kanbus console select`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 - `IDENTIFIER` (argument)
 
 #### `kanbus console set-setting`
+
+Deprecated: this command only reports that it is unavailable.
 
 Deprecated console command.
 
@@ -834,13 +865,19 @@ Print a human-readable summary of the current console UI state.
 
 #### `kanbus console toggle-settings`
 
+Deprecated: this command only reports that it is unavailable.
+
 Deprecated console command.
 
 #### `kanbus console unfocus`
 
+Deprecated: this command only reports that it is unavailable.
+
 Clear the current focus filter in the console.
 
 #### `kanbus console view`
+
+Deprecated: this command only reports that it is unavailable.
 
 Switch the console to a different view mode.
 
@@ -901,21 +938,23 @@ Report LLM usage costs.
 Create a new issue in the current project.
 
 - `[TITLE]...` (argument)
-- `--type` `TEXT`
-- `--priority` `INTEGER`
-- `--assignee` `TEXT`
-- `--parent` `TEXT`
-- `--label` `TEXT`
-- `--description` `TEXT`
-- `--local`
+- `--type` `TEXT`: Issue type, such as task, bug, story, epic or initiative.
+- `--priority` `INTEGER`: Priority from 0 (critical) to 4 (trivial).
+- `--assignee` `TEXT`: Person or agent the issue is assigned to.
+- `--parent` `TEXT`: Identifier of the parent issue.
+- `--label` `TEXT`: Label to add; repeat for several labels.
+- `--description` `TEXT`: Issue description text.
+- `--local`: Create the issue in project-local/ instead of the shared board.
+- `--project` `TEXT`: Project label to create the issue in: this project or a virtual project. Overrides new_issue_project.
 - `--id` `TEXT`: Explicitly specify the issue ID
 - `--focus`: Deprecated. UI control commands are temporarily unavailable.
-- `--no-validate`
-- `--agent-platform` `TEXT`
-- `--agent-model` `TEXT`
-- `--agent-name` `TEXT`
-- `--agent-settings` `TEXT`
+- `--no-validate`: Skip configuration validation for this write.
+- `--agent-platform` `TEXT`: Platform of the agent creating the issue, such as Cursor or Claude Code.
+- `--agent-model` `TEXT`: Model the agent is running.
+- `--agent-name` `TEXT`: Name of the agent session or bot.
+- `--agent-settings` `TEXT`: Agent settings as a JSON object.
 - `--no-agent-provenance`: Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus daemon-status`
 
@@ -930,8 +969,8 @@ Stop the daemon process.
 Delete an issue and its event history.
 
 - `IDENTIFIER` (argument)
-- `--yes`
-- `--recursive`
+- `--yes`: Delete without asking for confirmation.
+- `--recursive`: Also delete the issue's descendants.
 
 ### `kanbus dep`
 
@@ -952,23 +991,23 @@ File edit commands mirroring the Anthropic text editor tool.
 Create a new file with the given content.
 
 - `PATH` (argument)
-- `--file-text` `TEXT`
+- `--file-text` `TEXT`: Content of the new file.
 
 #### `kanbus edit insert`
 
 Insert text after the given line number (0 = beginning).
 
 - `PATH` (argument)
-- `--insert-line` `INTEGER`
-- `--insert-text` `TEXT`
+- `--insert-line` `INTEGER`: Line number after which to insert.
+- `--insert-text` `TEXT`: Text to insert.
 
 #### `kanbus edit str-replace`
 
 Replace exact text in file (must match exactly one location).
 
 - `PATH` (argument)
-- `--old-str` `TEXT`
-- `--new-str` `TEXT`
+- `--old-str` `TEXT`: Exact text to replace; it must occur once.
+- `--new-str` `TEXT`: Replacement text.
 
 #### `kanbus edit view`
 
@@ -1021,17 +1060,17 @@ Realtime gossip commands.
 
 Run a local UDS gossip broker.
 
-- `--socket` `PATH`
+- `--socket` `PATH`: Path of the Unix socket to listen on.
 
 #### `kanbus gossip watch`
 
 Watch gossip notifications and update overlay cache.
 
-- `--project` `TEXT`
-- `--transport` `TEXT`
-- `--broker` `TEXT`
-- `--autostart`, `--no-autostart`
-- `--keepalive`, `--no-keepalive`
+- `--project` `TEXT`: Project label to watch.
+- `--transport` `TEXT`: Realtime transport, such as mqtt.
+- `--broker` `TEXT`: Broker URL, such as mqtt://host:1883.
+- `--autostart`, `--no-autostart`: Whether to start a local broker automatically.
+- `--keepalive`, `--no-keepalive`: Whether to keep the connection alive between events.
 - `--print`, `--no-print`: Print each received envelope as JSON (NDJSON) to stdout.
 
 ### `kanbus hooks`
@@ -1042,6 +1081,14 @@ Inspect and validate lifecycle hook configuration.
 
 List configured hooks and built-in providers.
 
+#### `kanbus hooks trust`
+
+Approve the hooks this repository defines so they may run on this machine.
+
+#### `kanbus hooks untrust`
+
+Withdraw approval of this repository's hooks.
+
 #### `kanbus hooks validate`
 
 Validate hook commands, IDs, and event bindings.
@@ -1050,7 +1097,7 @@ Validate hook commands, IDs, and event bindings.
 
 Initialize a Kanbus project in the current repository.
 
-- `--local`
+- `--local`: Also create project-local/, a gitignored board for personal issues.
 
 ### `kanbus jira`
 
@@ -1080,20 +1127,21 @@ Batch compact (summarize) issues based on lifecycle policies.
 
 List issues in the current project.
 
-- `--status` `TEXT`
-- `--type` `TEXT`
-- `--assignee` `TEXT`
-- `--label` `TEXT`
-- `--parent` `TEXT`
-- `--sort` `TEXT`
-- `--search` `TEXT`
+- `--status` `TEXT`: Only issues with this status.
+- `--type` `TEXT`: Only issues of this type.
+- `--assignee` `TEXT`: Only issues assigned to this person.
+- `--label` `TEXT`: Only issues with this label.
+- `--parent` `TEXT`: Only children of this issue.
+- `--sort` `TEXT`: Sort by priority.
+- `--search` `TEXT`: Only issues whose text matches this search.
 - `--project` `TEXT`: Filter by project label.
-- `--no-local`
-- `--local-only`
+- `--no-local`: Leave out issues from project-local/.
+- `--local-only`: Show only issues from project-local/.
 - `--limit` `INTEGER`: Maximum issues to display (0 for no limit).
 - `--all`: Show all issues (same as --limit 0).
 - `--porcelain`: Plain, non-colorized output for machine parsing.
 - `--full-ids`: Show full issue keys even in single-project context.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus localize`
 
@@ -1136,24 +1184,24 @@ Move an issue to a different issue type.
 
 - `IDENTIFIER` (argument)
 - `ISSUE_TYPE` (argument)
-- `--status` `TEXT`
-- `--no-validate`
+- `--status` `TEXT`: Also set this status after the move.
+- `--no-validate`: Skip configuration validation for this write.
 
 ### `kanbus now`
 
 List recently-updated issues with right-now summaries.
 
 - `[ISSUE_IDS]...` (argument)
-- `--limit` `INTEGER`
-- `--all`
-- `--list`
-- `--no-recursive`
-- `--expanded`
-- `--collapsed`
-- `--raw`
-- `--yaml`
-- `--json`
-- `--text`
+- `--limit` `INTEGER`: Show only this many of the most recently updated issues.
+- `--all`: Show every issue as a YAML tree.
+- `--list`: Print a reverse-chronological YAML list instead of the tree.
+- `--no-recursive`: Do not include descendants.
+- `--expanded`: Show tree nodes with expanded markers.
+- `--collapsed`: Show tree nodes with collapsed markers.
+- `--raw`: Show titles only, without summaries.
+- `--yaml`: Print YAML.
+- `--json`: Print JSON.
+- `--text`: Print plain text.
 - `--status` `TEXT`: Status filter. Default: in_progress. Use all for every status.
 - `--purge`: Clear right_now_summary and right_now_updated_at across the board.
 
@@ -1165,8 +1213,8 @@ Overlay cache commands.
 
 Sweep overlay cache entries.
 
-- `--project` `TEXT`
-- `--all`
+- `--project` `TEXT`: Project label to clean.
+- `--all`: Clean every project.
 
 #### `kanbus overlay install-hooks`
 
@@ -1176,10 +1224,10 @@ Install git hooks to run overlay gc after git operations.
 
 Reconcile overlay cache entries against canonical issue files.
 
-- `--project` `TEXT`
-- `--all`
-- `--prune`
-- `--dry-run`
+- `--project` `TEXT`: Project label to reconcile.
+- `--all`: Reconcile every project.
+- `--prune`: Remove overlay entries that no longer match a file.
+- `--dry-run`: Report what would change without changing it.
 
 ### `kanbus policy`
 
@@ -1222,8 +1270,8 @@ Promote a local issue to the shared project.
 
 List issues that are ready (not blocked).
 
-- `--no-local`
-- `--local-only`
+- `--no-local`: Leave out issues from project-local/.
+- `--local-only`: Show only issues from project-local/.
 
 ### `kanbus rekey`
 
@@ -1236,7 +1284,7 @@ Rename a project key and all issue IDs.
 
 Repair a broken project structure.
 
-- `--yes`
+- `--yes`: Apply the repairs without asking for confirmation.
 
 ### `kanbus router`
 
@@ -1252,8 +1300,8 @@ Request cancellation for an active package and preserve its checkpoint.
 
 Hold new starts for exactly one configured route.
 
-- `--class` `TEXT`
-- `--provider-profile` `TEXT`
+- `--class` `TEXT`: Agent class the hold applies to.
+- `--provider-profile` `TEXT`: Provider profile the hold applies to.
 
 #### `kanbus router pause`
 
@@ -1295,8 +1343,8 @@ Stop future scheduler starts after the current package finishes.
 
 Release a hold for exactly one configured route.
 
-- `--class` `TEXT`
-- `--provider-profile` `TEXT`
+- `--class` `TEXT`: Agent class whose hold is released.
+- `--provider-profile` `TEXT`: Provider profile whose hold is released.
 
 ### `kanbus setup`
 
@@ -1306,7 +1354,7 @@ Setup utilities for Kanbus.
 
 Ensure AGENTS.md contains Kanbus instructions.
 
-- `--force`
+- `--force`: Overwrite the existing Kanbus section without prompting.
 
 #### `kanbus setup ai`
 
@@ -1331,7 +1379,7 @@ Store or inspect any user-level Kanbus environment value in ~/.kanbus.env.
 Show details for an issue.
 
 - `IDENTIFIER` (argument)
-- `--json`
+- `--json`: Print the issue as JSON.
 - `--raw`: Show raw issue data without summary interception
 
 ### `kanbus snyk`
@@ -1355,10 +1403,10 @@ Generate on-demand standup reports from right-now facts.
 - `--profile` `TEXT`: Standup profile: meeting-script or director-brief (default: meeting-script).
 - `--window` `[rolling|calendar]`: Standup window mode: rolling or calendar.
 - `--lookback` `TEXT`: Rolling lookback duration (for example 24h or 1d).
-- `--skip-weekends`
-- `--no-skip-weekends`
-- `--json`
-- `--no-recursive`
+- `--skip-weekends`: Skip weekends when computing the reporting window.
+- `--no-skip-weekends`: Include weekends when computing the reporting window.
+- `--json`: Print the standup as JSON.
+- `--no-recursive`: Do not include descendants.
 - `--rollup` `[flat|project|tree]`: Today rollup: flat, project (multi-board default), or tree.
 
 ### `kanbus stats`
@@ -1377,25 +1425,28 @@ Summarize an issue using AI.
 Update an existing issue.
 
 - `IDENTIFIER` (argument)
-- `--title` `TEXT`
-- `--description` `TEXT`
-- `--status` `TEXT`
-- `--priority` `INTEGER`
-- `--assignee` `TEXT`
-- `--parent` `TEXT`
-- `--add-label` `TEXT`
-- `--remove-label` `TEXT`
-- `--set-labels` `TEXT`
-- `--claim`
-- `--no-validate`
-- `--agent-platform` `TEXT`
-- `--agent-model` `TEXT`
-- `--agent-name` `TEXT`
-- `--agent-settings` `TEXT`
+- `--title` `TEXT`: New title.
+- `--description` `TEXT`: New description.
+- `--status` `TEXT`: New status key, such as open, in_progress, blocked or closed.
+- `--priority` `INTEGER`: New priority from 0 (critical) to 4 (trivial).
+- `--assignee` `TEXT`: New assignee.
+- `--parent` `TEXT`: New parent issue identifier.
+- `--add-label` `TEXT`: Label to add; repeat for several labels.
+- `--remove-label` `TEXT`: Label to remove; repeat for several labels.
+- `--set-labels` `TEXT`: Replace all labels with this comma-separated list.
+- `--claim`: Assign the issue to you and move it to in_progress.
+- `--no-validate`: Skip configuration validation for this write.
+- `--agent-platform` `TEXT`: Platform of the agent making the change.
+- `--agent-model` `TEXT`: Model the agent is running.
+- `--agent-name` `TEXT`: Name of the agent session or bot.
+- `--agent-settings` `TEXT`: Agent settings as a JSON object.
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus validate`
 
 Validate project integrity.
+
+- `--json`: Print machine-readable JSON instead of text.
 
 ### `kanbus wiki`
 
@@ -1417,7 +1468,7 @@ Validate wiki-internal markdown links across the wiki tree.
 
 List wiki pages.
 
-- `--json`
+- `--json`: Print the page list as JSON.
 - `--limit` `INTEGER`: Maximum pages to display (0 for no limit).
 
 #### `kanbus wiki render`
@@ -1425,15 +1476,15 @@ List wiki pages.
 Render a wiki page.
 
 - `PAGE` (argument)
-- `--json`
-- `--html`
+- `--json`: Print the rendered page as JSON.
+- `--html`: Render the page as HTML.
 
 #### `kanbus wiki search`
 
 Search wiki pages by path, title, and body.
 
 - `QUERY` (argument)
-- `--json`
+- `--json`: Print the matches as JSON.
 - `--limit` `INTEGER`: Maximum pages to display (0 for no limit).
 
 #### `kanbus wiki show`
@@ -1442,3 +1493,33 @@ Show raw wiki page source without rendering templates.
 
 - `PAGE` (argument)
 <!-- END GENERATED: command-index -->
+
+## Commands the generated index does not list
+
+These commands exist in the Rust implementation and are not part of the Python command tree the index is generated from.
+
+### `kbs comment update|delete|ensure-ids`
+
+- `kbs comment update <issue> <comment-id> [text] [--agent-platform N] [--agent-model N] [--agent-name N] [--agent-settings JSON]` replaces a comment's text, with the same provenance flags as `kbs comment`. The comment id may be a prefix.
+- `kbs comment delete <issue> <comment-id>` removes a comment.
+- `kbs comment ensure-ids <issue>` assigns ids to legacy comments that lack them.
+
+### `kbs cloud token`
+
+Manages scoped API tokens used by CLI MQTT clients against a cloud deployment.
+
+- `kbs cloud token create --account <tenant> --project <project> [--scopes subscribe,read,publish] [--days 90] [--base-url URL] [--id-token JWT]`
+- `kbs cloud token list [--account <tenant>] [--project <project>] [--base-url URL] [--id-token JWT]`
+- `kbs cloud token revoke <token-id> [--base-url URL] [--id-token JWT]`
+
+### `kbs daemon --root <path>`
+
+Runs the index daemon server for the repository at `<path>`. The daemon is opt-in: set `KANBUS_DAEMON=1` for the CLI to use it. See `kbs daemon-status` and `kbs daemon-stop`.
+
+### `kbs console log`
+
+- `kbs console log [--output <path>] [--url <url>]` streams browser console logs to a local file. `--url` overrides the console telemetry URL.
+
+### `kbs show --project-root`
+
+- `kbs show <id> --project-root <dir>` scopes the lookup to the project whose `.kanbus.yml` is in `<dir>`.

@@ -2001,7 +2001,6 @@ def test_run_adapter_default_adapter_executes_and_commits_result(monkeypatch, tm
         router_execution, "_create_isolated_worktree", lambda *_a, **_kw: worktree
     )
     monkeypatch.setattr(router_execution, "_validate_worktree_changes", lambda *_: None)
-    # A finished agent leaves a change in its worktree.
     monkeypatch.setattr(
         router_execution,
         "_agent_changed_paths",

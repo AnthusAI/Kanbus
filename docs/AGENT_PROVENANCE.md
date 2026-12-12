@@ -50,6 +50,29 @@ kbs comment update kbs-abc <comment-id> --agent-platform "Cursor" --agent-model 
 
 `close` does not take agent flags. Settings (`--agent-settings`) are optional.
 
+## Environment variables and flags
+
+CLI flags override environment values; empty or whitespace-only environment values are treated as absent. Flags are accepted by `create`, `comment`, `update`, and `comment update`.
+
+| Variable | Flag | Purpose |
+| --- | --- | --- |
+| `KANBUS_AGENT_PLATFORM` | `--agent-platform` | Product name |
+| `KANBUS_AGENT_MODEL` | `--agent-model` | Model name |
+| `KANBUS_AGENT_NAME` | `--agent-name` | Session or bot name (required for complete provenance) |
+| `KANBUS_AGENT_SETTINGS` | `--agent-settings` | Optional JSON object string |
+
+Platform and model must both be present or both absent; partial metadata fails with `agent metadata requires both platform and model`. Kanbus stores platform lowercased with spaces as underscores (`Claude Code` becomes `claude_code`); model is stored as passed. When metadata is absent, the `agent` field is omitted entirely and the CLI shows no Agent row. Purely human authors omit it.
+
+### Settings
+
+`--agent-settings` and `KANBUS_AGENT_SETTINGS` accept a JSON object. Recommended keys: `temperature` (for example `0.7`), `thinking_level` (`off`, `low`, `medium`, `high`), `max_output_tokens` (positive integer). Other non-secret keys such as `speed` or `reasoning_effort` are accepted; there is no closed allowlist.
+
+**No secrets:** never store API keys, tokens, passwords, or credentials in agent metadata. Keys matching `api_key`, `token`, `secret`, `password`, or `credential` (case-insensitive) are rejected with `agent settings must not contain secret-like keys`. The serialized `agent` block is limited to 2 KB.
+
+### Beads compatibility
+
+In Beads compatibility mode (`--beads` or `beads_compatibility: true` in `.kanbus.yml`), agent metadata is rejected with `agent metadata requires native Kanbus issue storage`. Use native Kanbus storage when you need provenance.
+
 ## Host identity snippets
 
 Paste the block that matches the product into **that product's** project instructions or rules. Do not put these strings in shared `AGENTS.md`.

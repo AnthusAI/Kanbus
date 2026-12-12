@@ -15,9 +15,11 @@ Kanbus keeps issues, events, and wiki pages as ordinary files next to your code,
 ## Quick start
 
 ```bash
-pip install kanbus        # or: cargo install kanbus, or download kbs from GitHub Releases
+pip install kanbus        # installs the `kanbus` command
+cargo install kanbus      # installs `kbs`, `kanbus` and the `kbsc` console
+                          # or download kbs from GitHub Releases
 
-kbs init                  # or: kanbus init
+kbs init                  # with pip, use `kanbus` in place of `kbs`
 kbs create "Implement the login flow"
 kbs list --status open
 kbs show <id>
@@ -54,16 +56,20 @@ The index daemon is opt-in: set `KANBUS_DAEMON=1` to let read-heavy commands use
 
 ## Console
 
+Prebuilt `kbs` and `kbsc` binaries are published for Linux, macOS (Apple Silicon and Intel) and Windows. The Rust test suite runs on Linux only. The Python CLI runs anywhere Python 3.11 or later does, and its install is checked on Linux, macOS and Windows.
+
 `kbsc` serves a web board for the repository you run it in, on the `console_port` from `.kanbus.yml` or `http://127.0.0.1:5174/`. Prebuilt binaries embed the frontend, and `kbs console screenshot` captures the board as a PNG. See [Getting Started](docs/GETTING_STARTED.md) for installation and `./dev.sh` for development.
 
 ## Documentation
 
-- [Getting Started](docs/GETTING_STARTED.md)
+- [Documentation site](https://kanb.us/docs/) and [Getting Started](docs/GETTING_STARTED.md)
+- [Concepts and data model](docs/CONCEPTS.md)
 - [CLI reference](docs/CLI_REFERENCE.md) and [configuration](docs/CONFIGURATION.md), both generated from the code
 - [Methodologies](docs/METHODOLOGIES.md): pluggable process guidance for your agents
 - [Realtime collaboration](docs/REALTIME.md), [wiki guide](docs/WIKI_GUIDE.md), [lifecycle hooks](docs/LIFECYCLE_HOOKS.md)
-- [Agent compaction and right-now summaries](docs/AGENT_COMPACTION_RIGHT_NOW.md); run `kbs setup ai` once to store an LLM key for AI features
+- [Agent compaction and right-now summaries](docs/AGENT_COMPACTION_RIGHT_NOW.md); run `kbs setup ai` once to store an LLM key for AI features, and see [what leaves your machine](docs/DATA_FLOW.md)
 - [Architecture](docs/ARCHITECTURE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
+- [Roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)
 
 ## Contributing
 

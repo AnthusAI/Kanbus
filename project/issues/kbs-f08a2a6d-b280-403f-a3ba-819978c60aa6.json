@@ -1,0 +1,32 @@
+{
+  "id": "kbs-f08a2a6d-b280-403f-a3ba-819978c60aa6",
+  "title": "Clean test and accidental records off the Kanbus board and stop the router harness writing to it",
+  "description": "The repository's own board (`project/`) contains records that are not real work.\n\nEvidence (1,108 issues, 540 events at fd2d8f8):\n- 23 closed \"Router container smoke test <hash>\" issues, written into the real board by `tools/issue_router_container_integration_harness.py:551`.\n- 10 issues titled \"State change: status -> in_progress\" (accidental creations).\n- Test records: `custom-uuid-0000001.json` (\"Nonstandard ID trial\"), `tskl-7pd` (\"Signal Test Issue\"), two \"Live MQTT demo issue\" records, `993960.json` (malformed id with no prefix).\n- 28 distinct issue ids in `project/events/` have no issue file.\n- `project/config.yaml` (76 lines, `prefix: tsk`) is a Taskulus-era config that no code reads; the only mention is an error string at `python/src/kanbus/migration.py:437`.\n- Ten sets of duplicate-title issues (for example \"Epic local configuration overrides\" appears 4 times).\n- Four `project/issues/tskl-*.json` files contain a personal home path (tskl-eo2.5.1, tskl-eu9, tskl-nra, tskl-wti; 50 occurrences).\n\nChange: delete the smoke-test, accidental and test records with `kbs delete` (Rust CLI), then make the container harness create its issue in a temporary project so it never touches the repository board. Delete `project/config.yaml`. For duplicate titles, keep the most complete record and close the others with a comment pointing at the survivor. Replace the personal path in the four old records with a neutral placeholder. Decide with the owner whether orphan event files are removed.\n\nDone when: `kbs list` on the repository shows none of the listed records, running the container harness leaves `git status` clean, and `kbs validate` passes.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "chore",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "cruft",
+    "board"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "4c96162f-1d3d-4392-ac50-46abcf3a3ff3",
+      "author": "unknown",
+      "text": "Removed 35 smoke-test and accidental records, project/config.yaml, and the personal home path in four tskl records (PR #572). Not done: duplicate-title merges, orphan event files, and the harness change (it clones origin into temp dirs, so it does not write to this checkout). kbs validate still reports 43 legacy-data errors (tskl task/task nesting, 'blocks' dependency type, closed_at); those predate this and need their own issue.",
+      "created_at": "2026-12-10T23:06:41.663011198Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T20:16:55.215883774Z",
+  "updated_at": "2026-12-11T00:16:42.171633780Z",
+  "closed_at": "2026-12-11T00:16:42.103125555Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

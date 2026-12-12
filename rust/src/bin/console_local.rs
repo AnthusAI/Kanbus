@@ -258,9 +258,15 @@ async fn main() {
     trace("checking project structure");
     maybe_prompt_project_repair(&data_root);
     trace("loading config");
-    let (bind_ip, bind_host) = resolve_bind_host(std::env::var("CONSOLE_HOST").ok());
+    let (bind_ip, bind_host) = match resolve_bind_host(std::env::var("CONSOLE_HOST").ok()) {
+        Ok(resolved) => resolved,
+        Err(message) => {
+            eprintln!("Error: {message}");
+            let _ = std::io::stderr().flush();
+            std::process::exit(1);
+        }
+    };
 
-    // Try to load console_port from project config
     let config_port = match FileStore::new(&data_root).load_config() {
         Ok(cfg) => {
             if let Some(port) = cfg.console_port {
@@ -294,7 +300,6 @@ async fn main() {
                 .map(|root| root.join("apps/console/dist"))
         })
         .or_else(|| {
-            // Try Kanbus repo location as fallback
             let kanbus_dist = repo_root.join("apps/console/dist");
             if kanbus_dist.exists() {
                 Some(kanbus_dist)
@@ -313,7 +318,6 @@ async fn main() {
     let telemetry_log = open_telemetry_log(&repo_root);
 
     trace("loading UI state");
-    // Load persisted console UI state (or start with empty state)
     let state_file_path = state_path(&data_root).unwrap_or_else(|_| {
         data_root
             .join(".kanbus")
@@ -394,7 +398,6 @@ async fn main() {
     println!("Console backend listening on http://{bind_host}:{port} (embedded assets)");
     #[cfg(not(feature = "embed-assets"))]
     {
-        // Verify assets directory exists before starting server
         if !assets_root.exists() {
             eprintln!("\nNote: Console UI assets not found at {:?}", assets_root);
             eprintln!("The API will work, but the web UI won't load.");
@@ -473,34 +476,43 @@ fn maybe_prompt_project_repair(root: &Path) {
     }
 }
 
-fn resolve_bind_host(value: Option<String>) -> (IpAddr, String) {
-    let fallback = "127.0.0.1";
-    let raw = value.unwrap_or_else(|| fallback.to_string());
+const DEFAULT_BIND_HOST: &str = "0.0.0.0";
+const LOOPBACK_BIND_HOST: &str = "127.0.0.1";
+
+/// Resolve the interface `kbsc` binds from the `CONSOLE_HOST` value.
+///
+/// An unset or empty value binds every interface (`0.0.0.0`) so the console is
+/// reachable from other devices on the local network. `localhost` means the
+/// loopback address `127.0.0.1`. Any other value must be an IP address.
+///
+/// # Arguments
+/// * `value` - The raw `CONSOLE_HOST` value, if set
+///
+/// # Returns
+/// The parsed address and the host text used in startup messages.
+///
+/// # Errors
+/// Returns a message naming the value when it is not an IP address or `localhost`.
+fn resolve_bind_host(value: Option<String>) -> Result<(IpAddr, String), String> {
+    let raw = value.unwrap_or_default();
     let candidate = raw.trim();
     if candidate.is_empty() {
-        return (
-            fallback.parse().expect("valid fallback ip"),
-            fallback.to_string(),
-        );
+        return Ok((
+            DEFAULT_BIND_HOST.parse().expect("valid default ip"),
+            DEFAULT_BIND_HOST.to_string(),
+        ));
     }
     if candidate.eq_ignore_ascii_case("localhost") {
-        return (
-            fallback.parse().expect("valid localhost ip"),
-            fallback.to_string(),
-        );
+        return Ok((
+            LOOPBACK_BIND_HOST.parse().expect("valid loopback ip"),
+            LOOPBACK_BIND_HOST.to_string(),
+        ));
     }
     match candidate.parse::<IpAddr>() {
-        Ok(ip) => (ip, candidate.to_string()),
-        Err(_) => {
-            eprintln!(
-                "Warning: CONSOLE_HOST '{}' is invalid; defaulting to 127.0.0.1",
-                candidate
-            );
-            (
-                fallback.parse().expect("valid fallback ip"),
-                fallback.to_string(),
-            )
-        }
+        Ok(ip) => Ok((ip, candidate.to_string())),
+        Err(_) => Err(format!(
+            "CONSOLE_HOST '{candidate}' is not a valid IP address or 'localhost'"
+        )),
     }
 }
 
@@ -875,11 +887,12 @@ async fn reject_invalid_tenant_segments(
     next.run(request).await
 }
 
-/// Writes (comments, status changes) are refused from anything but the
-/// loopback interface. `kbsc` binds `0.0.0.0` so it is reachable from other
-/// devices on the network for reads; there is no per-user authentication, so
-/// a remote write would be anonymous and unauthorized. Localhost is treated
-/// as the operator's own shell.
+/// Writes (comments, status changes, assignments) are refused from anything
+/// but a loopback peer address. By default `kbsc` listens on every interface
+/// (`CONSOLE_HOST` unset means `0.0.0.0`), so other devices on the network can
+/// read the board; there is no per-user authentication, so a remote write
+/// would be anonymous and unauthorized. A loopback caller is treated as the
+/// operator's own shell.
 fn require_loopback(addr: SocketAddr) -> Option<Response> {
     if addr.ip().is_loopback() {
         return None;
@@ -1309,8 +1322,6 @@ fn build_telemetry_payload(payload: JsonValue, tenant: Option<(String, String)>)
     JsonValue::Object(map).to_string()
 }
 
-// Notification handlers for real-time issue updates
-
 async fn post_notification(
     State(state): State<AppState>,
     selection: TenantSelection,
@@ -1318,9 +1329,7 @@ async fn post_notification(
 ) -> Result<StatusCode, ConsoleApiError> {
     let trusted_base_root = state.base_root.clone();
     let session = notification_session(&state, selection).await?;
-    // Update cached UI state based on the event
     update_ui_state_from_event(&session, &event, &trusted_base_root).await;
-    // Broadcast the notification to all SSE subscribers
     let _ = session.notification_tx.send(event);
     Ok(StatusCode::OK)
 }
@@ -1400,7 +1409,6 @@ async fn get_realtime_events(
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ConsoleApiError> {
     let state = notification_session(&state, selection).await?;
     let receiver = state.notification_tx.subscribe();
-    // Replay last-known UI state to the new subscriber, if any state has been set
     let replay_events: Vec<Result<Event, Infallible>> = {
         let ui_state = state.ui_state.read().await;
         let mut events = Vec::new();
@@ -1414,7 +1422,6 @@ async fn get_realtime_events(
                 events.push(Ok(Event::default().data(data)));
             }
         } else if ui_state.view_mode.is_some() || ui_state.search_query.is_some() {
-            // Replay view mode if set
             if let Some(ref mode) = ui_state.view_mode {
                 let notification = NotificationEvent::UiControl {
                     action: UiControlAction::SetViewMode { mode: mode.clone() },
@@ -1423,7 +1430,6 @@ async fn get_realtime_events(
                     events.push(Ok(Event::default().data(data)));
                 }
             }
-            // Replay search query if set
             if let Some(ref query) = ui_state.search_query {
                 let notification = NotificationEvent::UiControl {
                     action: UiControlAction::SetSearch {
@@ -1441,13 +1447,10 @@ async fn get_realtime_events(
     let replay_stream = stream::iter(replay_events);
     let live_stream = BroadcastStream::new(receiver).filter_map(|event| async move {
         match event {
-            Ok(notification) => {
-                // Serialize the notification event to JSON
-                match serde_json::to_string(&notification) {
-                    Ok(data) => Some(Ok(Event::default().data(data))),
-                    Err(_) => None,
-                }
-            }
+            Ok(notification) => match serde_json::to_string(&notification) {
+                Ok(data) => Some(Ok(Event::default().data(data))),
+                Err(_) => None,
+            },
             Err(_) => None,
         }
     });
@@ -1711,7 +1714,6 @@ async fn post_render_d2(body: Bytes) -> Response {
 }
 
 fn render_d2_diagram_blocking(body: Bytes) -> Response {
-    // Check if d2 is installed
     let d2_available = Command::new("which")
         .arg("d2")
         .output()
@@ -1725,7 +1727,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         );
     }
 
-    // Parse request body to get D2 source
     let request: JsonValue = match serde_json::from_slice(&body) {
         Ok(json) => json,
         Err(_) => return error_response("Invalid JSON", StatusCode::BAD_REQUEST),
@@ -1736,7 +1737,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         None => return error_response("Missing 'source' field", StatusCode::BAD_REQUEST),
     };
 
-    // Get theme from request, default to light theme
     let theme = request
         .get("theme")
         .and_then(|t| t.as_str())
@@ -1744,7 +1744,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
 
     eprintln!("D2 render request: theme={}", theme);
 
-    // Prepend neutral gray theme overrides to D2 source
     let theme_overrides = if theme == "dark" {
         "vars: {
   d2-config: {
@@ -1778,7 +1777,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
 
     let full_source = format!("{}{}", theme_overrides, source);
 
-    // Create temp files for input and output with unique names
     let temp_dir = std::env::temp_dir();
     let unique_id = format!(
         "{}-{}",
@@ -1788,7 +1786,6 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
     let input_path = temp_dir.join(format!("kanbus_d2_{}.d2", unique_id));
     let output_path = temp_dir.join(format!("kanbus_d2_{}.svg", unique_id));
 
-    // Write D2 source to temp file
     if let Err(e) = std::fs::write(&input_path, &full_source) {
         return error_response(
             format!("Failed to write temp file: {}", e),
@@ -1796,14 +1793,11 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         );
     }
 
-    // Run d2 to render SVG with neutral theme
     let mut cmd = Command::new("d2");
 
     if theme == "dark" {
-        // Dark mode: Use theme 0 with custom neutral gray palette overrides
         cmd.arg("--dark-theme").arg("0");
     } else {
-        // Light mode: Use theme 1 (Neutral Grey) - works perfectly as-is
         cmd.arg("--theme").arg("1");
     }
 
@@ -1811,27 +1805,23 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
     cmd.arg(output_path.to_str().unwrap_or(""));
     let output = cmd.output();
 
-    // Clean up input file
     let _ = std::fs::remove_file(&input_path);
 
     match output {
-        Ok(result) if result.status.success() => {
-            // Read the SVG output
-            match std::fs::read_to_string(&output_path) {
-                Ok(svg) => {
-                    let _ = std::fs::remove_file(&output_path);
-                    let response_json = serde_json::json!({ "svg": svg });
-                    Json(response_json).into_response()
-                }
-                Err(e) => {
-                    let _ = std::fs::remove_file(&output_path);
-                    error_response(
-                        format!("Failed to read SVG output: {}", e),
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                    )
-                }
+        Ok(result) if result.status.success() => match std::fs::read_to_string(&output_path) {
+            Ok(svg) => {
+                let _ = std::fs::remove_file(&output_path);
+                let response_json = serde_json::json!({ "svg": svg });
+                Json(response_json).into_response()
             }
-        }
+            Err(e) => {
+                let _ = std::fs::remove_file(&output_path);
+                error_response(
+                    format!("Failed to read SVG output: {}", e),
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                )
+            }
+        },
         Ok(result) => {
             let _ = std::fs::remove_file(&output_path);
             let stderr = String::from_utf8_lossy(&result.stderr);
@@ -1963,7 +1953,6 @@ fn parse_json_body(body: &Bytes) -> JsonValue {
 }
 
 fn resolve_repo_root() -> PathBuf {
-    // Start from current directory and walk up to find .kanbus.yml
     let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
 
     let mut path = current.as_path();
@@ -1977,7 +1966,6 @@ fn resolve_repo_root() -> PathBuf {
         }
     }
 
-    // No .kanbus.yml found - fail with a helpful error message
     eprintln!("Error: Could not find .kanbus.yml in current directory or any parent directory.");
     eprintln!("Current directory: {}", current.display());
     eprintln!("\nTo initialize a Kanbus project, run: kanbus init");
@@ -2030,7 +2018,6 @@ async fn get_favicon(State(state): State<AppState>) -> Response {
             return response;
         }
     }
-    // no favicon available; return 204 No Content
     Response::builder()
         .status(StatusCode::NO_CONTENT)
         .body(Body::empty())
@@ -2051,7 +2038,6 @@ fn serve_asset(state: &AppState, asset_path: &str) -> Response {
         return serve_asset_from_filesystem(state, asset_path);
     }
 
-    // Try embedded assets first (if feature enabled and no explicit override)
     #[cfg(feature = "embed-assets")]
     {
         if let Some(embedded_file) = EmbeddedAssets::get(asset_path) {
@@ -2071,7 +2057,23 @@ fn serve_asset(state: &AppState, asset_path: &str) -> Response {
         }
     }
 
-    // Fallback to filesystem (development or asset not found in embedded)
+    // With embedded assets compiled in, never fall back to the filesystem: a
+    // miss is either a stale asset name (404) or a client-side route (SPA index).
+    #[cfg(feature = "embed-assets")]
+    {
+        let looks_like_file = asset_path.starts_with("assets/")
+            || asset_path
+                .rsplit('/')
+                .next()
+                .is_some_and(|name| name.contains('.'));
+        if !looks_like_file && asset_path != "index.html" {
+            return serve_asset(state, "index.html");
+        }
+        error_response("asset not found", StatusCode::NOT_FOUND)
+    }
+
+    // Fallback to filesystem (builds without embedded assets)
+    #[cfg(not(feature = "embed-assets"))]
     serve_asset_from_filesystem(state, asset_path)
 }
 
@@ -2531,9 +2533,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_reply_to_a_blocked_package_requeues_it_to_open_not_in_progress() {
-        // Regression test: #332's first Node implementation requeued to
-        // "in_progress", which the router never schedules from (only "open"
-        // is polled as ready-to-run), silently stranding the human's reply.
+        // The router schedules work only from "open", so a reply must requeue there.
         let _guard = env_guard();
         let temp = tempfile::tempdir().expect("tempdir");
         let root = temp.path().canonicalize().expect("canonical root");
@@ -2651,14 +2651,35 @@ mod tests {
     }
 
     #[test]
-    fn resolve_bind_host_handles_localhost_and_invalid_input() {
-        let (localhost_ip, localhost_host) = resolve_bind_host(Some("localhost".to_string()));
-        assert_eq!(localhost_ip.to_string(), "127.0.0.1");
-        assert_eq!(localhost_host, "127.0.0.1");
+    fn resolve_bind_host_defaults_to_all_interfaces_when_unset_or_empty() {
+        for value in [None, Some(String::new()), Some("   ".to_string())] {
+            let (ip, host) = resolve_bind_host(value).expect("default host");
+            assert_eq!(ip.to_string(), "0.0.0.0");
+            assert_eq!(host, "0.0.0.0");
+        }
+    }
 
-        let (fallback_ip, fallback_host) = resolve_bind_host(Some("not-an-ip".to_string()));
-        assert_eq!(fallback_ip.to_string(), "127.0.0.1");
-        assert_eq!(fallback_host, "127.0.0.1");
+    #[test]
+    fn resolve_bind_host_maps_localhost_and_accepts_explicit_addresses() {
+        let (ip, host) = resolve_bind_host(Some("LocalHost".to_string())).expect("localhost");
+        assert_eq!(ip.to_string(), "127.0.0.1");
+        assert_eq!(host, "127.0.0.1");
+
+        let (ip, host) = resolve_bind_host(Some("192.168.1.20".to_string())).expect("lan ip");
+        assert_eq!(ip.to_string(), "192.168.1.20");
+        assert_eq!(host, "192.168.1.20");
+
+        let (ip, _) = resolve_bind_host(Some("::1".to_string())).expect("ipv6 loopback");
+        assert!(ip.is_loopback());
+    }
+
+    #[test]
+    fn resolve_bind_host_rejects_invalid_values_without_falling_back() {
+        let error = resolve_bind_host(Some("not-an-ip".to_string())).expect_err("invalid host");
+        assert_eq!(
+            error,
+            "CONSOLE_HOST 'not-an-ip' is not a valid IP address or 'localhost'"
+        );
     }
 
     #[test]
@@ -2973,6 +2994,31 @@ mod tests {
 
         let response = serve_asset(&state, "missing-asset.js");
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[cfg(feature = "embed-assets")]
+    #[test]
+    fn serve_asset_embedded_miss_never_reports_missing_assets_directory() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let (telemetry_tx, _) = broadcast::channel(8);
+        let (notification_tx, _) = broadcast::channel(8);
+        let state = AppState {
+            base_root: temp.path().to_path_buf(),
+            assets_root: temp.path().join("missing-assets"),
+            multi_tenant: false,
+            assets_root_explicit: false,
+            telemetry_tx,
+            telemetry_log: None,
+            notification_tx,
+            snapshot_feeds: SnapshotFeedRegistry::new(),
+            tenant_notifications: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
+            ui_state: Arc::new(tokio::sync::RwLock::new(ConsoleUiState::default())),
+        };
+
+        let stale = serve_asset(&state, "assets/index-OLDHASH.js");
+        assert_eq!(stale.status(), StatusCode::NOT_FOUND);
+        let route = serve_asset(&state, "initiatives");
+        assert_eq!(route.status(), StatusCode::OK);
     }
 
     #[test]

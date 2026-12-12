@@ -15,7 +15,6 @@ def given_project_committed(context: object) -> None:
     """Commit the project to git."""
     root = Path(context.working_directory)
     try:
-        # Configure git for tests
         subprocess.run(
             ["git", "config", "user.email", "test@example.com"],
             cwd=root,
@@ -28,7 +27,6 @@ def given_project_committed(context: object) -> None:
             capture_output=True,
             check=False,
         )
-        # Add and commit
         subprocess.run(["git", "add", "-A"], cwd=root, capture_output=True, check=False)
         subprocess.run(
             ["git", "commit", "-m", "test setup"],
@@ -62,12 +60,9 @@ def given_issue_blocked_by(context: object, identifier: str, blocker: str) -> No
     from features.steps.shared import load_project_directory, read_issue_file, run_cli
 
     project_dir = load_project_directory(context)
-    # Use kanbus dep command to add dependency
     run_cli(context, f'kanbus dep "{identifier}" blocked-by "{blocker}"')
-    # Check if the command succeeded
     if context.result.exit_code != 0:
         raise AssertionError(f"Failed to add dependency: {context.result.stderr}")
-    # Verify the dependency was created
     issue = read_issue_file(project_dir, identifier)
     found = False
     for dep in issue.dependencies:
@@ -85,7 +80,6 @@ def given_issue_has_comment(context: object, identifier: str, text: str) -> None
     """Add a comment to an issue."""
     from features.steps.shared import run_cli
 
-    # Use kanbus comment command to add comment
     run_cli(context, f'kanbus comment "{identifier}" "{text}"')
 
 
@@ -99,7 +93,6 @@ def then_issue_blocked_by(context: object, identifier: str, blocker: str) -> Non
     for dep in issue.dependencies:
         if dep.dependency_type == "blocked-by" and dep.target == blocker:
             return
-    # Debug: print all dependencies
     deps_debug = [(d.target, d.dependency_type) for d in issue.dependencies]
     raise AssertionError(
         f"Issue {identifier} should be blocked by {blocker}. Found dependencies: {deps_debug}"

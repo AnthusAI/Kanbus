@@ -33,12 +33,6 @@ from kanbus.models import (
     IssueData,
 )
 
-"""
-TODO(Epic 4): Route GitHub security sync issue writes through persist_issue_mutation.
-Sync creates and updates many issues in one pull without per-issue events;
-routing requires sync-specific mutation handling without breaking sync specs.
-"""
-
 GITHUB_API_BASE = os.environ.get("KANBUS_GITHUB_API_BASE", "https://api.github.com")
 GITHUB_API_VERSION = "2022-11-28"
 GITHUB_SECURITY_INITIATIVE_TITLE = "GitHub Security Remediation"
@@ -158,7 +152,6 @@ def pull_dependabot_from_github(
                     existing = read_issue_from_file(issue_path)
                     issue = issue.model_copy(update={"created_at": existing.created_at})
                 except Exception:
-                    # Keep pull flow best-effort; continue while surfacing failure details.
                     LOGGER.exception(
                         "Failed to preserve created_at from existing issue at %s",
                         issue_path,

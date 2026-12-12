@@ -43,6 +43,7 @@ pub struct KanbusWorld {
     pub cache_path: Option<PathBuf>,
     pub cache_mtime: Option<SystemTime>,
     pub daemon_spawned: bool,
+    pub concurrent_exit_codes: Vec<i32>,
     pub daemon_connected: bool,
     pub stale_socket_removed: bool,
     pub stale_socket_mtime: Option<SystemTime>,
@@ -115,11 +116,6 @@ pub struct KanbusWorld {
     pub project_issues_agents_baseline: Option<String>,
     pub external_tool_dir: Option<TempDir>,
     pub original_path: Option<Option<String>>,
-    pub canonical_priorities: Option<Vec<String>>,
-    pub priority_aliases: Option<BTreeMap<String, String>>,
-    pub imported_issue_priority: Option<String>,
-    pub stored_priority: Option<String>,
-    pub loaded_project_key: Option<String>,
     pub last_comment_id: Option<String>,
     pub kanbus_version: Option<String>,
     pub kanbusr_version: Option<String>,
@@ -346,7 +342,6 @@ impl Drop for KanbusWorld {
         if let Some(tx) = self.fake_jira_shutdown_tx.take() {
             let _ = tx.send(());
         }
-        // Restore explicitly-unset vars first so their recorded original values win.
         let explicitly_unset: std::collections::HashSet<String> = self
             .jira_unset_env_vars
             .iter()

@@ -3,7 +3,7 @@
   "title": "Reject external_projects in configuration instead of migrating it at load",
   "description": "Found in kbs-215bc6f0. The virtual-project specs expect a configuration with external_projects to fail with an error, but both runtimes migrate it with a warning and exit 0. That runtime migration also conflicts with the no-backward-compatibility policy in AGENTS.md. Scenarios tagged @wip pointing here. Work: remove the load-time migration in Rust and Python, fail with the spec's error message (identical in both), and if a migration path is needed put it in an explicit migration command, not the loader. Acceptance: the scenarios pass in both runtimes without @wip.",
   "type": "sub-task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,11 +12,43 @@
     "engineering-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "887201de-4ab3-4990-807d-e77b39ef16af",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-eb1788 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:36.976095816Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "8ebff0bb-340e-48ee-9f40-a3cdb8e46f85",
+      "author": "unknown",
+      "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:54.802172899Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "f3a47535-7f19-468d-a587-df589787e9c5",
+      "author": "home",
+      "text": "Kept open (checked 2026-12-12): the parent kbs-eb1788eb closed as done on 2026-10-25, but this was never in its acceptance. Both runtimes still migrate external_projects with a warning (python config_loader.py:709, rust config_loader.rs:751). features/discovery/virtual_projects.feature:49 still carries @wip @kbs-e7b8ceab for the rejection, so the spec still wants it.",
+      "created_at": "2026-12-12T18:11:52.433091Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "2b45bb1b-d376-4bce-aefc-85b17e15ab80",
+      "author": "home",
+      "text": "Done in PR #588 (merged 2026-12-12): a configuration with external_projects now fails to load in both runtimes with 'external_projects has been replaced by virtual_projects; rename external_projects to virtual_projects in your configuration'. The migration and its warning are gone. The scenario in features/discovery/virtual_projects.feature runs (no @wip) and passes in Python and Rust.",
+      "created_at": "2026-12-12T19:41:07.030681Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-19T17:03:01.663800Z",
-  "updated_at": "2026-10-19T17:03:01.728595Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T19:41:07.343366Z",
+  "closed_at": "2026-12-12T19:41:07.275514Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

@@ -34,6 +34,7 @@ const KANBUS_SECTION_LINES: [&str; 10] = [
 ];
 const AGENTS_HEADER_LINES: [&str; 2] = ["# Agent Instructions", ""];
 const PROJECT_MANAGEMENT_FILENAME: &str = "CONTRIBUTING_AGENT.md";
+const MANAGED_SECTION_MAX_LEVEL: usize = 2;
 
 #[derive(Debug, Clone)]
 struct SectionMatch {
@@ -225,7 +226,7 @@ fn build_project_management_context(
 ) -> ProjectManagementContext {
     let hierarchy = &configuration.hierarchy;
     let types = &configuration.types;
-    let workflows = build_workflow_context(&configuration.workflows);
+    let workflows = build_workflow_context(configuration);
     let priorities = build_priority_context(&configuration.priorities);
     let default_priority_name = configuration
         .priorities
@@ -279,16 +280,35 @@ fn build_parent_child_rules(hierarchy: &[String], types: &[String]) -> Vec<Strin
     rules
 }
 
-fn build_workflow_context(
-    workflows: &BTreeMap<String, BTreeMap<String, Vec<String>>>,
-) -> Vec<WorkflowContext> {
+fn build_workflow_context(configuration: &ProjectConfiguration) -> Vec<WorkflowContext> {
+    let status_labels: BTreeMap<&str, &str> = configuration
+        .statuses
+        .iter()
+        .map(|status| (status.key.as_str(), status.name.as_str()))
+        .collect();
     let mut context = Vec::new();
-    for (workflow_name, workflow) in workflows {
+    for (workflow_name, workflow) in &configuration.workflows {
+        let workflow_labels = configuration.transition_labels.get(workflow_name);
         let mut statuses = Vec::new();
         for (status, transitions) in workflow {
+            let from_labels = workflow_labels.and_then(|labels| labels.get(status));
+            let rendered = transitions
+                .iter()
+                .map(|target| {
+                    let transition_label = from_labels
+                        .and_then(|labels| labels.get(target))
+                        .map(String::as_str)
+                        .unwrap_or(target.as_str());
+                    let target_label = status_labels
+                        .get(target.as_str())
+                        .copied()
+                        .unwrap_or(target.as_str());
+                    format!("{transition_label} ({target_label})")
+                })
+                .collect();
             statuses.push(WorkflowStatusContext {
                 name: status.clone(),
-                transitions: transitions.clone(),
+                transitions: rendered,
             });
         }
         context.push(WorkflowContext {
@@ -510,10 +530,13 @@ fn confirm_overwrite() -> Result<bool, KanbusError> {
 }
 
 fn find_kanbus_sections(lines: &[String]) -> Vec<SectionMatch> {
+    // Managed sections are top-level (H1/H2) headings naming Kanbus. Headings
+    // inside fenced code blocks are shell comments, and deeper headings are
+    // project-owned subsections that setup must preserve.
     let mut sections = Vec::new();
-    for (index, line) in lines.iter().enumerate() {
-        if let Some((level, text)) = parse_header(line) {
-            if text.to_lowercase().contains("kanbus") {
+    for (index, header) in scan_headers(lines).into_iter().enumerate() {
+        if let Some((level, text)) = header {
+            if level <= MANAGED_SECTION_MAX_LEVEL && text.to_lowercase().contains("kanbus") {
                 let end = find_section_end(lines, index + 1, level);
                 sections.push(SectionMatch { start: index, end });
             }
@@ -522,10 +545,45 @@ fn find_kanbus_sections(lines: &[String]) -> Vec<SectionMatch> {
     sections
 }
 
+/// Parse headings per line, ignoring lines inside fenced code blocks.
+fn scan_headers(lines: &[String]) -> Vec<Option<(usize, String)>> {
+    let mut fence: Option<char> = None;
+    lines
+        .iter()
+        .map(|line| {
+            if let Some(marker) = fence_marker(line) {
+                match fence {
+                    None => fence = Some(marker),
+                    Some(open) if open == marker => fence = None,
+                    _ => {}
+                }
+                return None;
+            }
+            if fence.is_some() {
+                None
+            } else {
+                parse_header(line)
+            }
+        })
+        .collect()
+}
+
+fn fence_marker(line: &str) -> Option<char> {
+    let indent = line.len() - line.trim_start_matches(' ').len();
+    if indent > 3 {
+        return None;
+    }
+    let rest = &line[indent..];
+    ['`', '~']
+        .into_iter()
+        .find(|marker| rest.starts_with(&marker.to_string().repeat(3)))
+}
+
 fn find_section_end(lines: &[String], start: usize, level: usize) -> usize {
-    for (index, line) in lines.iter().enumerate().skip(start) {
-        if let Some((next_level, _)) = parse_header(line) {
-            if next_level <= level {
+    let headers = scan_headers(lines);
+    for (index, header) in headers.iter().enumerate().skip(start) {
+        if let Some((next_level, _)) = header {
+            if *next_level <= level {
                 return index;
             }
         }
@@ -604,8 +662,8 @@ fn insert_kanbus_section(lines: &[String], section_lines: &[&str]) -> String {
 }
 
 fn find_insert_index(lines: &[String]) -> usize {
-    for (index, line) in lines.iter().enumerate() {
-        if let Some((level, _)) = parse_header(line) {
+    for (index, header) in scan_headers(lines).into_iter().enumerate() {
+        if let Some((level, _)) = header {
             if level == 1 {
                 let mut insert_index = index + 1;
                 while insert_index < lines.len() && lines[insert_index].trim().is_empty() {
@@ -637,6 +695,30 @@ mod tests {
             Some((2, "Subheading".to_string()))
         );
         assert_eq!(parse_header("not a heading"), None);
+    }
+
+    #[test]
+    fn find_kanbus_sections_ignores_fenced_comments_and_deep_headings() {
+        let lines: Vec<String> = [
+            "# Agent Instructions",
+            "## Project management with Kanbus",
+            "old",
+            "## Screenshots",
+            "```bash",
+            "# status keys from .kanbus.yml",
+            "~~~",
+            "```",
+            "### Kanbus board state",
+            "keep",
+        ]
+        .iter()
+        .map(|line| line.to_string())
+        .collect();
+
+        let sections = find_kanbus_sections(&lines);
+
+        assert_eq!(sections.len(), 1);
+        assert_eq!((sections[0].start, sections[0].end), (1, 3));
     }
 
     #[test]

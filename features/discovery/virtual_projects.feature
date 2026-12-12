@@ -46,8 +46,6 @@ Feature: Virtual project discovery
     Then the command should fail with exit code 1
     And stderr should contain "virtual project label conflicts with project key"
 
-  # Deferred: tracked in kbs-e7b8ceab
-  @wip
   Scenario: Legacy external_projects config is rejected
     Given a Kanbus repository with a .kanbus.yml file using external_projects
     When the configuration is loaded

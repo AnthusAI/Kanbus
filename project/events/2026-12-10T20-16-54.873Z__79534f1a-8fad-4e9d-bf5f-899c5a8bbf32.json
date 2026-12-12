@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "79534f1a-8fad-4e9d-bf5f-899c5a8bbf32",
+  "issue_id": "kbs-f1b9c143-2e59-4c1c-9054-fa3b99c79da6",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:54.873Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Fix the docs site: remove the dead mkdocs config, keep internal docs off the site, add an Upgrading page and changelog",
+    "description": "The published docs site is not what the repository configuration suggests.\n\nEvidence:\n- `mkdocs.yml` is used by nothing. `.github/workflows/docs.yml:36-43` builds with Papyrus (`docsite/requirements.txt`), which publishes every markdown file under `docs/` and ignores the mkdocs nav. A local build produced 35 pages including `docs/pr-faq/*`, `docs/RUST_COVERAGE.md`, both integration-harness docs, `docs/dev/BENCHMARK_*`, `docs/IPC_PROTOCOL.md`, and `docs/dotyaml_rust.md` (a design sketch for a crate that was never built, stating \"MSRV 1.72\").\n- Deployment runs only when repository variable `DOCS_DEPLOY == 'true'` (`docs.yml:51`). No README links to the site; `rust/Cargo.toml:11` points documentation at `https://kanb.us/docs`.\n- `docs/index.md` omits Environment Variables, Methodologies, IPC and GitHub Sync; `docs/AGENT_COMPACTION_RIGHT_NOW.md` is linked from the README but not from the index.\n- No root CHANGELOG. `rust/CHANGELOG.md` stops at 0.17.0 while the crate is 0.41.0; `python/CHANGELOG.md` is current. Upgrade notes are buried (`docs/REALTIME.md:226-244` for the `project_id` migration; `docs/CLI_REFERENCE.md:13-30` for `kanbus-version`).\n- `AGENTS.md:99-110` is \"Console ports (Ryan's machine)\" and `:51-75` the video pipeline; `CONTRIBUTING.md:44` sends contributors to AGENTS.md for style. No page explains the split between AGENTS.md, CONTRIBUTING_AGENT.md and its template.\n\nChange: delete `mkdocs.yml` and the `site/` ignore line; move internal documents to `docs/internal/` and exclude that directory from the site build (delete `docs/dotyaml_rust.md` and `docs/pr-faq/` if the owner agrees, which also empties `.leftblock-allow.yml`); complete `docs/index.md`; add `docs/UPGRADING.md`; generate or remove the Rust changelog so there is one accurate changelog per package; link the published docs URL from the README; move machine-specific notes out of AGENTS.md and add a short \"Kanbus for agents\" page.\n\nDone when: a local docs build contains only user-facing pages, every page is linked from the index, and the README links the live docs URL.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "docs"
+    ]
+  }
+}

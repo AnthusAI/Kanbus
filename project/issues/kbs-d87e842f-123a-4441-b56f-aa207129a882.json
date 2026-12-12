@@ -1,0 +1,22 @@
+{
+  "id": "kbs-d87e842f-123a-4441-b56f-aa207129a882",
+  "title": "Document nested configuration, status semantic categories and the wiki init, lint, check and show commands",
+  "description": "Remaining parts of kbs-5bca8b: extend tools/generate_configuration_reference.py to nested models (jira, snyk, sort_order, type_colors, time_zone, statuses semantic_category), extend docs/WIKI_GUIDE.md with init, lint, check and show, link apps/vscode/README.md from the docs and fix its kanbus.app link, and give bulk update, edit, move, rekey, cost, summarize, lifecycle compact and console screenshot a prose mention.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T12:47:16.160211710Z",
+  "updated_at": "2026-12-12T12:47:16.236376754Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

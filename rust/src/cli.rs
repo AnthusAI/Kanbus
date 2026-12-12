@@ -104,7 +104,7 @@ use crate::wiki_markus::convert_wiki_markdown_to_html;
   kbs close <id> --comment \"Summary\"            close an issue with a comment
 
 Issue types:  initiative > epic > story / task / bug > sub-task
-Statuses:     open  in_progress  blocked  done  closed
+Statuses:     backlog  open  in_progress  blocked  closed
 Priorities:   0=critical  1=high  2=medium(default)  3=low  4=trivial"
 )]
 pub struct Cli {
@@ -328,6 +328,9 @@ enum Commands {
         /// Create the issue in project-local.
         #[arg(long)]
         local: bool,
+        /// Project label to create the issue in: this project or a virtual project. Overrides new_issue_project.
+        #[arg(long, value_name = "LABEL")]
+        project: Option<String>,
         /// Bypass validation checks.
         #[arg(long = "no-validate")]
         no_validate: bool,
@@ -349,6 +352,9 @@ enum Commands {
         /// Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
         #[arg(long = "no-agent-provenance")]
         no_agent_provenance: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Show an issue.
     Show {
@@ -413,6 +419,9 @@ enum Commands {
         /// Agent settings JSON object for provenance metadata.
         #[arg(long = "agent-settings")]
         agent_settings: Option<String>,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Bulk issue operations.
     Bulk {
@@ -439,6 +448,9 @@ enum Commands {
         /// Add a comment before closing.
         #[arg(long)]
         comment: Option<String>,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Commit board state (issues and events) to git.
     Commit,
@@ -483,6 +495,9 @@ enum Commands {
         /// Do not warn when agent provenance is incomplete. See CONTRIBUTING_AGENT.md.
         #[arg(long = "no-agent-provenance")]
         no_agent_provenance: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// List issues.
     ///
@@ -538,9 +553,16 @@ enum Commands {
         /// Show full issue keys even in single-project context.
         #[arg(long = "full-ids")]
         full_ids: bool,
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
     },
     /// Validate project integrity.
-    Validate,
+    Validate {
+        /// Print machine-readable JSON instead of text.
+        #[arg(long)]
+        json: bool,
+    },
     /// Repair a broken project structure.
     Repair {
         /// Repair without prompting.
@@ -787,7 +809,6 @@ fn is_help_request(kind: ErrorKind) -> bool {
 }
 
 fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
-    // Dependencies: keep beads as source of truth and union in any extras from project.
     let mut dependency_keys: HashSet<(String, String)> = beads
         .dependencies
         .iter()
@@ -832,7 +853,6 @@ fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
     }
     beads.comments.sort_by_key(|comment| comment.created_at);
 
-    // Fill in empty descriptive fields from the project copy when beads lacks them.
     if beads.description.is_empty() && !project.description.is_empty() {
         beads.description = project.description;
     }
@@ -846,12 +866,10 @@ fn merge_issue_views(mut beads: IssueData, project: IssueData) -> IssueData {
         beads.creator = project.creator;
     }
 
-    // Custom fields: prefer beads, add any missing keys from project.
     for (key, value) in project.custom {
         beads.custom.entry(key).or_insert(value);
     }
 
-    // Updated timestamp: reflect the newest change across both representations.
     if project.updated_at > beads.updated_at {
         beads.updated_at = project.updated_at;
     }
@@ -1338,6 +1356,10 @@ enum HooksCommands {
     List,
     /// Validate hook commands, IDs, and event bindings.
     Validate,
+    /// Approve the hooks this repository defines so they may run on this machine.
+    Trust,
+    /// Withdraw approval of this repository's hooks.
+    Untrust,
 }
 
 #[derive(Debug, Subcommand)]
@@ -1459,13 +1481,44 @@ where
 /// # Errors
 ///
 /// Returns `KanbusError` if execution fails.
+const MAXIMUM_CONCURRENT_MODIFICATION_ATTEMPTS: u32 = 8;
+const CONCURRENT_MODIFICATION_MESSAGE_PREFIX: &str = "concurrent modification";
+
+/// Runs a command, and re-runs it from a fresh read when another writer changed the issue
+/// between this command's read and its write. Mutations are all-or-nothing, so a refused
+/// attempt leaves nothing behind to undo.
+pub fn machine_readable_error_line(error: &KanbusError) -> String {
+    serde_json::json!({ "error": error.to_string() }).to_string()
+}
+
 pub fn run_from_args_with_output<I, T>(args: I, cwd: &Path) -> Result<CommandOutput, KanbusError>
 where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    start_stderr_capture();
     let args_vec: Vec<OsString> = args.into_iter().map(Into::into).collect();
+    let mut attempt = 1;
+    loop {
+        let result = run_from_arguments_once(args_vec.clone(), cwd);
+        let lost_race = matches!(
+            &result,
+            Err(KanbusError::IssueOperation(message))
+                if message.starts_with(CONCURRENT_MODIFICATION_MESSAGE_PREFIX)
+        );
+        if !lost_race || attempt >= MAXIMUM_CONCURRENT_MODIFICATION_ATTEMPTS {
+            return result;
+        }
+        let backoff_milliseconds = 15 * u64::from(attempt) + u64::from(std::process::id() % 23);
+        std::thread::sleep(std::time::Duration::from_millis(backoff_milliseconds));
+        attempt += 1;
+    }
+}
+
+fn run_from_arguments_once(
+    args_vec: Vec<OsString>,
+    cwd: &Path,
+) -> Result<CommandOutput, KanbusError> {
+    start_stderr_capture();
     let beads_flag = args_vec.iter().any(|arg| arg == "--beads");
     let cli = match Cli::try_parse_from(&args_vec) {
         Ok(parsed) => parsed,
@@ -1576,6 +1629,70 @@ fn force_interactive_or_tty() -> bool {
         || (std::io::stdin().is_terminal() && std::io::stdout().is_terminal())
 }
 
+/// Decide which project label `create` writes to.
+///
+/// An explicit `--project` always wins. `--local` without `--project` stays in
+/// the current project's local directory, so `new_issue_project` is not
+/// consulted. Otherwise `new_issue_project` applies: a label routes to that
+/// project and `ask` prompts for one. No value means the current project.
+///
+/// # Errors
+/// Returns `KanbusError` when `ask` cannot prompt (non-interactive session) or
+/// the answer names no project.
+fn resolve_create_project(
+    context: &ProjectContext,
+    explicit: Option<String>,
+    local: bool,
+) -> Result<Option<String>, KanbusError> {
+    if explicit.is_some() {
+        return Ok(explicit);
+    }
+    if local {
+        return Ok(None);
+    }
+    match context.configuration.new_issue_project.as_deref() {
+        None => return Ok(None),
+        Some("ask") => {}
+        Some(label) => return Ok(Some(label.to_string())),
+    }
+    let labels: Vec<String> = context
+        .labeled_projects()?
+        .into_iter()
+        .map(|project| project.label)
+        .collect();
+    let available = labels.join(", ");
+    let non_interactive = std::env::var("KANBUS_NON_INTERACTIVE").ok().as_deref() == Some("1")
+        || !force_interactive_or_tty();
+    if non_interactive {
+        return Err(KanbusError::IssueOperation(format!(
+            "new_issue_project is 'ask' but this session is not interactive. \
+             Re-run with --project <label> (available: {available})."
+        )));
+    }
+    eprintln!("Projects:");
+    for label in &labels {
+        eprintln!("  {label}");
+    }
+    eprint!("Create the issue in which project: ");
+    std::io::stderr().flush().ok();
+    let mut input = String::new();
+    let bytes = std::io::stdin()
+        .read_line(&mut input)
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
+    if bytes == 0 {
+        return Err(KanbusError::IssueOperation(format!(
+            "no project selected. Re-run with --project <label> (available: {available})."
+        )));
+    }
+    let answer = input.trim().to_string();
+    if !labels.contains(&answer) {
+        return Err(KanbusError::IssueOperation(format!(
+            "unknown project: {answer} (available: {available})"
+        )));
+    }
+    Ok(Some(answer))
+}
+
 /// Resolve where a value currently resolves from and format the `--status`
 /// output shared by `setup ai` and `setup env`.
 fn format_setup_env_status(root: &Path, variable: &str, not_set_hint: &str) -> String {
@@ -1681,6 +1798,41 @@ fn execute_setup_ai(
     )
 }
 
+const LLM_PROVIDER_DISCLOSURE: &str =
+    "Kanbus sends issue text to your LLM provider to write summaries; see docs/DATA_FLOW.md.";
+
+/// Offers to store an LLM provider key right after `init`. Non-interactive runs only print a
+/// one-line hint so scripts and CI never block.
+fn offer_llm_provider_setup(root: &Path) -> Result<(), KanbusError> {
+    let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+    if !interactive {
+        eprintln!(
+            "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env."
+        );
+        return Ok(());
+    }
+    eprintln!("{LLM_PROVIDER_DISCLOSURE}");
+    eprint!("Set up your LLM provider now? [Y/n] ");
+    let mut answer = String::new();
+    std::io::stdin()
+        .read_line(&mut answer)
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
+    if matches!(answer.trim().to_ascii_lowercase().as_str(), "n" | "no") {
+        eprintln!("Skipped. Run \"kbs setup ai\" whenever you are ready.");
+        return Ok(());
+    }
+    if let Some(message) = execute_setup_ai(
+        root,
+        None,
+        false,
+        crate::ai_credentials::DEFAULT_API_KEY_VARIABLE.to_string(),
+        false,
+    )? {
+        println!("{message}");
+    }
+    Ok(())
+}
+
 fn execute_setup_env(
     root: &Path,
     name: String,
@@ -1701,6 +1853,18 @@ fn execute_setup_env(
         "value is empty",
         &not_set_hint,
     )
+}
+
+fn without_runtime_annotations(issue: &IssueData) -> IssueData {
+    let mut cleaned = issue.clone();
+    cleaned.custom.remove("project_label");
+    cleaned.custom.remove("source");
+    cleaned
+}
+
+fn machine_readable_issue_json(issue: Option<&IssueData>) -> String {
+    serde_json::to_string_pretty(&issue.map(without_runtime_annotations))
+        .expect("failed to serialize issue")
 }
 
 fn should_check_project_structure(command: &Commands) -> bool {
@@ -1917,9 +2081,7 @@ fn execute_command(
                 crate::ai_credentials::DEFAULT_API_KEY_VARIABLE,
             ) == crate::ai_credentials::CredentialSource::None
             {
-                eprintln!(
-                    "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env."
-                );
+                offer_llm_provider_setup(root)?;
             }
             Ok(None)
         }
@@ -2066,6 +2228,7 @@ fn execute_command(
             label,
             description,
             local,
+            project,
             no_validate,
             focus,
             id,
@@ -2074,6 +2237,7 @@ fn execute_command(
             agent_name,
             agent_settings,
             no_agent_provenance,
+            json,
         } => {
             let title_text = title.join(" ");
             if title_text.trim().is_empty() {
@@ -2108,6 +2272,11 @@ fn execute_command(
             if beads_mode && local {
                 return Err(KanbusError::IssueOperation(
                     "beads mode does not support local issues".to_string(),
+                ));
+            }
+            if beads_mode && project.is_some() {
+                return Err(KanbusError::IssueOperation(
+                    "beads mode does not support --project".to_string(),
                 ));
             }
             run_lifecycle_hooks_for_context(
@@ -2162,6 +2331,10 @@ fn execute_command(
                 )?;
                 return Ok(Some(output));
             }
+            let create_context = context.ok_or_else(|| {
+                KanbusError::IssueOperation("project not initialized".to_string())
+            })?;
+            let target_project = resolve_create_project(create_context, project, local)?;
             let request = IssueCreationRequest {
                 root: root.to_path_buf(),
                 title: title_text,
@@ -2179,17 +2352,18 @@ fn execute_command(
                 validate: !no_validate,
                 requested_id: id,
                 agent: agent_metadata,
+                project: target_project,
             };
-            let create_context = context.ok_or_else(|| {
-                KanbusError::IssueOperation("project not initialized".to_string())
-            })?;
             let result = create_issue_with_context(&request, create_context)?;
             let configuration = result.configuration;
             let issue = result.issue;
 
             let use_color = should_use_color();
-            let output =
-                format_issue_for_display(&issue, Some(&configuration), use_color, false, None);
+            let output = if json {
+                machine_readable_issue_json(Some(&issue))
+            } else {
+                format_issue_for_display(&issue, Some(&configuration), use_color, false, None)
+            };
             if let Some(ref qr) = quality_result {
                 emit_signals(qr, "description", Some(&issue.identifier), None, false);
             }
@@ -2247,11 +2421,9 @@ fn execute_command(
             )?;
             let (issue, configuration) = if beads_mode {
                 let mut beads_issue = load_beads_issue_by_id(&beads_root_for_show, &identifier)?;
-                // Normalize comment ids for display consistency
                 let (normalized, _) = crate::issue_comment::ensure_comment_ids(&beads_issue);
                 beads_issue = normalized;
 
-                // Merge data from project copy if present to surface cross-mode changes
                 if let Ok(project_lookup) =
                     load_issue_from_project_with_context(root, context, &identifier)
                 {
@@ -2298,7 +2470,7 @@ fn execute_command(
                 }
             };
             let output = if json {
-                serde_json::to_string_pretty(&issue).expect("failed to serialize issue")
+                machine_readable_issue_json(Some(&issue))
             } else {
                 let summary_comment_idx = issue
                     .comments
@@ -2363,6 +2535,7 @@ fn execute_command(
             agent_model,
             agent_name,
             agent_settings,
+            json,
         } => {
             let title_text = title
                 .as_ref()
@@ -2623,6 +2796,11 @@ fn execute_command(
                     &issues_for_policy,
                     hook_options,
                 )?;
+                if json {
+                    return Ok(Some(machine_readable_issue_json(
+                        after_issue_for_hooks.as_ref(),
+                    )));
+                }
                 let message = if update_result.changed {
                     format!("Updated {}", formatted_identifier)
                 } else {
@@ -2659,6 +2837,11 @@ fn execute_command(
                 &issues_for_policy,
                 hook_options,
             )?;
+            if json {
+                return Ok(Some(machine_readable_issue_json(
+                    after_issue_for_hooks.as_ref(),
+                )));
+            }
             Ok(Some(format!("Updated {}", formatted_identifier)))
         }
         Commands::Move {
@@ -2860,6 +3043,7 @@ fn execute_command(
         Commands::Close {
             identifier,
             comment,
+            json,
         } => {
             if let Some(comment_text) = comment {
                 if comment_text.trim().is_empty() {
@@ -2992,6 +3176,11 @@ fn execute_command(
                 &issues_for_policy,
                 hook_options,
             )?;
+            if json {
+                return Ok(Some(machine_readable_issue_json(
+                    after_issue_for_hooks.as_ref(),
+                )));
+            }
             Ok(Some(format!("Closed {}", formatted_identifier)))
         }
         Commands::Commit => {
@@ -3197,6 +3386,7 @@ fn execute_command(
             agent_name,
             agent_settings,
             no_agent_provenance,
+            json,
         } => match command {
             Some(CommentCommands::Update {
                 identifier,
@@ -3399,6 +3589,12 @@ fn execute_command(
                         &[],
                         hook_options,
                     )?;
+                    if json {
+                        return Ok(Some(
+                            serde_json::to_string_pretty(&comment_result.comment)
+                                .expect("failed to serialize comment"),
+                        ));
+                    }
                     return Ok(agent_stdout);
                 };
                 run_lifecycle_hooks_for_context(
@@ -3497,6 +3693,7 @@ fn execute_command(
             all,
             porcelain,
             full_ids,
+            json,
         } => {
             if all && limit.is_some() {
                 return Err(KanbusError::IssueOperation(
@@ -3585,24 +3782,30 @@ fn execute_command(
                     .iter()
                     .any(|issue| issue.custom.contains_key("project_path"))
             };
-            let widths = if porcelain {
-                None
-            } else {
-                Some(compute_widths(&issues, project_context))
-            };
-            let mut lines = issues
+            let listed_identifiers: Vec<String> = issues
                 .iter()
-                .map(|issue| {
-                    format_issue_line(
-                        issue,
-                        widths.as_ref(),
-                        porcelain,
-                        project_context,
-                        configuration,
-                        None,
-                    )
-                })
-                .collect::<Vec<_>>();
+                .map(|issue| issue.identifier.clone())
+                .collect();
+            let mut lines = crate::ids::with_unambiguous_display_ids(&listed_identifiers, || {
+                let widths = if porcelain {
+                    None
+                } else {
+                    Some(compute_widths(&issues, project_context))
+                };
+                issues
+                    .iter()
+                    .map(|issue| {
+                        format_issue_line(
+                            issue,
+                            widths.as_ref(),
+                            porcelain,
+                            project_context,
+                            configuration,
+                            None,
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            });
             if !porcelain {
                 if let Some(configuration) = configuration {
                     lines.extend(format_empty_status_lines(
@@ -3632,12 +3835,28 @@ fn execute_command(
                 &issues,
                 hook_options,
             )?;
+            if json {
+                let cleaned: Vec<IssueData> =
+                    issues.iter().map(without_runtime_annotations).collect();
+                return Ok(Some(
+                    serde_json::to_string_pretty(&cleaned).expect("failed to serialize issues"),
+                ));
+            }
             Ok(Some(lines.join("\n")))
         }
-        Commands::Validate => {
-            validate_project(root)?;
-            Ok(None)
-        }
+        Commands::Validate { json } => match validate_project(root) {
+            Ok(()) if json => Ok(Some(r#"{"valid": true, "errors": []}"#.to_string())),
+            Ok(()) => Ok(None),
+            Err(error) if json => Err(KanbusError::CommandFailureWithOutput {
+                exit_code: 1,
+                stdout: format!(
+                    "{{\"valid\": false, \"errors\": [{}]}}\n",
+                    serde_json::to_string(&error.to_string()).unwrap_or_default()
+                ),
+                stderr: String::new(),
+            }),
+            Err(error) => Err(error),
+        },
         Commands::Stats => {
             let stats = collect_project_stats(root)?;
             let mut lines = Vec::new();
@@ -3654,7 +3873,6 @@ fn execute_command(
                 return Err(KanbusError::IssueOperation(DEP_USAGE.to_string()));
             }
 
-            // Tree handling: kanbus dep tree <id> [--depth N] [--format FORMAT]
             if args[0] == "tree" {
                 if args.len() < 2 {
                     return Err(KanbusError::IssueOperation(
@@ -3927,7 +4145,6 @@ fn execute_command(
                 let base_config = configuration.snyk.as_ref().ok_or_else(|| {
                     KanbusError::Configuration("no snyk configuration in .kanbus.yml".to_string())
                 })?;
-                // Allow CLI flags to override .kanbus.yml values
                 let mut snyk_config = base_config.clone();
                 if let Some(sev) = min_severity {
                     snyk_config.min_severity = sev;
@@ -4275,6 +4492,27 @@ fn execute_command(
                     })
                     .collect::<Vec<_>>();
                 Ok(Some(lines.join("\n")))
+            }
+            HooksCommands::Trust => {
+                let (configuration, repository_root) =
+                    crate::hooks::resolve_hook_configuration(root)?;
+                crate::hook_trust::trust_repository_hooks(&repository_root, &configuration)?;
+                Ok(Some(format!(
+                    "Hooks are now trusted for {}.",
+                    repository_root.display()
+                )))
+            }
+            HooksCommands::Untrust => {
+                let (_, repository_root) = crate::hooks::resolve_hook_configuration(root)?;
+                let removed = crate::hook_trust::untrust_repository_hooks(&repository_root)?;
+                Ok(Some(if removed {
+                    format!(
+                        "Hooks are no longer trusted for {}.",
+                        repository_root.display()
+                    )
+                } else {
+                    format!("Hooks were not trusted for {}.", repository_root.display())
+                }))
             }
             HooksCommands::Validate => {
                 let issues = validate_hooks(root)?;
@@ -5138,6 +5376,7 @@ mod tests {
             all: false,
             porcelain: false,
             full_ids: false,
+            json: false,
         }));
     }
 

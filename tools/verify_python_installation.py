@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-
 INSTALLED_PACKAGE_COUNT_CEILING = 30
 
 
@@ -26,7 +25,9 @@ class CommandResult:
     stderr: str
 
 
-def run_command(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> CommandResult:
+def run_command(
+    command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
+) -> CommandResult:
     """Run a subprocess command and capture output.
 
     :param command: Command and arguments to execute.
@@ -107,6 +108,23 @@ def ensure_success(result: CommandResult, label: str) -> None:
         raise RuntimeError(f"{label} failed: {details}")
 
 
+def ensure_no_hook_warning(result: CommandResult, label: str) -> None:
+    """Ensure the command output carries no hook warning.
+
+    :param result: Command result.
+    :type result: CommandResult
+    :param label: Human-readable label for the command.
+    :type label: str
+    :raises RuntimeError: If any output line begins with ``Hook warning``.
+    """
+    combined_output_lines = (result.stdout + "\n" + result.stderr).splitlines()
+    warning_lines = [
+        line for line in combined_output_lines if line.startswith("Hook warning")
+    ]
+    if warning_lines:
+        raise RuntimeError(f"{label} printed hook warnings: {warning_lines}")
+
+
 def verify_installation(repo_root: Path, keep_venv: bool, base_python: str) -> None:
     """Verify Kanbus installation via pip in an isolated venv.
 
@@ -166,11 +184,21 @@ def verify_installation(repo_root: Path, keep_venv: bool, base_python: str) -> N
         repo_dir.mkdir()
         ensure_success(run_command(["git", "init"], cwd=repo_dir), "git init")
 
-        ensure_success(run_command([str(tsk_path), "init"], cwd=repo_dir, env=env), "kanbus init")
+        ensure_success(
+            run_command([str(tsk_path), "init"], cwd=repo_dir, env=env), "kanbus init"
+        )
         ensure_success(
             run_command([str(tsk_path), "doctor"], cwd=repo_dir, env=env),
             "kanbus doctor",
         )
+
+        issue_creation_result = run_command(
+            [str(tsk_path), "create", "Installation check issue"],
+            cwd=repo_dir,
+            env=env,
+        )
+        ensure_success(issue_creation_result, "kanbus create")
+        ensure_no_hook_warning(issue_creation_result, "kanbus create")
 
         if keep_venv:
             preserved = repo_root / "tools" / "tmp" / "venv-install-check"
@@ -182,7 +210,11 @@ def verify_installation(repo_root: Path, keep_venv: bool, base_python: str) -> N
 
 def _python_meets_requirement(python_executable: str) -> bool:
     result = run_command(
-        [python_executable, "-c", "import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")"]
+        [
+            python_executable,
+            "-c",
+            'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")',
+        ]
     )
     if result.return_code != 0:
         return False

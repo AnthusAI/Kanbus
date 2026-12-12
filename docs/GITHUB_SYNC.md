@@ -1,6 +1,6 @@
 # GitHub Issue Sync
 
-Epic 15 adds bidirectional sync between the Kanbus plan repository (issue JSON files under `project/issues/`) and GitHub Issues. Each GitHub issue must link back to the source JSON file so users can jump from the issue to the file in the repo.
+`tools/sync_github_issues.py` is a repository tool, not part of the `kbs` or `kanbus` command line. It syncs the Kanbus plan repository (issue JSON files under `project/issues/`) with GitHub Issues in both directions. Each GitHub issue links back to the source JSON file so users can jump from the issue to the file in the repo. It has no behavior specification and no CI schedule; run it by hand.
 
 ## Link format and discovery
 
@@ -17,9 +17,9 @@ The sync job builds this URL from the environment so it works in any fork or rep
 
 1. **Repository:** From `GITHUB_REPOSITORY` (e.g. `AnthusAI/Kanbus`).
 2. **Branch:** Default branch from `gh repo view --json defaultBranchRef` (then `.defaultBranchRef.name`), or fallback `main`.
-3. **Relative path:** From repo root to the issue file, e.g. `project/issues/kanbus-a1b2c3.json`. The project directory name comes from `.kanbus.yml` (`project_directory`) or discovery; the path is `{project_directory}/issues/{identifier}.json`.
+3. **Relative path:** From repo root to the issue file, e.g. `project/issues/kanbus-3b0e2564-f46c-424e-afe7-08b2e43c0ac9.json`. The project directory name comes from `.kanbus.yml` (`project_directory`) or discovery; the path is `{project_directory}/issues/{identifier}.json`.
 
-Example: `https://github.com/AnthusAI/Kanbus/blob/main/project/issues/kanbus-a1b2c3.json`
+Example: `https://github.com/AnthusAI/Kanbus/blob/main/project/issues/kanbus-3b0e2564-f46c-424e-afe7-08b2e43c0ac9.json`
 
 ### Body format for parsing
 
@@ -28,7 +28,7 @@ Each GitHub issue that corresponds to a Kanbus issue must include in its body:
 1. **HTML comment (for parsing):** `<!-- kanbus-source: project/issues/kanbus-abc.json -->`  
    The value is the relative path from repo root to the issue JSON file.
 
-2. **Human-facing link (clickable):** A line such as `Kanbus source: [project/issues/kanbus-abc.json](<blob-url>)` so the link is visible and clickable.
+2. **Human-facing link (clickable):** A line such as `Kanbus source: [project/issues/kanbus-abc.json](https://github.com/OWNER/REPO/blob/BRANCH/project/issues/kanbus-abc.json)` so the link is visible and clickable.
 
 The sync script parses the body for the HTML comment to decide whether an issue already has a Kanbus source. When creating or updating an issue, it appends or updates this block so the link stays correct.
 
@@ -39,11 +39,7 @@ The sync script parses the body for the HTML comment to decide whether an issue 
 
 ## Running the sync
 
-### In CI (GitHub Actions)
-
-The workflow `.github/workflows/sync-github-issues.yml` runs the sync on a schedule and optionally on push to `main`. It uses the `gh` CLI with `GITHUB_TOKEN`.
-
-### Locally (dry-run or live)
+### Running it (dry-run or live)
 
 From the repository root (where `.kanbus.yml` and `project/` live):
 
@@ -64,4 +60,4 @@ Requires the [GitHub CLI](https://cli.github.com/) (`gh`) installed and authenti
 
 ## Optional: storing GitHub issue number
 
-When the sync creates or finds a GitHub issue for a Kanbus issue, it can store the GitHub issue number in the issue JSON under `custom.github_issue_number`. That allows the next run to update the existing GitHub issue by number instead of searching by body. The script may implement this in a follow-up.
+When the sync creates or finds a GitHub issue for a Kanbus issue, it can store the GitHub issue number in the issue JSON under `custom.github_issue_number`. That allows the next run to update the existing GitHub issue by number instead of searching by body. The script does not write this field yet.

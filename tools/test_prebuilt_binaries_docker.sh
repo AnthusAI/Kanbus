@@ -2,15 +2,15 @@
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-kanbusr_bin=${1:-"${repo_root}/dist/kbs"}
+kbs_bin=${1:-"${repo_root}/dist/kbs"}
 console_bin=${2:-"${repo_root}/dist/kbsc"}
 
-kanbusr_bin=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$kanbusr_bin")
+kbs_bin=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$kbs_bin")
 console_bin=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$console_bin")
-dist_dir=$(python3 -c 'import os,sys; print(os.path.dirname(os.path.realpath(sys.argv[1])))' "$kanbusr_bin")
+dist_dir=$(python3 -c 'import os,sys; print(os.path.dirname(os.path.realpath(sys.argv[1])))' "$kbs_bin")
 
-if [[ ! -f "$kanbusr_bin" ]]; then
-  echo "kbs binary not found at $kanbusr_bin" >&2
+if [[ ! -f "$kbs_bin" ]]; then
+  echo "kbs binary not found at $kbs_bin" >&2
   exit 1
 fi
 if [[ ! -f "$console_bin" ]]; then
@@ -31,7 +31,7 @@ project_directory: project
 project_key: kanbus
 YAML
 
-chmod +x "$kanbusr_bin" "$console_bin"
+chmod +x "$kbs_bin" "$console_bin"
 
 host_uid=$(id -u)
 host_gid=$(id -g)

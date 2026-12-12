@@ -304,7 +304,6 @@ def test_create_update_move_delete_list_and_dep_remaining_paths(
     assert result_list_cfg.exit_code != 0
     assert "list cfg fail" in result_list_cfg.output
 
-    # Direct dep callback for successful depth parse branch.
     context = click.Context(click.Command("dep"))
     context.obj = {}
     monkeypatch.setattr(cli, "build_dependency_tree", lambda *_a, **_k: {"ok": True})

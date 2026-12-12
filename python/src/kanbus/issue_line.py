@@ -30,7 +30,6 @@ PRIORITY_COLORS = {
     4: "white",
 }
 
-# Temporary type color mapping; will be replaced with config-driven values.
 TYPE_COLORS = {
     "epic": "magenta",
     "initiative": "bright_magenta",
@@ -78,7 +77,6 @@ def _resolve_status_color(
         categories = {
             category.name: category.color for category in configuration.categories
         }
-        # Look up color from statuses list
         for status_def in configuration.statuses:
             if status_def.key != status:
                 continue

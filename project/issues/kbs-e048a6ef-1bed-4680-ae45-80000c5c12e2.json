@@ -7,12 +7,20 @@
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-151d2330-d5f1-4ded-85c5-2e851f46e38e",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "aa681d16-8e96-4de8-b923-cb997f83b1e7",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-151d23 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:38.034972235Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-14T00:23:16.296289Z",
-  "updated_at": "2026-10-14T00:23:16.328633Z",
+  "updated_at": "2026-12-11T08:29:38.035467775Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
@@ -21,5 +29,8 @@
   },
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }
