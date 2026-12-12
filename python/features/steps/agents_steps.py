@@ -98,6 +98,27 @@ def given_repo_agents_with_kanbus(context: object) -> None:
     _write_agents_fixture(context, "agents_with_kanbus.md")
 
 
+def _up_to_date_agents_text() -> str:
+    template = _fixture_path("agents_up_to_date.md").read_text(encoding="utf-8")
+    return template.replace("{{KANBUS_SECTION}}\n", KANBUS_SECTION_TEXT + "\n")
+
+
+@given(
+    "a Kanbus repository with an up-to-date AGENTS.md containing project-owned sections"
+)
+def given_repo_agents_up_to_date(context: object) -> None:
+    given_repo_without_agents(context)
+    content = _up_to_date_agents_text()
+    (Path(context.working_directory) / "AGENTS.md").write_text(
+        content, encoding="utf-8"
+    )
+
+
+@then("AGENTS.md should match the up-to-date fixture")
+def then_agents_match_up_to_date(context: object) -> None:
+    assert _read_agents(context) == _up_to_date_agents_text()
+
+
 @when('I run "kanbus setup agents" non-interactively')
 def when_run_setup_agents_non_interactive(context: object) -> None:
     overrides = dict(getattr(context, "environment_overrides", {}) or {})
