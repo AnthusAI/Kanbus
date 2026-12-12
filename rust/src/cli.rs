@@ -1484,6 +1484,10 @@ const CONCURRENT_MODIFICATION_MESSAGE_PREFIX: &str = "concurrent modification";
 /// Runs a command, and re-runs it from a fresh read when another writer changed the issue
 /// between this command's read and its write. Mutations are all-or-nothing, so a refused
 /// attempt leaves nothing behind to undo.
+pub fn machine_readable_error_line(error: &KanbusError) -> String {
+    serde_json::json!({ "error": error.to_string() }).to_string()
+}
+
 pub fn run_from_args_with_output<I, T>(args: I, cwd: &Path) -> Result<CommandOutput, KanbusError>
 where
     I: IntoIterator<Item = T>,

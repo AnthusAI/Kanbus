@@ -15,7 +15,11 @@ fn run_cli(runner: impl FnOnce() -> Result<(), KanbusError>) -> i32 {
                 exit_code
             }
             error => {
-                eprintln!("Error: {error}");
+                if std::env::args().any(|argument| argument == "--json") {
+                    eprintln!("{}", kanbus::cli::machine_readable_error_line(&error));
+                } else {
+                    eprintln!("Error: {error}");
+                }
                 match error {
                     KanbusError::CommandFailure { exit_code, .. } => exit_code,
                     _ => 1,
