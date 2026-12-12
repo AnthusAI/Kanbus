@@ -20,6 +20,10 @@ use crate::beads_write::{
     add_beads_comment, add_beads_dependency, create_beads_issue, delete_beads_comment,
     delete_beads_issue, remove_beads_dependency, update_beads_comment, update_beads_issue,
 };
+use crate::board_sync::{
+    configure_merge_driver, format_resolve_report, resolve_conflicted_issue_files,
+    run_merge_driver, sync_board, SyncOptions,
+};
 use crate::cloud_tokens::{create_cloud_token, list_cloud_tokens, revoke_cloud_token};
 use crate::config_loader::{load_project_configuration, load_repository_environment};
 use crate::console_screenshot::capture_console_screenshot;
@@ -46,10 +50,6 @@ use crate::hooks::{
 use crate::ids::format_issue_key;
 use crate::issue_close::close_issue;
 use crate::issue_comment::{add_comment, delete_comment, ensure_issue_comment_ids, update_comment};
-use crate::board_sync::{
-    configure_merge_driver, format_resolve_report, resolve_conflicted_issue_files,
-    run_merge_driver, sync_board, SyncOptions,
-};
 use crate::issue_commit::commit_project_issues;
 use crate::issue_creation::{create_issue_with_context, IssueCreationRequest};
 use crate::issue_delete::delete_issue;

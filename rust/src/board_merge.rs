@@ -264,7 +264,8 @@ fn merge_comments(
     let base_comments = comments_by_identifier(base_value);
     let ours_comments = comments_by_identifier(ours_value);
     let theirs_comments = comments_by_identifier(theirs_value);
-    let identifiers: BTreeSet<&String> = ours_comments.keys().chain(theirs_comments.keys()).collect();
+    let identifiers: BTreeSet<&String> =
+        ours_comments.keys().chain(theirs_comments.keys()).collect();
     let mut merged: Vec<Value> = Vec::new();
     for identifier in identifiers {
         let base_comment = base_comments.get(identifier);
@@ -273,22 +274,16 @@ fn merge_comments(
         if base_comment.is_some() && (ours_comment.is_none() || theirs_comment.is_none()) {
             continue;
         }
-        let chosen = if ours_comment == theirs_comment {
-            ours_comment.cloned()
-        } else if ours_comment.is_none() {
-            theirs_comment.cloned()
-        } else if theirs_comment.is_none() {
-            ours_comment.cloned()
-        } else if ours_comment == base_comment {
-            theirs_comment.cloned()
-        } else if theirs_comment == base_comment {
-            ours_comment.cloned()
-        } else {
-            conflicts.push(format!("comments.{identifier}"));
-            Some(greater_canonical(
-                ours_comment.expect("present"),
-                theirs_comment.expect("present"),
-            ))
+        let chosen = match (ours_comment, theirs_comment) {
+            (ours, theirs) if ours == theirs => ours.cloned(),
+            (None, theirs) => theirs.cloned(),
+            (ours, None) => ours.cloned(),
+            (Some(ours), Some(theirs)) if Some(ours) == base_comment => Some(theirs.clone()),
+            (Some(ours), Some(theirs)) if Some(theirs) == base_comment => Some(ours.clone()),
+            (Some(ours), Some(theirs)) => {
+                conflicts.push(format!("comments.{identifier}"));
+                Some(greater_canonical(ours, theirs))
+            }
         };
         if let Some(comment) = chosen {
             merged.push(comment);
@@ -348,7 +343,10 @@ fn merge_custom(
     Some(Value::Object(merged))
 }
 
-fn later_timestamp_value(ours_value: Option<&Value>, theirs_value: Option<&Value>) -> Option<Value> {
+fn later_timestamp_value(
+    ours_value: Option<&Value>,
+    theirs_value: Option<&Value>,
+) -> Option<Value> {
     let ours_text = normalize_timestamp_text(ours_value);
     let theirs_text = normalize_timestamp_text(theirs_value);
     if ours_text != theirs_text {
@@ -397,7 +395,8 @@ fn merge_right_now_pair(
         }
     } else {
         let null = Value::Null;
-        let ours_summary = canonical_json_text(ours_record.get("right_now_summary").unwrap_or(&null));
+        let ours_summary =
+            canonical_json_text(ours_record.get("right_now_summary").unwrap_or(&null));
         let theirs_summary =
             canonical_json_text(theirs_record.get("right_now_summary").unwrap_or(&null));
         if ours_summary >= theirs_summary {
@@ -433,7 +432,12 @@ fn output_key_order(
         (theirs_record, ours_record)
     };
     let mut order: Vec<String> = primary.keys().cloned().collect();
-    order.extend(secondary.keys().filter(|key| !primary.contains_key(*key)).cloned());
+    order.extend(
+        secondary
+            .keys()
+            .filter(|key| !primary.contains_key(*key))
+            .cloned(),
+    );
     order
 }
 
@@ -454,7 +458,12 @@ fn merge_collection_field(
         return theirs_value.cloned();
     }
     if key == COMMENTS_FIELD_NAME {
-        Some(merge_comments(base_value, ours_value, theirs_value, conflicts))
+        Some(merge_comments(
+            base_value,
+            ours_value,
+            theirs_value,
+            conflicts,
+        ))
     } else {
         Some(merge_element_set(base_value, ours_value, theirs_value))
     }
@@ -490,14 +499,26 @@ pub fn merge_issue_records(
         let base_value = base.get(key);
         let ours_value = ours_record.get(key);
         let theirs_value = theirs_record.get(key);
-        let merged_value = if SET_FIELD_NAMES.contains(&key.as_str())
-            || key == COMMENTS_FIELD_NAME
+        let merged_value = if SET_FIELD_NAMES.contains(&key.as_str()) || key == COMMENTS_FIELD_NAME
         {
             merge_collection_field(key, base_value, ours_value, theirs_value, &mut conflicts)
         } else if key == CUSTOM_FIELD_NAME {
-            merge_custom(base_value, ours_value, theirs_value, &context, &mut conflicts)
+            merge_custom(
+                base_value,
+                ours_value,
+                theirs_value,
+                &context,
+                &mut conflicts,
+            )
         } else {
-            merge_scalar(key, base_value, ours_value, theirs_value, &context, &mut conflicts)
+            merge_scalar(
+                key,
+                base_value,
+                ours_value,
+                theirs_value,
+                &context,
+                &mut conflicts,
+            )
         };
         if let Some(value) = merged_value {
             merged.insert(key.clone(), value);
@@ -525,8 +546,7 @@ fn apply_derived_fields(
     let mut ordered = Map::new();
     for key in key_order {
         if key == "updated_at" {
-            if let Some(value) =
-                later_timestamp_value(ours_record.get(key), theirs_record.get(key))
+            if let Some(value) = later_timestamp_value(ours_record.get(key), theirs_record.get(key))
             {
                 ordered.insert(key.clone(), value);
             }
@@ -604,7 +624,9 @@ pub fn merge_issue_texts(
     let parse = |text: &str| -> Result<Map<String, Value>, KanbusError> {
         match serde_json::from_str::<Value>(text) {
             Ok(Value::Object(map)) => Ok(map),
-            Ok(_) => Err(KanbusError::Io("issue file is not a JSON object".to_string())),
+            Ok(_) => Err(KanbusError::Io(
+                "issue file is not a JSON object".to_string(),
+            )),
             Err(error) => Err(KanbusError::Io(error.to_string())),
         }
     };

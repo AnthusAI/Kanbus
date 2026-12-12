@@ -56,7 +56,7 @@ def normalize_timestamp_text(timestamp: Any) -> str:
     """
     if not isinstance(timestamp, str) or not timestamp:
         return ""
-    text = timestamp[:-1] if timestamp.endswith("Z") else timestamp
+    text = timestamp.removesuffix("Z")
     whole, _, fraction = text.partition(".")
     return f"{whole}.{fraction.ljust(9, '0')}"
 
@@ -155,11 +155,11 @@ def _merge_element_set(
     base_identities = {canonical_json_text(element) for element in base_list}
     ours_identities = {canonical_json_text(element) for element in ours_list}
     theirs_identities = {canonical_json_text(element) for element in theirs_list}
-    removed = (base_identities - ours_identities) | (base_identities - theirs_identities)
+    removed = (base_identities - ours_identities) | (
+        base_identities - theirs_identities
+    )
     survivors = [
-        element
-        for element in base_list
-        if canonical_json_text(element) not in removed
+        element for element in base_list if canonical_json_text(element) not in removed
     ]
     added_by_identity: dict[str, Any] = {}
     for element in ours_list + theirs_list:
@@ -334,10 +334,10 @@ def merge_issue_records(
         theirs_value = theirs_record.get(key, MISSING)
         if key in DERIVED_FIELD_NAMES:
             continue
-        if key in SET_FIELD_NAMES or key == COMMENTS_FIELD_NAME:
-            if ours_value is MISSING or theirs_value is MISSING:
-                merged[key] = theirs_value if ours_value is MISSING else ours_value
-                continue
+        is_collection = key in SET_FIELD_NAMES or key == COMMENTS_FIELD_NAME
+        if is_collection and (ours_value is MISSING or theirs_value is MISSING):
+            merged[key] = theirs_value if ours_value is MISSING else ours_value
+            continue
         if key in SET_FIELD_NAMES:
             if ours_value == theirs_value:
                 merged[key] = ours_value
@@ -410,7 +410,9 @@ def _apply_derived_fields(
     merged.update(ordered)
 
 
-def load_events_for_issue(events_directory: Path, issue_identifier: str) -> list[dict[str, Any]]:
+def load_events_for_issue(
+    events_directory: Path, issue_identifier: str
+) -> list[dict[str, Any]]:
     """Load every event file that belongs to one issue.
 
     :param events_directory: Directory holding event files.

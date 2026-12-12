@@ -18,8 +18,7 @@ const MERGE_IDENTITY_FLAGS: [&str; 4] = [
     "-c",
     "user.name=Kanbus",
 ];
-const PROTECTED_BRANCH_MARKERS: [&str; 4] =
-    ["protected branch", "GH006", "GH013", "pull request"];
+const PROTECTED_BRANCH_MARKERS: [&str; 4] = ["protected branch", "GH006", "GH013", "pull request"];
 const MERGE_DRIVER_NAME: &str = "kanbus";
 
 /// Options for `kbs sync`.
@@ -56,8 +55,12 @@ fn run_git(root: &Path, arguments: &[&str]) -> Result<GitOutput, KanbusError> {
         .map_err(|error| KanbusError::Io(error.to_string()))?;
     Ok(GitOutput {
         success: output.status.success(),
-        stdout: String::from_utf8_lossy(&output.stdout).trim_end().to_string(),
-        stderr: String::from_utf8_lossy(&output.stderr).trim_end().to_string(),
+        stdout: String::from_utf8_lossy(&output.stdout)
+            .trim_end()
+            .to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr)
+            .trim_end()
+            .to_string(),
     })
 }
 
@@ -135,7 +138,11 @@ fn plural(count: usize, singular: &str) -> String {
 
 fn read_stage_blob(root: &Path, stage: u8, path: &str) -> Result<Option<String>, KanbusError> {
     let output = run_git(root, &["show", &format!(":{stage}:{path}")])?;
-    Ok(if output.success { Some(output.stdout) } else { None })
+    Ok(if output.success {
+        Some(output.stdout)
+    } else {
+        None
+    })
 }
 
 fn conflicted_paths(root: &Path) -> Result<Vec<String>, KanbusError> {
@@ -168,7 +175,8 @@ fn resolve_one_issue_file(
             )))
         }
     };
-    std::fs::write(root.join(path), merged_text).map_err(|error| KanbusError::Io(error.to_string()))?;
+    std::fs::write(root.join(path), merged_text)
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
     run_git_checked(root, &["add", "--", path])?;
     Ok(conflicting_fields)
 }
@@ -204,7 +212,9 @@ pub fn resolve_conflicted_issue_files(
             .unwrap_or_default()
             .to_string();
         if !fields.is_empty() {
-            report.conflicts_by_identifier.push((identifier.clone(), fields));
+            report
+                .conflicts_by_identifier
+                .push((identifier.clone(), fields));
         }
         report.resolved_identifiers.push(identifier);
     }
@@ -311,7 +321,8 @@ pub fn configure_merge_driver(root: &Path, driver_command: &str) -> Result<(), K
             &format!("{driver_command} merge-driver %O %A %B"),
         ],
     )?;
-    let attributes_location = run_git_checked(&top_level, &["rev-parse", "--git-path", "info/attributes"])?;
+    let attributes_location =
+        run_git_checked(&top_level, &["rev-parse", "--git-path", "info/attributes"])?;
     let attributes_path = top_level.join(attributes_location);
     let attribute_line = format!("{}*.json merge={MERGE_DRIVER_NAME}", board_prefixes.0);
     let existing = std::fs::read_to_string(&attributes_path).unwrap_or_default();
@@ -326,8 +337,11 @@ pub fn configure_merge_driver(root: &Path, driver_command: &str) -> Result<(), K
     } else {
         "\n"
     };
-    std::fs::write(&attributes_path, format!("{existing}{separator}{attribute_line}\n"))
-        .map_err(|error| KanbusError::Io(error.to_string()))
+    std::fs::write(
+        &attributes_path,
+        format!("{existing}{separator}{attribute_line}\n"),
+    )
+    .map_err(|error| KanbusError::Io(error.to_string()))
 }
 
 struct UpstreamTracking {
@@ -364,7 +378,9 @@ fn ahead_and_behind(root: &Path, tracking_reference: &str) -> Result<(usize, usi
             &format!("HEAD...{tracking_reference}"),
         ],
     )?;
-    let mut parts = counts.split_whitespace().map(|part| part.parse::<usize>().unwrap_or(0));
+    let mut parts = counts
+        .split_whitespace()
+        .map(|part| part.parse::<usize>().unwrap_or(0));
     Ok((parts.next().unwrap_or(0), parts.next().unwrap_or(0)))
 }
 
@@ -421,8 +437,12 @@ fn merge_upstream(
         )));
     }
     let resolved = resolve_conflicted_issue_files(root, &[])?;
-    report.resolved_identifiers.extend(resolved.resolved_identifiers);
-    report.conflicts_by_identifier.extend(resolved.conflicts_by_identifier);
+    report
+        .resolved_identifiers
+        .extend(resolved.resolved_identifiers);
+    report
+        .conflicts_by_identifier
+        .extend(resolved.conflicts_by_identifier);
     let mut commit_arguments: Vec<&str> = MERGE_IDENTITY_FLAGS.to_vec();
     commit_arguments.extend(["commit", "--no-edit"]);
     run_git_checked(root, &commit_arguments)?;
@@ -449,7 +469,9 @@ fn board_integrity_warnings(issues_directory: &Path) -> Vec<String> {
         let identifier = record.get("id").and_then(Value::as_str).unwrap_or_default();
         if let Some(parent) = record.get("parent").and_then(Value::as_str) {
             if !known.contains(parent) {
-                warnings.push(format!("{identifier} has a parent that does not exist: {parent}"));
+                warnings.push(format!(
+                    "{identifier} has a parent that does not exist: {parent}"
+                ));
             }
         }
         for dependency in record
@@ -576,7 +598,9 @@ pub fn sync_board(root: &Path, options: SyncOptions) -> Result<String, KanbusErr
     let upstream = match find_upstream(&top_level)? {
         Some(upstream) => upstream,
         None => {
-            lines.push("No upstream is configured for this branch; nothing to sync with".to_string());
+            lines.push(
+                "No upstream is configured for this branch; nothing to sync with".to_string(),
+            );
             return Ok(lines.join("\n"));
         }
     };
@@ -610,7 +634,12 @@ pub fn sync_board(root: &Path, options: SyncOptions) -> Result<String, KanbusErr
     for attempt in 0..MAXIMUM_PUSH_ATTEMPTS {
         let (ahead, behind) = ahead_and_behind(&top_level, &upstream.tracking_reference)?;
         if behind > 0 {
-            merge_upstream(&top_level, &upstream.tracking_reference, &board_prefixes, &mut report)?;
+            merge_upstream(
+                &top_level,
+                &upstream.tracking_reference,
+                &board_prefixes,
+                &mut report,
+            )?;
             lines.push(format!(
                 "Merged {} from {}",
                 plural(behind, "commit"),

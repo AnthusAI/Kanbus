@@ -30,12 +30,7 @@ fn require_git_success(directory: &Path, arguments: &[&str]) {
 }
 
 fn clone_directory(world: &KanbusWorld, name: &str) -> PathBuf {
-    world
-        .temp_dir
-        .as_ref()
-        .expect("temp dir")
-        .path()
-        .join(name)
+    world.temp_dir.as_ref().expect("temp dir").path().join(name)
 }
 
 #[given(expr = "a shared board remote with clones {string} and {string}")]
@@ -76,7 +71,11 @@ fn switch_to_clone(world: &mut KanbusWorld, name: String) {
 #[given(expr = "the tracked file {string} has uncommitted changes")]
 fn given_tracked_file_modified(world: &mut KanbusWorld, relative_path: String) {
     let directory = world.working_directory.clone().expect("working directory");
-    fs::write(directory.join(relative_path), "local edit not yet committed\n").expect("write file");
+    fs::write(
+        directory.join(relative_path),
+        "local edit not yet committed\n",
+    )
+    .expect("write file");
 }
 
 fn run_git_command(world: &mut KanbusWorld, arguments: &str) {
@@ -124,7 +123,10 @@ fn when_merge_board_fixture(world: &mut KanbusWorld, case_name: String) {
 
 #[then("the merged issue should match the fixture expectation")]
 fn then_merged_issue_matches(world: &mut KanbusWorld) {
-    let case_name = world.board_merge_fixture_case.clone().expect("fixture case");
+    let case_name = world
+        .board_merge_fixture_case
+        .clone()
+        .expect("fixture case");
     let base = read_fixture_text(&case_name, "base.json");
     let ours = read_fixture_text(&case_name, "ours.json");
     let theirs = read_fixture_text(&case_name, "theirs.json");
@@ -138,7 +140,10 @@ fn then_merged_issue_matches(world: &mut KanbusWorld) {
 
 #[then("the merge conflicts should match the fixture expectation")]
 fn then_merge_conflicts_match(world: &mut KanbusWorld) {
-    let case_name = world.board_merge_fixture_case.clone().expect("fixture case");
+    let case_name = world
+        .board_merge_fixture_case
+        .clone()
+        .expect("fixture case");
     let base = read_fixture_text(&case_name, "base.json");
     let ours = read_fixture_text(&case_name, "ours.json");
     let theirs = read_fixture_text(&case_name, "theirs.json");
