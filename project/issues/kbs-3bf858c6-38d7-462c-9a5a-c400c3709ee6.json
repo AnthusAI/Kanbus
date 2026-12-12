@@ -61,10 +61,17 @@
       "text": "Reparented from closed parent kbs-151d23 to its nearest open ancestor (board triage, kbs-401b5a).",
       "created_at": "2026-12-11T08:29:37.196327493Z",
       "comment_type": "default"
+    },
+    {
+      "id": "9eace9c8-b805-4879-a94f-26da24a29149",
+      "author": "unknown",
+      "text": "2026-12-12: the only remaining acceptance here was a fresh EFS deployment trial, but the hosted EFS console has since been removed from the product (stacks deleted, console_lambda removed under kbs-bca62e), so that trial no longer applies. Local filesystem and S3 with DynamoDB behavior is carried by the Team boards epic kbs-86a353d0. Proposed: close this story, or rewrite it without the EFS example row. Waiting on Ryan before changing its status.",
+      "created_at": "2026-12-12T13:36:27.981915706Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-14T00:23:16.066399Z",
-  "updated_at": "2026-12-11T08:29:37.196702732Z",
+  "updated_at": "2026-12-12T13:36:27.982455464Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

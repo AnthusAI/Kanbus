@@ -7,14 +7,23 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
   "labels": [
-    "acceptance-review"
+    "acceptance-review",
+    "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "028f433b-714e-469e-87f2-be75e1ddf8a6",
+      "author": "unknown",
+      "text": "2026-12-12: step 2 of the Team boards epic kbs-86a353d0. Ship a command (not only documentation) and deliver it with the Milestone 3 stories kbs-b2276ee6 and kbs-047ba6ad, whose scenarios are the acceptance. Test in CI against a local S3 and DynamoDB stand-in. The single real AWS proof waits on the account choice in kbs-832a2110 and runs on Ryan's M1.",
+      "created_at": "2026-12-12T13:36:28.256886678Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-16T14:23:59.888938364Z",
-  "updated_at": "2026-10-16T14:23:59.951142595Z",
+  "updated_at": "2026-12-12T13:36:28.257387233Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
