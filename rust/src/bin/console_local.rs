@@ -1713,6 +1713,8 @@ async fn post_render_d2(body: Bytes) -> Response {
         })
 }
 
+const MAXIMUM_REQUEST_BODY_BYTES: usize = 1_048_576;
+
 #[derive(Debug, Deserialize)]
 struct DiagramRenderRequest {
     #[serde(default)]
@@ -1740,6 +1742,10 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
             "D2 CLI not installed. Install from https://d2lang.com",
             StatusCode::SERVICE_UNAVAILABLE,
         );
+    }
+
+    if body.len() > MAXIMUM_REQUEST_BODY_BYTES {
+        return error_response("Request body too large", StatusCode::PAYLOAD_TOO_LARGE);
     }
 
     let request: DiagramRenderRequest = match serde_json::from_slice(&body) {
@@ -1959,6 +1965,9 @@ fn write_log_line(handle: &Arc<StdMutex<std::fs::File>>, line: &str) -> io::Resu
 fn parse_json_body(body: &Bytes) -> JsonValue {
     if body.is_empty() {
         return JsonValue::Null;
+    }
+    if body.len() > MAXIMUM_REQUEST_BODY_BYTES {
+        return JsonValue::String("telemetry body exceeded size limit".to_string());
     }
     match serde_json::from_slice::<TelemetryBody>(body) {
         Ok(TelemetryBody::Fields(fields)) => JsonValue::Object(fields),
