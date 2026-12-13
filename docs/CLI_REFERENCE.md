@@ -1286,6 +1286,13 @@ Repair a broken project structure.
 
 - `--yes`: Apply the repairs without asking for confirmation.
 
+### `kanbus resolve`
+
+Resolve conflicted issue files left by a git merge, rebase or pull.
+
+- `[PATHS]...` (argument)
+- `--configure-driver`: Configure the optional git merge driver for this clone and exit.
+
 ### `kanbus router`
 
 Plan, run, and control the deterministic Issue Router.
@@ -1419,6 +1426,13 @@ Summarize an issue using AI.
 
 - `IDENTIFIER` (argument)
 - `--dry-run`: Print the summary without saving to issue.
+
+### `kanbus sync`
+
+Merge the upstream board into this branch and push the result.
+
+- `--dry-run`: Report what would merge without changing anything.
+- `--no-push`: Merge but do not push.
 
 ### `kanbus update`
 

@@ -3,7 +3,7 @@
   "title": "Audit kanbus-api before the Team boards work: safe writes, scale, sign-in and import access",
   "description": "Step 1 of the Team boards epic kbs-86a353d0 (moved first on 2026-12-12 after the critique Ryan approved). Review work, no product code changes. Its answers shape the cloud steps.\n\nPart 1, safe writes. kbs-e048a6ef was written in October before most of the kanbus-api work landed. The service now has revision conflicts (If-Match, 409 revision_conflict), operation ids for safe retries, a write journal and catalog_pending reporting, with scenarios in services/kanbus-api/features/writable_api.feature. Go through each scenario in kbs-e048a6ef and mark it as covered by a named existing scenario or test, or as a gap. Record the table as a comment on kbs-e048a6ef. If everything is covered, close it with that evidence. If gaps remain, rewrite its description to only the gaps.\n\nPart 2, confirm or correct the critique's findings by running the local API (kanbus-api-local) against a copy of this repository's board, and record the results on the named issues:\n- Scale: history fails past 1,000 event files and unfiltered lists past 1,000 candidates (kbs-c6ddb59a). Record the measured limits.\n- Policies: a board with a .policy file refuses every write. Record which commands that blocks.\n- Sign-in: list every way a caller can authenticate today and what a CLI user would need (kbs-cafe00e8). Confirm that /api/tokens, used by kbs cloud token, has no server.\n- Import access: confirm what storage permissions an import outside the API would need and that it would cross tenant boundaries (kbs-d75be98d).\n\nAcceptance: the coverage table is on kbs-e048a6ef and it is closed or narrowed; each finding above is confirmed or corrected in a comment on its issue.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -14,9 +14,12 @@
   "dependencies": [],
   "comments": [],
   "created_at": "2026-12-12T13:36:08.739186271Z",
-  "updated_at": "2026-12-12T14:09:47.190706227Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T15:50:55.663456271Z",
+  "closed_at": "2026-12-12T15:50:55.568959897Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

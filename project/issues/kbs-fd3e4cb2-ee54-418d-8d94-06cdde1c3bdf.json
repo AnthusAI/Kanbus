@@ -30,7 +30,7 @@
     }
   ],
   "created_at": "2026-10-16T14:22:49.618866688Z",
-  "updated_at": "2026-12-12T14:09:26.731379930Z",
+  "updated_at": "2026-12-12T15:51:01.268711534Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
@@ -39,5 +39,8 @@
   },
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

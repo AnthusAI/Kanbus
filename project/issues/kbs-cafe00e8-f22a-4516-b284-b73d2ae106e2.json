@@ -19,12 +19,22 @@
       "text": "2026-12-12: Ryan confirmed the sign-in approach. CLI sign-in is delivered by kbs-a12d60f6 (Rust port of the cli-login client, in the cli-login repository) and kbs-876d15b1 (login, logout and whoami in both CLIs). This story keeps the deployment (Cognito client, broker, approval pages, discovery document), board creation and membership. Board-scoped agent tokens are a later design, kbs-1953d9d9.",
       "created_at": "2026-12-12T14:15:32.731072433Z",
       "comment_type": "default"
+    },
+    {
+      "id": "5c9ea1ac-8317-4335-98f2-a412c0c19f64",
+      "author": "unknown",
+      "text": "2026-12-12 audit (kbs-4af07f35): ways to authenticate to kanbus-api today.\n1. User: API Gateway JWT authorizer context (Cognito). Groups named kanbus:<tenant>/<project>, or a tenant wildcard group, grant boards. The Lambda never decodes tokens itself.\n2. Service: AWS_IAM (SigV4) authorizer context, mapped by exact assumed-role ARN to tenants; needs AWS credentials, so it is for backend services only and must never be a client path.\n3. Local: loopback only, one bearer secret in KANBUS_LOCAL_TOKEN (at least 16 characters), granting one board.\nNothing else. A CLI user would need: a way to obtain a JWT without a browser app (device or PKCE login, planned via cli-login), the gateway route in front of the Lambda, and group membership management. Confirmed: no route /api/tokens exists in services/kanbus-api (the local server returns 404 for GET and POST), so the kbs cloud token commands in rust/src/cloud_tokens.rs have no server. Board creation exists only for provisioning services (provision flag), not for users.",
+      "created_at": "2026-12-12T15:49:58.409062342Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-12T14:09:09.887795592Z",
-  "updated_at": "2026-12-12T14:15:32.731410960Z",
+  "updated_at": "2026-12-12T15:49:58.409559163Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

@@ -12,11 +12,22 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "06f92da6-0b3a-4d24-92ef-01482ff820c2",
+      "author": "unknown",
+      "text": "2026-12-12 audit (kbs-4af07f35): confirmed by running kanbus-api-local against a copy of this repository's board (1,111 issues, 711 event files, develop at the PR 584 base). \n- Unfiltered issue list, limit=100: refused with 422 query_budget_exceeded, limit collected_summaries, 1,100 summaries collected before refusal, 11 catalog requests. So no client can page through the Kanbus board at all; the cap is on the whole walk, not per page.\n- Filtered lists work: status=closed, status=open, type=epic and type=task&status=closed each returned 100 issues with a cursor.\n- History of one issue worked at 711 event files. After I added copies to reach 1,100 event files, the same request failed with 422 query_budget_exceeded, limit listed_paths, 1,100 paths listed. The cost is listing every event file on the board, as the critique said. The limit is MAX_CANDIDATES = 1000 (src/lib.rs).\n- Fix direction unchanged: per-issue history keys or a catalog event index, plus whole-board paging.",
+      "created_at": "2026-12-12T15:49:58.337622245Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T14:09:09.730114602Z",
-  "updated_at": "2026-12-12T14:09:09.782955660Z",
+  "updated_at": "2026-12-12T15:49:58.338197406Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

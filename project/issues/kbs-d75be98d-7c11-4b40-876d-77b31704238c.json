@@ -27,10 +27,17 @@
       "text": "2026-12-12, revised after the critique and Ryan's rule that clients never need AWS keys. Deliver import, export and catalog rebuild as kanbus-api routes limited to the provisioning capability for the addressed board, with kbs and the Python CLI as HTTP clients of those routes. No command reads or writes S3 or DynamoDB directly or asks for an AWS profile: the service role has whole-bucket access, so direct access would bypass tenant isolation. The rebuild must be resumable because the Lambda timeout is capped at 30 seconds. Importing through the API should remove today's rule that all writers stop during an import, and must keep relation records correct. Depends on kbs-c6ddb59a (large boards) and kbs-cafe00e8 (sign-in). Announce new routes to the Chatticus session before they ship. The earlier note's 'real AWS proof on the M1' becomes an end-to-end run against the deployment from kbs-cafe00e8 using a signed-in user, not AWS credentials.",
       "created_at": "2026-12-12T14:09:26.780705296Z",
       "comment_type": "default"
+    },
+    {
+      "id": "9d327e43-60d8-4111-8731-7cfba4229d56",
+      "author": "unknown",
+      "text": "2026-12-12 audit (kbs-4af07f35): import access confirmed from the README and virtuus-store docs. Canonical objects live in one bucket under <tenant>/<project>/..., plus a DynamoDB catalog table. An import outside the API therefore needs s3:PutObject (and GetObject for the identical-file check) on the board prefix, DynamoDB writes to the catalog table for the rebuild, and the lifecycle prefix _kanbus/archives/ is read by the Lambda role. A role that covers more than one board prefix crosses tenant boundaries, and a bucket-wide grant covers every tenant. The virtuus-store import protocol is create-only publication into a quiesced destination, and the quiescing and preflight are left to the embedding application. Conclusion: an import command run by a person or agent with AWS keys breaks the no-keys rule, so import must be an API route that writes through the same journaled store with the caller's board grant.",
+      "created_at": "2026-12-12T15:49:58.463776492Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-16T14:23:59.888938364Z",
-  "updated_at": "2026-12-12T14:09:26.781144176Z",
+  "updated_at": "2026-12-12T15:49:58.464080297Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
@@ -39,5 +46,8 @@
   },
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }
