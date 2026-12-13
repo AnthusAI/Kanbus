@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "event_id": "9f4b62d1-a777-45be-8fc6-e09e6f91ee29",
+  "issue_id": "kbs-68c0831f-2f63-4cf8-8621-5b348037eaf0",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-13T16:22:55.337Z",
+  "actor_id": "home",
+  "payload": {
+    "comment_id": "e0db2c4c-5698-40c7-ae07-b4b3d0e347e1",
+    "comment_author": "home",
+    "agent": {
+      "platform": "claude",
+      "model": "sonnet-5.5",
+      "name": "kbs-sync-trial"
+    }
+  }
+}
