@@ -449,3 +449,18 @@ Feature: Authenticated applications share the Kanbus issue model
     When anyone requests the well-known discovery path without signing in
     Then the document is returned, and every other path still requires authorization
     And a document with an insecure endpoint or missing field stops the service at startup
+
+  Scenario: A board round-trips through export and import
+    Given a board with issues, a parent link and comments
+    When a provisioning principal exports it in pages and imports the pages into an empty board
+    Then the destination exports the same paths and bytes, and a second import changes nothing
+
+  Scenario: A conflicting or corrupt import publishes nothing
+    Given a destination that already holds an issue with different content
+    When an import mixes new objects with that conflicting object, or carries a wrong hash, or a foreign path
+    Then the request is rejected and the destination is unchanged
+
+  Scenario: Rebuilds restore the derived state of an imported board
+    Given an imported board with no catalog cards, relations or history index
+    When the provisioning principal runs the catalog, relations and history rebuilds to completion
+    Then queries and relation checks work, repeating them changes nothing, and other boards are untouched

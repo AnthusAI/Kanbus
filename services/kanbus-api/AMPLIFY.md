@@ -116,10 +116,10 @@ do not deploy conflicting UI/API workflow definitions. The reference Prospectus
 deployment predates this automatic configuration seed and has an already populated
 configuration object; cloning its infrastructure alone does not seed that object.
 
-For existing records, import the ordinary folder into the canonical namespace with
-writers quiesced: `.kanbus.yml` plus the configured project directory and normal
-issue/event paths. Rebuild the supplemental catalog using Virtuus before enabling
-writers. Configure the app's domain through Kanbus types, statuses, transitions
+For existing records, import the ordinary folder through the board's import route
+(`POST .../api/board/import`, see [README.md](README.md#moving-a-board-through-the-api)):
+`.kanbus.yml` plus the configured project directory and normal issue/event paths. Then
+run the catalog, relations and history rebuild routes to completion. Configure the app's domain through Kanbus types, statuses, transitions
 and custom values, rather than adding CRM-specific service routes. S3 remains
 canonical; a catalog rebuild must not rewrite canonical bytes.
 

@@ -5,7 +5,7 @@ and deployment guide](AMPLIFY.md). It reuses the app's existing Amplify backend.
 
 Tracking: kbs-972765; the shared storage initiative records the wider milestone.
 
-The service reuses Kanbus models, configuration and workflow validation. The initial service fails closed for projects with `.policy` files or configured hooks, whose execution is not yet integrated. It never returns runtime credentials or hook commands in browser configuration. Domain apps configure types, statuses and custom values; the API has no CRM-specific routes. The service-specific behavior specification is `features/writable_api.feature`, exercised by Rust integration tests. Parent and dependency writes and deletion of hierarchical issues are supported; see [Relation writes](#relation-writes). Imports must run while API writers are quiesced. Existing CLI implementations are unchanged.
+The service reuses Kanbus models, configuration and workflow validation. The initial service fails closed for projects with `.policy` files or configured hooks, whose execution is not yet integrated. It never returns runtime credentials or hook commands in browser configuration. Domain apps configure types, statuses and custom values; the API has no CRM-specific routes. The service-specific behavior specification is `features/writable_api.feature`, exercised by Rust integration tests. Parent and dependency writes and deletion of hierarchical issues are supported; see [Relation writes](#relation-writes). Existing CLI implementations are unchanged.
 
 | Method | Route | Contract |
 | --- | --- | --- |
@@ -43,6 +43,20 @@ When the service is built with `Api::with_memberships` (the Lambda always is), b
 
 Design and the sign-in contract: [docs/CLOUD_DEPLOYMENT.md](../../docs/CLOUD_DEPLOYMENT.md). Not yet covered: cross-board listing and `me` with a board list do not consult memberships.
 
+## Moving a board through the API
+
+Import, export and rebuilds are routes, so no client, agent or CI job needs storage credentials and every byte goes through the board's tenant scope. All of them need the provisioning capability for the addressed board.
+
+| Method | Route | Contract |
+| --- | --- | --- |
+| GET | `/{tenant}/{project}/api/board/export` | `{objects:[{path,sha256,content}],next_cursor}`; `content` is base64; pages stop near 1.4 MB; optional `limit` and `cursor`. Recovery journals and control objects are outside the canonical prefix and never appear |
+| POST | `/{tenant}/{project}/api/board/import` | Body `{objects:[{path,sha256,content}], dry_run?}`, at most 200 objects and 1.4 MB per request. Only `.kanbus.yml`, `<project>/issues/<id>.json` and `<project>/events/<event>.json` are accepted; each must match its sha256 and the identity inside it. Create-only: an identical existing object is `unchanged`, a different one rejects the whole request with `409 import_conflict` before anything is written. `.kanbus.yml` must be imported first (`409 configuration_required`) |
+| POST | `/{tenant}/{project}/api/board/catalog/rebuild` | Restores catalog cards from canonical issues and removes cards whose issue is gone; resumable |
+| POST | `/{tenant}/{project}/api/board/relations/rebuild` | Rebuilds the parent and dependency records from canonical issues; resumable |
+| POST | `/{tenant}/{project}/api/board/history-index/rebuild` | See History index |
+
+Each rebuild takes `{cursor?}` and answers `{processed,complete,next_cursor}`; repeat with the returned cursor until `complete` is true. They are idempotent and safe while writers run. After an import run all three rebuilds. A board that has not completed the relations rebuild answers relation-dependent writes with `409 relations_index_not_built`, and one without the history index answers history reads with `409 history_index_not_built`; provisioning marks a new board as built. Importing no longer requires writers to stop, because the derived state is rebuilt from canonical files by routes that tolerate concurrent writes.
+
 ## History index
 
 Reading one issue's history must cost the length of that history, not the size of the board, so each issue has a control object `history/<issue id>.json` that lists the paths of its event files. The event files keep their ordinary paths and bytes. A write adds its event paths to the index before the canonical commit, so the index is always a superset of the committed events; a reader skips a listed path whose object does not exist, which is what an abandoned request leaves behind. A board-level object `history-state.json` records that the index covers the whole board. Provisioning writes it for a new board. A board that was created or imported without it answers history reads with `409 history_index_not_built` until a provisioning principal calls `POST /api/board/history-index/rebuild` repeatedly: the body is `{}` first, then `{"cursor": <next_cursor>}`, and each call scans a bounded batch of event files and returns `{processed,complete,next_cursor}`. The rebuild is idempotent and safe while writers are running. `history_index_full` (422) means one issue has more history than a 2 MiB index can list.
@@ -78,7 +92,7 @@ Attach (create with a parent or dependency, reparent, add a dependency):
 
 Delete an issue:
 
-1. Conditionally flag its record `deleted` (creating it, seeded from the canonical issues, if absent). From now on attaches to it fail.
+1. Conditionally flag its record `deleted` (creating it if absent). From now on attaches to it fail.
 2. For every entry: if the entry's issue still points here, or the entry is younger than `RELATION_LEASE`, abort and unflag with `issue_has_children` or `issue_has_dependents` (up to 10 identifiers listed). Older entries that do not point here are pruned.
 3. Delete through the journal, then remove the record. If the journal delete fails the flag is cleared.
 
@@ -91,9 +105,8 @@ the lease succeeds; likewise a crashed delete leaves the flag set, and an attach
 a flag older than the lease on an existing issue clears it and proceeds. Lease tests inject
 the clock through `Api::with_clock`.
 
-A missing record is seeded from one scan of the canonical issues, so relations written by an
-offline import are honored the first time the target is touched. An import after a record
-exists is not seen; imports must run while API writers are quiesced.
+A missing record on a board whose relations index is built is empty. Relations written by an
+import are recorded by `POST /api/board/relations/rebuild`; there is no scan on first touch.
 
 Replays with the same `X-Operation-Id` re-run the idempotent attach and return the
 original response. Changing the type of an issue to or from a hierarchy type returns
@@ -197,7 +210,7 @@ The canonical scope contains `.kanbus.yml` and the configured `project_directory
 
 Build from `services/kanbus-api` so its `rust-toolchain.toml` selects Rust 1.98.1. Put `~/.cargo/bin` first on `PATH` so Cargo also uses the matching rustc/rustdoc proxies. Local: `cargo run --bin kanbus-api-local`. Lambda: `cargo lambda build --release --bin kanbus-api-lambda --features aws`. The repository root compiler may be older than this isolated service requires.
 
-This foundation uses bounded exhaustive query evaluation, not an unbounded search service. A deployment authorizes at most 8 projects; requests accept at most 16 field predicates and 16 selected types, with at most 32 combined project/type query streams. The board accepts at most 1,000 catalog candidates across selected projects before hydrating any card, regardless of response `limit`. The API uses the storage bounded-read accessor: File checks opened-file size and limits reading, while S3 checks Content-Length and bounds stream collection. Each hydration request uses the smaller of 2 MiB and the remaining total request byte allowance, so rejection occurs before unbounded collection. Issue/history/reference scans accept at most 1,000 paths and canonical reads, 2 MiB per canonical object, and 16 MiB total accepted canonical bytes. Queries return `cost` counters (`collected_summaries`, `catalog_candidates_examined`, `catalog_requests`, `listed_paths`, `canonical_objects`, `canonical_bytes`); oversized requests return HTTP 422 `query_budget_exceeded` with the exceeded `cost.limit` and consumed counters. Narrow selections are required for larger boards. History currently scans bounded ordinary event paths and returns the complete accepted history, with no continuation; unrelated history counts toward the budget. Reference scans fail before publication if their budget is exceeded. Imports must be quiesced and fit this API's acceptance limits; raw folder export remains a storage concern.
+This foundation uses bounded exhaustive query evaluation, not an unbounded search service. A deployment authorizes at most 8 projects; requests accept at most 16 field predicates and 16 selected types, with at most 32 combined project/type query streams. The board accepts at most 1,000 catalog candidates across selected projects before hydrating any card, regardless of response `limit`. The API uses the storage bounded-read accessor: File checks opened-file size and limits reading, while S3 checks Content-Length and bounds stream collection. Each hydration request uses the smaller of 2 MiB and the remaining total request byte allowance, so rejection occurs before unbounded collection. Issue/history/reference scans accept at most 1,000 paths and canonical reads, 2 MiB per canonical object, and 16 MiB total accepted canonical bytes. Queries return `cost` counters (`collected_summaries`, `catalog_candidates_examined`, `catalog_requests`, `listed_paths`, `canonical_objects`, `canonical_bytes`); oversized requests return HTTP 422 `query_budget_exceeded` with the exceeded `cost.limit` and consumed counters. Narrow selections are required for larger boards. History is read from the per-issue history index and paged; unrelated history is never read. Imports and exports go through the board routes in Moving a board through the API.
 
 The explicit cloud CRUD test is `tests/aws_api.rs`, ignored during normal tests. `scripts/run-aws-proof.py` verifies account `<account-id>` and the existing private `virtuus-store-proof-20261014-aws01` stack, exports temporary credentials only into the child environment, and runs under a unique `proof-api` namespace. It creates no resources or grants. Run with a fresh `VIRTUUS_TEST_RUN=proof-api-<unique-id>`; canonical configuration and audit history remain inventoried, while the test's issue is conditionally deleted with version history preserved.
 

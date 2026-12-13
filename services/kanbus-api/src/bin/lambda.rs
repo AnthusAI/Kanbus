@@ -21,21 +21,22 @@ async fn main() -> Result<(), Error> {
         aws_sdk_s3::Client::new(&credentials),
         std::env::var("KANBUS_OBJECT_BUCKET")?,
     );
-    let catalog = DynamoCatalog::new(
+    let catalog = Arc::new(DynamoCatalog::new(
         aws_sdk_dynamodb::Client::new(&credentials),
         std::env::var("KANBUS_CATALOG_TABLE")?,
-    );
+    ));
     let objects = Arc::new(objects);
     let lifecycle = BoardLifecycle::new(
         BoardLifecycle::retention_days_from_environment()?,
         objects.clone(),
     )?;
     let api = Api::new(
-        JournaledStore::new(objects.clone(), Arc::new(catalog)),
+        JournaledStore::new(objects.clone(), catalog.clone()),
         objects.clone(),
         lifecycle,
     )
     .map_err(|error| error.message)?
+    .with_catalog(catalog)
     .with_memberships(Memberships::new(
         objects,
         std::env::var("KANBUS_OPERATORS")
