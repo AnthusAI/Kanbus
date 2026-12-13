@@ -20,6 +20,7 @@ dependencies = [
     "paho-mqtt",
     "virtuus==0.6.1",
     "gherkin-official",
+    "cli-login>=0.4.1",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",

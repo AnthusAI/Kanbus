@@ -3,6 +3,7 @@ pub mod agents_steps;
 pub mod beads_interop_steps;
 pub mod board_sync_steps;
 pub mod cli_steps;
+pub mod cloud_sign_in_steps;
 pub mod command_steps;
 pub mod comment_steps;
 pub mod commit_steps;

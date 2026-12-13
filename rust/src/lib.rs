@@ -8,7 +8,7 @@ pub mod beads_write;
 pub mod board_merge;
 pub mod board_sync;
 pub mod cli;
-pub mod cloud_tokens;
+pub mod cloud_sign_in;
 pub mod config;
 pub mod config_loader;
 pub mod console_backend;
