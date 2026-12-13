@@ -120,6 +120,7 @@ pub struct ApiError {
     /// Human-readable explanation.
     pub message: String,
     cost: Option<Value>,
+    committed: Option<Vec<String>>,
 }
 
 impl ApiError {
@@ -129,7 +130,13 @@ impl ApiError {
             code,
             message: message.into(),
             cost: None,
+            committed: None,
         }
+    }
+
+    fn with_committed(mut self, committed_paths: Vec<String>) -> Self {
+        self.committed = Some(committed_paths);
+        self
     }
 
     /// Serialize the public error contract.
@@ -142,6 +149,10 @@ impl ApiError {
         let mut body = json!({"error":self.code,"message":message});
         if let Some(cost) = &self.cost {
             body["cost"] = cost.clone();
+        }
+        if let Some(committed_paths) = &self.committed {
+            body["committed"] = json!(committed_paths);
+            body["retry"] = json!("Repeat the request with the same X-Operation-Id to converge.");
         }
         body
     }
@@ -1716,14 +1727,40 @@ impl ScopedApi {
             request_hash,
             fields,
         };
-        let committed = self
-            .store
-            .commit(&self.scope, &mutation)
-            .await
-            .map_err(storage_error)?;
+        let committed = match self.store.commit(&self.scope, &mutation).await {
+            Ok(committed) => committed,
+            Err(error) => {
+                let failure = storage_error(error);
+                if failure.status != 503 {
+                    return Err(failure);
+                }
+                let committed_paths = self.committed_canonical_paths(&mutation).await;
+                return Err(failure.with_committed(committed_paths));
+            }
+        };
         let mut response = issue_response(&committed.stored)?;
         response["catalog_pending"] = json!(committed.repair_pending);
         Ok(response)
+    }
+
+    async fn committed_canonical_paths(&self, mutation: &Mutation) -> Vec<String> {
+        let expected_objects = std::iter::once((&mutation.path, &mutation.bytes)).chain(
+            mutation
+                .event_objects
+                .iter()
+                .map(|event| (&event.path, &event.bytes)),
+        );
+        let mut committed_paths = Vec::new();
+        for (path, expected_bytes) in expected_objects {
+            let stored = self
+                .object_store
+                .get_bounded(&self.scope, path, MAX_CANONICAL_OBJECT_BYTES)
+                .await;
+            if matches!(stored, Ok(Some(object)) if &object.bytes == expected_bytes) {
+                committed_paths.push(path.clone());
+            }
+        }
+        committed_paths
     }
 
     async fn events(

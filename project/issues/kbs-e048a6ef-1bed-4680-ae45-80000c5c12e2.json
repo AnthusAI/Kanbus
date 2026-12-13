@@ -3,7 +3,7 @@
   "title": "Write normal canonical files safely under retries and concurrent edits",
   "description": "As a collaborating user, I want failed writes and stale edits to preserve committed content so history cannot silently disappear.\n\nNarrowed on 2026-12-12 by the kanbus-api audit (kbs-4af07f35): four of six original scenarios are covered by existing tests (see the coverage comment). Only these gaps remain.\n\nFeature: Safe canonical writes, remaining gaps\n  Scenario: Failed content upload reports what committed\n    Given an existing committed issue and history\n    When a required object upload fails during a write\n    Then the failure response identifies which canonical files committed\n    And catalog entries do not point to nonexistent or unverified content\n    (Today every such failure is a generic 503 storage_unavailable.)\n  Scenario: Failed catalog projection on an ordinary write\n    Given a successfully written canonical issue file\n    When catalog projection fails during a normal create or patch\n    Then the response reports committed with catalog_pending true\n    And a retry converges to the committed revision without duplicating events",
   "type": "story",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -24,11 +24,18 @@
       "text": "2026-12-12 audit (kbs-4af07f35), coverage of each scenario at develop, read from the tests, not run against AWS:\n\n1. Store every cloud payload canonically: covered. virtuus-store tests/portable_objects.rs (raw files keep normal paths, tenant isolation), features/store 'ordinary project file' scenario, kanbus-api tests/behavior.rs configured_issue_mutation_preserves_unknown_fields_and_normal_history_paths and board_storage_keys_are_unchanged_and_requests_touch_only_their_board; DynamoDB metadata only: virtuus-store tests/aws_protocol.rs and aws_local.rs canonical_bytes_cas_and_scoped_catalog_pages.\n2. Competing edits: covered. writable_api.feature 'Stale edits cannot overwrite another member', behavior.rs quoted_native_revisions_work_for_patch_comment_delete_and_stale_rejection (409 revision_conflict), virtuus-store journal scenario 'another writer using the old revision is rejected', aws_real.rs real_aws_canonical_cas_catalog_and_recovery.\n3. Failed content upload: store level covered by virtuus-store tests/recovery.rs definite_upload_rejection_is_retryable_but_ambiguous_publication_blocks_successors and failed_history_and_receipt_repair_do_not_rewrite_newer_bytes. GAP at the API: storage_error() in services/kanbus-api/src/lib.rs maps every other store error to a generic 503 storage_unavailable, so the response does not say which canonical files committed.\n4. Failed conditional issue write: covered (409 revision_conflict, virtuus-store CAS tests above); the loser is never reported as successful.\n5. Failed catalog projection: partly covered. catalog_pending is returned (behavior.rs durable_replay_after_oversized_restore..., aws_api.rs restored replay) and repair converges once (virtuus-store gherkin 'original event is repaired exactly once'). GAP: no kanbus-api test injects a projection failure on an ordinary create or patch and checks the response.\n6. Retry the same mutation: covered. behavior.rs retry_receipts_replay_original_create_and_reject_changed_requests, revision_checked_delete_retains_history_and_replays_after_record_is_gone, virtuus-store journal.rs, recovery.rs lost_delete_receipt_is_recovered_without_a_second_delete.\n\nResult: four of six covered, two gaps. Description rewritten to the gaps only.",
       "created_at": "2026-12-12T15:49:58.268396783Z",
       "comment_type": "default"
+    },
+    {
+      "id": "85f92cb7-c030-47cf-bf97-635e26dda69a",
+      "author": "unknown",
+      "text": "Implemented in kanbus-api: storage failures during a write now return 503 with committed (canonical paths verified present) and a retry hint; added API tests that inject an upload failure and a catalog projection failure (committed with catalog_pending true; retry converges without duplicate events). Python has no kanbus-api port, so no parity change applies.",
+      "created_at": "2026-12-13T16:23:09.512246062Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-14T00:23:16.296289Z",
-  "updated_at": "2026-12-12T15:50:55.456008579Z",
-  "closed_at": null,
+  "updated_at": "2026-12-13T16:23:09.672033557Z",
+  "closed_at": "2026-12-13T16:23:09.617049210Z",
   "agent": {
     "platform": "codex",
     "model": "GPT-6",

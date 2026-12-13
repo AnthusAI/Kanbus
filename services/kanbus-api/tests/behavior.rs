@@ -2662,3 +2662,120 @@ async fn provisioning_service_is_limited_to_its_granted_tenants() {
         .unwrap();
     assert_eq!(allowed.status, 201);
 }
+
+fn setup_with_injected_failures() -> (
+    TempDir,
+    Api,
+    Arc<support::RejectingStore>,
+    Arc<support::SwitchableCatalog>,
+) {
+    let directory = tempfile::tempdir().unwrap();
+    let mut configuration = kanbus::config::default_project_configuration();
+    configuration.types.push("prospect".into());
+    std::fs::write(
+        directory.path().join(".kanbus.yml"),
+        serde_yaml::to_string(&configuration).unwrap(),
+    )
+    .unwrap();
+    let objects = support::RejectingStore::new(
+        FileStore::for_project(directory.path(), Scope::new("tenant", "project").unwrap()).unwrap(),
+    );
+    let catalog = support::SwitchableCatalog::new();
+    let store = JournaledStore::new(objects.clone(), catalog.clone());
+    let lifecycle = support::lifecycle_beside(directory.path());
+    (
+        directory,
+        Api::new(store, objects.clone(), lifecycle).unwrap(),
+        objects,
+        catalog,
+    )
+}
+
+fn count_files(directory: &std::path::Path) -> usize {
+    std::fs::read_dir(directory)
+        .map(|entries| entries.count())
+        .unwrap_or(0)
+}
+
+#[tokio::test]
+async fn failed_issue_upload_reports_no_committed_files_and_retry_converges() {
+    let (directory, api, objects, _catalog) = setup_with_injected_failures();
+    let create = request(
+        "POST",
+        "/api/issues",
+        json!({"title":"Upload fails","type":"prospect"}),
+        None,
+    );
+    let operation = create.headers["x-operation-id"].clone();
+    objects.reject_writes_containing(Some("issues/"));
+    let failure = api
+        .handle(create)
+        .await
+        .err()
+        .expect("upload failure must surface");
+    assert_eq!(failure.status, 503);
+    assert_eq!(failure.code, "storage_unavailable");
+    assert_eq!(failure.body()["committed"], json!([]));
+    assert_eq!(count_files(&directory.path().join("project/issues")), 0);
+    assert_eq!(count_files(&directory.path().join("project/events")), 0);
+
+    objects.reject_writes_containing(None);
+    let mut retry = request(
+        "POST",
+        "/api/issues",
+        json!({"title":"Upload fails","type":"prospect"}),
+        None,
+    );
+    retry.headers.insert("x-operation-id".into(), operation);
+    let created = api.handle(retry).await.unwrap();
+    assert_eq!(created.status, 200);
+    assert_eq!(count_files(&directory.path().join("project/issues")), 1);
+}
+
+#[tokio::test]
+async fn failed_catalog_projection_reports_committed_and_retry_does_not_duplicate_events() {
+    let (directory, api, _objects, catalog) = setup_with_injected_failures();
+    catalog.set_failing(true);
+    let create = request(
+        "POST",
+        "/api/issues",
+        json!({"title":"Catalog down","type":"prospect"}),
+        None,
+    );
+    let operation = create.headers["x-operation-id"].clone();
+    let first = api.handle(create).await.unwrap();
+    assert_eq!(first.body["catalog_pending"], true);
+    let issue_files = count_files(&directory.path().join("project/issues"));
+    let event_files = count_files(&directory.path().join("project/events"));
+    assert_eq!(issue_files, 1);
+    assert_eq!(event_files, 1);
+
+    let id = first.body["issue"]["id"].as_str().unwrap().to_string();
+    let patched = api
+        .handle(request(
+            "PATCH",
+            &format!("/api/issues/{id}"),
+            json!({"title":"Catalog still down"}),
+            first.body["revision"].as_str(),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(patched.body["catalog_pending"], true);
+
+    catalog.set_failing(false);
+    let mut replay = request(
+        "POST",
+        "/api/issues",
+        json!({"title":"Catalog down","type":"prospect"}),
+        None,
+    );
+    replay.headers.insert("x-operation-id".into(), operation);
+    let converged = api.handle(replay).await.unwrap();
+    assert_eq!(converged.body["issue"], first.body["issue"]);
+    assert_eq!(converged.body["revision"], first.body["revision"]);
+    assert_eq!(count_files(&directory.path().join("project/issues")), 1);
+    assert_eq!(
+        count_files(&directory.path().join("project/events")),
+        event_files + 1
+    );
+}
