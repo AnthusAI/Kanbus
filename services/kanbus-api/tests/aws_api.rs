@@ -62,6 +62,15 @@ async fn real_s3_api_quoted_revision_crud_and_audit() {
         )
         .await
         .unwrap();
+    objects
+        .put_control(
+            &scope,
+            "history-state.json",
+            b"{\"version\":1}\n",
+            WriteCondition::Absent,
+        )
+        .await
+        .unwrap();
     let api = Api::new(
         JournaledStore::new(objects.clone(), catalog),
         objects.clone(),

@@ -145,6 +145,7 @@ async fn configured_issue_mutation_preserves_unknown_fields_and_normal_history_p
         .await
         .unwrap();
     assert_eq!(commented.body["issue"]["comments"][0]["author"], "member-1");
+    build_history_index(&api, "tenant", "project").await;
     let history = api
         .handle(request("GET", &format!("{path}/events"), json!(null), None))
         .await
@@ -233,6 +234,28 @@ async fn invalid_workflow_type_and_protected_fields_do_not_change_canonical_issu
             .status,
         400
     );
+}
+
+async fn build_history_index(api: &Api, tenant: &str, project: &str) {
+    let mut provisioner = principal_for(tenant, project);
+    provisioner.provision = true;
+    let mut cursor = json!(null);
+    loop {
+        let response = api
+            .handle(request_as(
+                provisioner.clone(),
+                "POST",
+                &format!("/{tenant}/{project}/api/board/history-index/rebuild"),
+                json!({ "cursor": cursor }),
+                None,
+            ))
+            .await
+            .unwrap();
+        if response.body["complete"] == true {
+            return;
+        }
+        cursor = response.body["next_cursor"].clone();
+    }
 }
 
 #[tokio::test]
@@ -579,6 +602,7 @@ async fn revision_checked_delete_retains_history_and_replays_after_record_is_gon
         .await
         .unwrap();
     assert!(list.body["issues"].as_array().unwrap().is_empty());
+    build_history_index(&api, "tenant", "project").await;
     let events = api
         .handle(request("GET", &format!("{path}/events"), json!(null), None))
         .await
@@ -968,7 +992,7 @@ async fn limit_one_budgets_all_candidates_before_any_card_hydration_and_blocks_d
 }
 
 #[tokio::test]
-async fn unrelated_large_events_exceed_accepted_byte_budget() {
+async fn unrelated_large_events_are_never_read_by_an_issue_history() {
     use std::sync::atomic::Ordering;
     let (directory, api, _store, objects) = inspected_setup();
     let created = api
@@ -981,7 +1005,7 @@ async fn unrelated_large_events_exceed_accepted_byte_budget() {
         .await
         .unwrap();
     for index in 0..40 {
-        let raw = json!({"issue_id":"unrelated","event_id":format!("other-{index}"),"payload":{"text":"x".repeat(450_000)}});
+        let raw = json!({"issue_id":"unrelated","event_id":format!("other-{index}"),"occurred_at":"2026-10-14T00:00:00.000Z","payload":{"text":"x".repeat(450_000)}});
         std::fs::write(
             directory
                 .path()
@@ -990,8 +1014,9 @@ async fn unrelated_large_events_exceed_accepted_byte_budget() {
         )
         .unwrap();
     }
+    build_history_index(&api, "tenant", "project").await;
     objects.event_reads.store(0, Ordering::Relaxed);
-    let error = api
+    let history = api
         .handle(request(
             "GET",
             &format!(
@@ -1002,12 +1027,9 @@ async fn unrelated_large_events_exceed_accepted_byte_budget() {
             None,
         ))
         .await
-        .err()
         .unwrap();
-    assert_eq!(error.code, "query_budget_exceeded");
-    assert_eq!(error.body()["cost"]["limit"], "canonical_bytes");
-    assert!(objects.event_reads.load(Ordering::Relaxed) < 40);
-    println!("API_BUDGET_PROOF unrelated_history {}", error.body());
+    assert_eq!(history.body["events"].as_array().unwrap().len(), 1);
+    assert_eq!(objects.event_reads.load(Ordering::Relaxed), 1);
 }
 
 #[tokio::test]
@@ -1293,6 +1315,7 @@ async fn matching_large_history_hits_response_budget_before_gateway_serializatio
         )
         .unwrap();
     }
+    build_history_index(&api, "tenant", "project").await;
     let error = api
         .handle(request(
             "GET",
@@ -2130,6 +2153,7 @@ async fn delegating_service_records_header_actor_everywhere() {
             .await
             .unwrap();
         assert_eq!(commented.body["issue"]["comments"][0]["author"], actor);
+        build_history_index(&api, "acme", "support").await;
         let history = api
             .handle(request_as(
                 principal,
@@ -2661,4 +2685,302 @@ async fn provisioning_service_is_limited_to_its_granted_tenants() {
         .await
         .unwrap();
     assert_eq!(allowed.status, 201);
+}
+
+async fn create_issues(api: &Api, count: usize) {
+    for number in 0..count {
+        api.handle(request(
+            "POST",
+            "/api/issues",
+            json!({"title":format!("issue {number}"),"type":"prospect"}),
+            None,
+        ))
+        .await
+        .unwrap();
+    }
+}
+
+fn query_request(parameters: &[(&str, String)]) -> ApiRequest {
+    let mut listing = request("GET", "/api/issues", json!(null), None);
+    listing.query = parameters
+        .iter()
+        .map(|(key, value)| (key.to_string(), value.clone()))
+        .collect();
+    listing
+}
+
+#[tokio::test]
+async fn whole_board_pages_in_canonical_order_exactly_once_with_bounded_requests() {
+    let (_directory, api) = setup();
+    create_issues(&api, 1_150).await;
+    let mut seen = Vec::new();
+    let mut cursor: Option<String> = None;
+    let mut requests = 0;
+    loop {
+        let mut parameters = vec![("sort", "id".to_string()), ("limit", "100".to_string())];
+        if let Some(cursor) = &cursor {
+            parameters.push(("cursor", cursor.clone()));
+        }
+        let page = api.handle(query_request(&parameters)).await.unwrap();
+        requests += 1;
+        assert!(page.body["issues"].as_array().unwrap().len() <= 100);
+        assert!(page.body["cost"]["canonical_objects"].as_u64().unwrap() <= 1000);
+        for entry in page.body["issues"].as_array().unwrap() {
+            seen.push(entry["issue"]["id"].as_str().unwrap().to_string());
+        }
+        cursor = page.body["next_cursor"].as_str().map(str::to_string);
+        if cursor.is_none() {
+            break;
+        }
+    }
+    let mut sorted = seen.clone();
+    sorted.sort();
+    assert_eq!(seen, sorted);
+    sorted.dedup();
+    assert_eq!(sorted.len(), 1_150);
+    assert_eq!(requests, 12);
+}
+
+#[tokio::test]
+async fn canonical_order_walk_with_a_sparse_filter_returns_short_pages_with_cursors() {
+    let (_directory, api) = setup();
+    create_issues(&api, 1_150).await;
+    let mut matched = 0;
+    let mut cursor: Option<String> = None;
+    loop {
+        let mut parameters = vec![
+            ("sort", "id".to_string()),
+            ("search", "issue 7".to_string()),
+        ];
+        if let Some(cursor) = &cursor {
+            parameters.push(("cursor", cursor.clone()));
+        }
+        let page = api.handle(query_request(&parameters)).await.unwrap();
+        matched += page.body["issues"].as_array().unwrap().len();
+        cursor = page.body["next_cursor"].as_str().map(str::to_string);
+        if cursor.is_none() {
+            break;
+        }
+    }
+    let expected = (0..1_150)
+        .filter(|number| format!("issue {number}").contains("issue 7"))
+        .count();
+    assert_eq!(matched, expected);
+}
+
+#[tokio::test]
+async fn sorting_that_needs_every_issue_is_still_refused_past_the_budget() {
+    let (_directory, api) = setup();
+    create_issues(&api, 1_050).await;
+    let error = api
+        .handle(query_request(&[("sort", "priority".to_string())]))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(error.status, 422);
+    assert_eq!(error.code, "query_budget_exceeded");
+}
+
+#[tokio::test]
+async fn canonical_order_cursor_is_bound_to_its_query() {
+    let (_directory, api) = setup();
+    create_issues(&api, 3).await;
+    let page = api
+        .handle(query_request(&[
+            ("sort", "id".to_string()),
+            ("limit", "1".to_string()),
+        ]))
+        .await
+        .unwrap();
+    let cursor = page.body["next_cursor"].as_str().unwrap().to_string();
+    let error = api
+        .handle(query_request(&[
+            ("sort", "id".to_string()),
+            ("limit", "1".to_string()),
+            ("status", "closed".to_string()),
+            ("cursor", cursor),
+        ]))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(error.status, 400);
+}
+
+#[tokio::test]
+async fn history_read_cost_is_the_length_of_that_history_and_pages_in_order() {
+    use std::sync::atomic::Ordering;
+    let (directory, api, _store, objects) = inspected_setup();
+    let created = api
+        .handle(request(
+            "POST",
+            "/api/issues",
+            json!({"title":"Busy","type":"prospect"}),
+            None,
+        ))
+        .await
+        .unwrap();
+    let id = created.body["issue"]["id"].as_str().unwrap().to_string();
+    let mut revision = created.body["revision"].as_str().unwrap().to_string();
+    for number in 0..130 {
+        let commented = api
+            .handle(request(
+                "POST",
+                &format!("/api/issues/{id}/comments"),
+                json!({"text":format!("note {number}")}),
+                Some(&revision),
+            ))
+            .await
+            .unwrap();
+        revision = commented.body["revision"].as_str().unwrap().to_string();
+    }
+    for index in 0..1_100 {
+        let event = json!({"schema_version":1,"event_id":format!("other-{index}"),"issue_id":"unrelated","event_type":"field_updated","actor_id":"member-1","occurred_at":"2026-10-14T00:00:00.000Z","payload":{}});
+        std::fs::write(
+            directory
+                .path()
+                .join(format!("project/events/unrelated-{index:04}.json")),
+            serde_json::to_vec(&event).unwrap(),
+        )
+        .unwrap();
+    }
+    build_history_index(&api, "tenant", "project").await;
+    objects.event_reads.store(0, Ordering::Relaxed);
+    let mut collected = Vec::new();
+    let mut cursor: Option<String> = None;
+    let mut pages = 0;
+    loop {
+        let mut listing = request(
+            "GET",
+            &format!("/api/issues/{id}/events"),
+            json!(null),
+            None,
+        );
+        if let Some(cursor) = &cursor {
+            listing.query.insert("before".into(), cursor.clone());
+        }
+        let page = api.handle(listing).await.unwrap();
+        pages += 1;
+        collected.extend(page.body["events"].as_array().unwrap().clone());
+        cursor = page.body["next_before"].as_str().map(str::to_string);
+        if cursor.is_none() {
+            break;
+        }
+    }
+    assert_eq!(collected.len(), 131);
+    assert_eq!(pages, 2);
+    assert_eq!(objects.event_reads.load(Ordering::Relaxed), 131);
+    let mut ordered = collected.clone();
+    ordered.sort_by(|a, b| {
+        b["occurred_at"]
+            .as_str()
+            .cmp(&a["occurred_at"].as_str())
+            .then_with(|| b["event_id"].as_str().cmp(&a["event_id"].as_str()))
+    });
+    assert_eq!(collected, ordered);
+}
+
+#[tokio::test]
+async fn history_requires_a_built_index_and_the_rebuild_is_resumable_idempotent_and_privileged() {
+    let (_directory, api) = setup();
+    let created = api
+        .handle(request(
+            "POST",
+            "/api/issues",
+            json!({"title":"History","type":"prospect"}),
+            None,
+        ))
+        .await
+        .unwrap();
+    let id = created.body["issue"]["id"].as_str().unwrap().to_string();
+    let path = format!("/api/issues/{id}/events");
+    let refused = api
+        .handle(request("GET", &path, json!(null), None))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(
+        (refused.status, refused.code),
+        (409, "history_index_not_built")
+    );
+    let unprivileged = api
+        .handle(request(
+            "POST",
+            "/api/board/history-index/rebuild",
+            json!({}),
+            None,
+        ))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(unprivileged.status, 403);
+    build_history_index(&api, "tenant", "project").await;
+    let first = api
+        .handle(request("GET", &path, json!(null), None))
+        .await
+        .unwrap();
+    build_history_index(&api, "tenant", "project").await;
+    let second = api
+        .handle(request("GET", &path, json!(null), None))
+        .await
+        .unwrap();
+    assert_eq!(first.body["events"], second.body["events"]);
+    assert_eq!(first.body["events"].as_array().unwrap().len(), 1);
+    let missing = api
+        .handle(request(
+            "GET",
+            "/api/issues/missing-issue/events",
+            json!(null),
+            None,
+        ))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(missing.status, 404);
+    let bad_cursor = api.handle(request("GET", &path, json!(null), None)).await;
+    assert!(bad_cursor.is_ok());
+    let mut slashed = request("GET", &path, json!(null), None);
+    slashed.query.insert("before".into(), "a/b".into());
+    assert_eq!(api.handle(slashed).await.err().unwrap().status, 400);
+}
+
+#[tokio::test]
+async fn provisioned_boards_have_a_history_index_from_the_start() {
+    let directory = tempfile::tempdir().unwrap();
+    let scope = Scope::new("tenant", "fresh").unwrap();
+    let objects = Arc::new(FileStore::for_project(directory.path(), scope).unwrap());
+    let store = JournaledStore::new(objects.clone(), Arc::new(MemoryCatalog::default()));
+    let api = Api::new(store, objects, support::lifecycle_beside(directory.path())).unwrap();
+    let mut provisioner = principal_for("tenant", "fresh");
+    provisioner.provision = true;
+    api.handle(request_as(
+        provisioner.clone(),
+        "PUT",
+        "/tenant/fresh/api/config",
+        json!(null),
+        None,
+    ))
+    .await
+    .unwrap();
+    let created = api
+        .handle(request_as(
+            principal_for("tenant", "fresh"),
+            "POST",
+            "/tenant/fresh/api/issues",
+            json!({"title":"First","type":"task"}),
+            None,
+        ))
+        .await
+        .unwrap();
+    let id = created.body["issue"]["id"].as_str().unwrap();
+    let history = api
+        .handle(request_as(
+            principal_for("tenant", "fresh"),
+            "GET",
+            &format!("/tenant/fresh/api/issues/{id}/events"),
+            json!(null),
+            None,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(history.body["events"].as_array().unwrap().len(), 1);
 }

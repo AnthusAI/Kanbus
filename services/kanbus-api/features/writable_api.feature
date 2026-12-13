@@ -395,3 +395,30 @@ Feature: Authenticated applications share the Kanbus issue model
     Given KANBUS_ARCHIVE_RETENTION_DAYS is missing, zero or not an integer
     When the process starts
     Then startup fails with a clear message
+
+  Scenario: History of one issue on a large board is read from its own index
+    Given a board with 5,000 issues and 20,000 event files whose history index is built
+    When a client reads the history of one issue
+    Then it receives that issue complete history in pages, newest first
+    And the request cost does not grow with the number of other issues
+
+  Scenario: History requires a built index
+    Given a board whose history index was never built
+    When a client reads the history of an issue
+    Then the API returns 409 history_index_not_built
+
+  Scenario: Rebuilding the history index is resumable and idempotent
+    Given a board with existing event files and no history index
+    When a provisioning principal runs the history rebuild until it reports completion
+    Then every issue history is readable and running the rebuild again changes nothing
+    And a principal without provisioning rights cannot run it
+
+  Scenario: A whole board can be paged in canonical order
+    Given a board with more issues than one request may collect
+    When a client lists issues page by page sorted by id with no filter
+    Then it receives every issue exactly once with bounded requests
+
+  Scenario: Budgets still apply to unbounded queries
+    Given a board with more issues than the per-request candidate budget
+    When a client asks for a sort that needs every issue in one request
+    Then the request is refused with query_budget_exceeded

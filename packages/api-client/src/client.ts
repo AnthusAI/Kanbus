@@ -5,6 +5,7 @@ import type {
   KanbusBoardLifecycleOptions,
   KanbusBoardLifecycleResult,
   KanbusIssueDeletion,
+  KanbusEventsQuery,
   KanbusIssueEvents,
   KanbusIssueFields,
   KanbusIssuePage,
@@ -185,10 +186,18 @@ export class BoardClient {
     });
   }
 
-  getEvents(id: string): Promise<KanbusIssueEvents> {
+  getEvents(id: string, query: KanbusEventsQuery = {}): Promise<KanbusIssueEvents> {
+    const parameters: QueryParameters = {};
+    if (query.limit !== undefined) {
+      parameters.limit = String(query.limit);
+    }
+    if (query.before !== undefined) {
+      parameters.before = query.before;
+    }
     return this.transport.send({
       method: "GET",
       path: `${this.prefix}/issues/${segment(id)}/events`,
+      query: parameters,
     });
   }
 
