@@ -32,6 +32,7 @@ fn principal_for(tenant: &str, project: &str) -> Principal {
     Principal {
         provision: false,
         delegate_actor: false,
+        identity: None,
         actor: "member-1".into(),
         grants: vec![Grant {
             tenant: tenant.into(),
@@ -1065,6 +1066,7 @@ async fn accepted_queries_expose_cost_and_reject_excess_streams_and_predicates()
     let tenant_principal = Principal {
         provision: false,
         delegate_actor: false,
+        identity: None,
         actor: "member-1".into(),
         grants: vec![Grant {
             tenant: "tenant".into(),
@@ -1402,6 +1404,7 @@ fn grants_to(groups: &[&str]) -> Principal {
     Principal {
         provision: false,
         delegate_actor: false,
+        identity: None,
         actor: "member-1".into(),
         grants: grants_from_groups(&json!(groups)),
     }
@@ -1677,6 +1680,7 @@ async fn invalid_tenant_and_project_names_are_rejected_before_storage_access() {
     let everything = Principal {
         provision: false,
         delegate_actor: false,
+        identity: None,
         actor: "member-1".into(),
         grants: grants_from_groups(&json!("kanbus:acme/*")),
     };
@@ -2391,6 +2395,7 @@ fn provisioning_principal(tenants: &[&str]) -> Principal {
             .collect(),
         provision: true,
         delegate_actor: false,
+        identity: None,
     }
 }
 

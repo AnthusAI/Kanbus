@@ -3,7 +3,7 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
 use kanbus_api::{
     api_gateway_response as response, authenticate_cloud, Api, ApiRequest, BoardLifecycle,
-    ServicePrincipals,
+    Memberships, ServicePrincipals,
 };
 use lambda_runtime::{run, service_fn, Error, LambdaEvent};
 use serde_json::{json, Value};
@@ -32,10 +32,19 @@ async fn main() -> Result<(), Error> {
     )?;
     let api = Api::new(
         JournaledStore::new(objects.clone(), Arc::new(catalog)),
-        objects,
+        objects.clone(),
         lifecycle,
     )
-    .map_err(|error| error.message)?;
+    .map_err(|error| error.message)?
+    .with_memberships(Memberships::new(
+        objects,
+        std::env::var("KANBUS_OPERATORS")
+            .unwrap_or_default()
+            .split(',')
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_string)
+            .collect(),
+    ));
     let service_principals = Arc::new(ServicePrincipals::from_environment()?);
     run(service_fn(move |event: LambdaEvent<Value>| {
         let api = api.clone();

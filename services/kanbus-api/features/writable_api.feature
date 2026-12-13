@@ -422,3 +422,24 @@ Feature: Authenticated applications share the Kanbus issue model
     Given a board with more issues than the per-request candidate budget
     When a client asks for a sort that needs every issue in one request
     Then the request is refused with query_budget_exceeded
+
+  Scenario: A tenant owner creates a board and invites members
+    Given an operator who created a tenant for an owner
+    When the owner creates a board with its configuration and adds a member by email
+    Then the member can use the board on the next request with no redeploy
+    And a board created without a project key is refused
+
+  Scenario: Roles limit what a member can do
+    Given a reader, a member and a board owner of one board
+    When each tries to read, write and manage members
+    Then readers only read, members read and write, and only owners manage members
+
+  Scenario: Removing a member ends their access
+    Given a member of a board
+    When a board owner removes them
+    Then their next request is refused, and the last board owner cannot be removed
+
+  Scenario: Only verified email identifies an invited person
+    Given an invitation by email and a sign-in whose email is not verified
+    When that person calls the board
+    Then access is refused
