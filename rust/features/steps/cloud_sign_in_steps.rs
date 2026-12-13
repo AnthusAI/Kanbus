@@ -231,20 +231,21 @@ impl CloudScenario {
                 .api_token(ApiToken::Access, true))
             }),
             remote_options: Box::new(move || {
-                let mut options = RemoteOptions::default();
-                options.http = Box::new(FakeBrokerHttp {
-                    started_nonce: Rc::new(RefCell::new(String::new())),
-                    approver_email: approver_email.borrow().clone(),
-                    clock: remote_clock.clone(),
-                });
                 let lines = printed_lines.clone();
-                options.out = Box::new(move |line| lines.borrow_mut().push(line.to_string()));
                 let sleeping_clock = remote_clock.clone();
-                options.sleep = Box::new(move |seconds| sleeping_clock.advance(seconds));
                 let reading_clock = remote_clock.clone();
-                options.clock = Box::new(move || reading_clock.now());
-                options.host = Some("test-machine".to_string());
-                options
+                RemoteOptions {
+                    http: Box::new(FakeBrokerHttp {
+                        started_nonce: Rc::new(RefCell::new(String::new())),
+                        approver_email: approver_email.borrow().clone(),
+                        clock: remote_clock.clone(),
+                    }),
+                    out: Box::new(move |line| lines.borrow_mut().push(line.to_string())),
+                    sleep: Box::new(move |seconds| sleeping_clock.advance(seconds)),
+                    clock: Box::new(move || reading_clock.now()),
+                    host: Some("test-machine".to_string()),
+                    ..RemoteOptions::default()
+                }
             }),
         }
     }
