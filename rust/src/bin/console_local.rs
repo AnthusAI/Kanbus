@@ -1713,6 +1713,36 @@ async fn post_render_d2(body: Bytes) -> Response {
         })
 }
 
+/// The D2 renderer resolves imports (`@path`) and local icon or image paths by
+/// reading files from the host that runs the console, and this endpoint is
+/// reachable by anyone who can reach the console. A diagram source may
+/// therefore only reference remote icons, never local files.
+fn reject_d2_source_that_reads_local_files(source: &str) -> Result<(), &'static str> {
+    if source.contains('@') {
+        return Err("D2 imports are not allowed");
+    }
+    for line in source.lines() {
+        let trimmed_line = line.trim();
+        let lowercase_line = trimmed_line.to_ascii_lowercase();
+        for keyword in ["icon", "image"] {
+            let keyword_prefix = format!("{keyword}:");
+            let Some(position) = lowercase_line.find(&keyword_prefix) else {
+                continue;
+            };
+            let value = trimmed_line[position + keyword_prefix.len()..]
+                .trim()
+                .trim_matches(|character| character == '"' || character == '\'');
+            let value_lowercase = value.to_ascii_lowercase();
+            let is_remote_reference =
+                value_lowercase.starts_with("https://") || value_lowercase.starts_with("http://");
+            if !is_remote_reference {
+                return Err("D2 icons must be http or https URLs");
+            }
+        }
+    }
+    Ok(())
+}
+
 const MAXIMUM_REQUEST_BODY_BYTES: usize = 1_048_576;
 
 #[derive(Debug, Deserialize)]
@@ -1757,6 +1787,10 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         Some(source) => source,
         None => return error_response("Missing 'source' field", StatusCode::BAD_REQUEST),
     };
+
+    if let Err(rejection_reason) = reject_d2_source_that_reads_local_files(source) {
+        return error_response(rejection_reason, StatusCode::BAD_REQUEST);
+    }
 
     let theme = request.theme.as_deref().unwrap_or("light");
 
@@ -2759,6 +2793,26 @@ mod tests {
         assert_eq!(parsed["level"], "warn");
         assert_eq!(parsed["message"], "hello");
         assert!(parsed.get("received_at").is_some());
+    }
+
+    #[test]
+    fn d2_source_with_imports_is_rejected() {
+        assert!(reject_d2_source_that_reads_local_files("...@/etc/passwd").is_err());
+        assert!(reject_d2_source_that_reads_local_files("x: @secrets").is_err());
+    }
+
+    #[test]
+    fn d2_source_with_local_icon_is_rejected() {
+        assert!(reject_d2_source_that_reads_local_files("a.icon: /etc/hostname").is_err());
+        assert!(reject_d2_source_that_reads_local_files("a: {\n  icon: ./secret.svg\n}").is_err());
+    }
+
+    #[test]
+    fn d2_source_with_remote_icon_and_plain_edges_is_accepted() {
+        assert!(reject_d2_source_that_reads_local_files("a -> b: hello").is_ok());
+        assert!(
+            reject_d2_source_that_reads_local_files("a.icon: https://icons.example/x.svg").is_ok()
+        );
     }
 
     #[test]
