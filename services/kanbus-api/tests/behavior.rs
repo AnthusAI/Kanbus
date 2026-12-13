@@ -237,7 +237,7 @@ async fn invalid_workflow_type_and_protected_fields_do_not_change_canonical_issu
     );
 }
 
-async fn build_history_index(api: &Api, tenant: &str, project: &str) {
+async fn run_rebuild(api: &Api, tenant: &str, project: &str, route: &str) {
     let mut provisioner = principal_for(tenant, project);
     provisioner.provision = true;
     let mut cursor = json!(null);
@@ -246,7 +246,7 @@ async fn build_history_index(api: &Api, tenant: &str, project: &str) {
             .handle(request_as(
                 provisioner.clone(),
                 "POST",
-                &format!("/{tenant}/{project}/api/board/history-index/rebuild"),
+                &format!("/{tenant}/{project}/api/board/{route}/rebuild"),
                 json!({ "cursor": cursor }),
                 None,
             ))
@@ -257,6 +257,14 @@ async fn build_history_index(api: &Api, tenant: &str, project: &str) {
         }
         cursor = response.body["next_cursor"].clone();
     }
+}
+
+async fn build_history_index(api: &Api, tenant: &str, project: &str) {
+    run_rebuild(api, tenant, project, "history-index").await;
+}
+
+async fn build_relations_index(api: &Api, tenant: &str, project: &str) {
+    run_rebuild(api, tenant, project, "relations").await;
 }
 
 #[tokio::test]
@@ -553,6 +561,7 @@ async fn custom_numeric_filter_distinguishes_large_adjacent_integers() {
 #[tokio::test]
 async fn revision_checked_delete_retains_history_and_replays_after_record_is_gone() {
     let (directory, api) = setup();
+    build_relations_index(&api, "tenant", "project").await;
     let created = api
         .handle(request(
             "POST",
@@ -648,6 +657,7 @@ async fn deleting_parent_with_child_is_rejected() {
         serde_json::to_vec(&child).unwrap(),
     )
     .unwrap();
+    build_relations_index(&api, "tenant", "project").await;
     let error = api
         .handle(request(
             "DELETE",
@@ -717,6 +727,7 @@ async fn deleting_issue_with_imported_incoming_dependency_is_rejected() {
         serde_json::to_vec(&raw).unwrap(),
     )
     .unwrap();
+    build_relations_index(&api, "tenant", "project").await;
     let error = api
         .handle(request(
             "DELETE",
@@ -734,6 +745,7 @@ async fn deleting_issue_with_imported_incoming_dependency_is_rejected() {
 #[tokio::test]
 async fn relationship_writes_succeed_and_imported_links_survive_status_and_comments() {
     let (directory, api) = setup();
+    build_relations_index(&api, "tenant", "project").await;
     let parent = api
         .handle(request(
             "POST",
@@ -766,6 +778,7 @@ async fn relationship_writes_succeed_and_imported_links_survive_status_and_comme
         .path()
         .join("project/issues/crm-imported-child.json");
     std::fs::write(&file, serde_json::to_vec(&imported).unwrap()).unwrap();
+    build_relations_index(&api, "tenant", "project").await;
     let path = "/api/issues/crm-imported-child";
     let current = api
         .handle(request("GET", path, json!(null), None))
@@ -872,6 +885,7 @@ fn inspected_setup() -> (TempDir, Api, JournaledStore, Arc<support::InspectStore
 #[tokio::test]
 async fn quoted_native_revisions_work_for_patch_comment_delete_and_stale_rejection() {
     let (_directory, api, _store, _objects) = inspected_setup();
+    build_relations_index(&api, "tenant", "project").await;
     let created = api
         .handle(request(
             "POST",
@@ -932,9 +946,11 @@ async fn quoted_native_revisions_work_for_patch_comment_delete_and_stale_rejecti
 }
 
 #[tokio::test]
-async fn limit_one_budgets_all_candidates_before_any_card_hydration_and_blocks_delete_scan() {
+async fn limit_one_budgets_all_candidates_before_any_card_hydration_and_delete_never_scans_the_board(
+) {
     use std::sync::atomic::Ordering;
     let (directory, api, store, objects) = inspected_setup();
+    build_relations_index(&api, "tenant", "project").await;
     let created = api
         .handle(request(
             "POST",
@@ -975,21 +991,17 @@ async fn limit_one_budgets_all_candidates_before_any_card_hydration_and_blocks_d
         "project/issues/{}.json",
         created.body["issue"]["id"].as_str().unwrap()
     ));
-    let before = std::fs::read(&file).unwrap();
-    assert_eq!(
-        api.handle(request(
+    let deleted = api
+        .handle(request(
             "DELETE",
             &path,
             json!(null),
-            created.body["revision"].as_str()
+            created.body["revision"].as_str(),
         ))
         .await
-        .err()
-        .unwrap()
-        .code,
-        "query_budget_exceeded"
-    );
-    assert_eq!(std::fs::read(file).unwrap(), before);
+        .unwrap();
+    assert_eq!(deleted.body["deleted"], true);
+    assert!(!file.exists());
 }
 
 #[tokio::test]
@@ -1147,6 +1159,7 @@ async fn oversized_imported_issue_uses_bounded_backend_accessor() {
 async fn durable_replay_after_oversized_restore_never_uses_unbounded_canonical_reads() {
     use std::sync::atomic::Ordering;
     let (directory, api, _store, objects) = inspected_setup();
+    build_relations_index(&api, "tenant", "project").await;
     let create = request(
         "POST",
         "/api/issues",

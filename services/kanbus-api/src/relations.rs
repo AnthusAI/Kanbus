@@ -217,51 +217,19 @@ impl ScopedApi {
             .map(|_| ())
     }
 
-    async fn seed_relations_from_canonical_issues(
-        &self,
-        configuration: &ProjectConfiguration,
-        identifier: &str,
-    ) -> Result<RelationsRecord, ApiError> {
-        let mut record = RelationsRecord::default();
-        for (_, object) in self
-            .objects(
-                &format!("{}/issues/", configuration.project_directory),
-                &mut ReadBudget::default(),
-            )
-            .await?
-        {
-            let other: IssueData = serde_json::from_slice(&object.bytes)
-                .map_err(|error| invalid(error.to_string()))?;
-            let imported_entry = || RelationEntry {
-                id: other.identifier.clone(),
-                added_at: self.clock_timestamp(),
-                operation_id: "seeded-from-canonical-issues".into(),
-            };
-            if other.parent.as_deref() == Some(identifier) {
-                record.upsert(RelationKind::Child, imported_entry());
-            }
-            if other
-                .dependencies
-                .iter()
-                .any(|link| link.target == identifier)
-            {
-                record.upsert(RelationKind::Dependent, imported_entry());
-            }
-        }
-        Ok(record)
-    }
-
     async fn relations_for_update(
         &self,
-        configuration: &ProjectConfiguration,
         identifier: &str,
     ) -> Result<(RelationsRecord, WriteCondition), ApiError> {
         match self.load_relations(identifier).await? {
             Some((record, revision)) => Ok((record, WriteCondition::Revision(revision))),
-            None => Ok((
-                self.seed_relations_from_canonical_issues(configuration, identifier)
-                    .await?,
-                WriteCondition::Absent,
+            None if self.relations_index_is_built().await? => {
+                Ok((RelationsRecord::default(), WriteCondition::Absent))
+            }
+            None => Err(ApiError::new(
+                409,
+                "relations_index_not_built",
+                "This board has no relations index yet. A provisioning principal must run POST /api/board/relations/rebuild until it reports complete.",
             )),
         }
     }
@@ -330,7 +298,7 @@ impl ScopedApi {
                 )
                 .map_err(|error| hierarchy_violation(error.to_string()))?;
             }
-            let (mut record, condition) = self.relations_for_update(configuration, target).await?;
+            let (mut record, condition) = self.relations_for_update(target).await?;
             if record.deleted {
                 let abandoned = match &record.deleted_at {
                     Some(deleted_at) => self.lease_expired(deleted_at)?,
@@ -408,14 +376,9 @@ impl ScopedApi {
         }
     }
 
-    pub(crate) async fn mark_relations_deleted(
-        &self,
-        configuration: &ProjectConfiguration,
-        identifier: &str,
-    ) -> Result<(), ApiError> {
+    pub(crate) async fn mark_relations_deleted(&self, identifier: &str) -> Result<(), ApiError> {
         for _ in 0..RELATION_ATTEMPTS {
-            let (mut record, condition) =
-                self.relations_for_update(configuration, identifier).await?;
+            let (mut record, condition) = self.relations_for_update(identifier).await?;
             record.deleted = true;
             record.deleted_at = Some(self.clock_timestamp());
             match self.store_relations(identifier, &record, condition).await {
@@ -530,5 +493,47 @@ impl ScopedApi {
                 .delete_control(&self.scope, &relations_path(identifier), &revision)
                 .await;
         }
+    }
+}
+
+impl ScopedApi {
+    pub(crate) async fn add_rebuilt_relations(
+        &self,
+        target: &str,
+        sources: Vec<(RelationKind, String)>,
+    ) -> Result<(), ApiError> {
+        for _ in 0..RELATION_ATTEMPTS {
+            let (mut record, condition) = match self.load_relations(target).await? {
+                Some((record, revision)) => (record, WriteCondition::Revision(revision)),
+                None => (RelationsRecord::default(), WriteCondition::Absent),
+            };
+            let mut changed = false;
+            for (kind, source) in &sources {
+                let present = record
+                    .members_mut(*kind)
+                    .iter()
+                    .any(|entry| &entry.id == source);
+                if !present {
+                    record.upsert(
+                        *kind,
+                        RelationEntry {
+                            id: source.clone(),
+                            added_at: self.clock_timestamp(),
+                            operation_id: "rebuilt-from-canonical-issues".into(),
+                        },
+                    );
+                    changed = true;
+                }
+            }
+            if !changed {
+                return Ok(());
+            }
+            match self.store_relations(target, &record, condition).await {
+                Ok(()) => return Ok(()),
+                Err(StoreError::Conflict) => continue,
+                Err(error) => return Err(storage_error(error)),
+            }
+        }
+        Err(storage_error(StoreError::Conflict))
     }
 }

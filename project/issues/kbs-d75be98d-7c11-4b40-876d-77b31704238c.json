@@ -3,7 +3,7 @@
   "title": "Document or ship a command to import a board into S3 and rebuild the DynamoDB catalog",
   "description": "The S3 and DynamoDB setup says to copy .kanbus.yml and the project folder into the namespace and rebuild the catalog with Virtuus, but there is no documented command for either step. This is the only path from a git board to the cloud API.",
   "type": "story",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -51,7 +51,7 @@
     }
   ],
   "created_at": "2026-10-16T14:23:59.888938364Z",
-  "updated_at": "2026-12-13T17:45:21.624517035Z",
+  "updated_at": "2026-12-13T20:27:53.999095662Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
