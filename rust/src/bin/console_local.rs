@@ -1748,8 +1748,8 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         return error_response("Request body too large", StatusCode::PAYLOAD_TOO_LARGE);
     }
 
-    let request: DiagramRenderRequest = match serde_json::from_slice(&body) {
-        Ok(request) => request,
+    let request: DiagramRenderRequest = match Json::<DiagramRenderRequest>::from_bytes(&body) {
+        Ok(Json(request)) => request,
         Err(_) => return error_response("Invalid JSON", StatusCode::BAD_REQUEST),
     };
 
@@ -1969,9 +1969,9 @@ fn parse_json_body(body: &Bytes) -> JsonValue {
     if body.len() > MAXIMUM_REQUEST_BODY_BYTES {
         return JsonValue::String("telemetry body exceeded size limit".to_string());
     }
-    match serde_json::from_slice::<TelemetryBody>(body) {
-        Ok(TelemetryBody::Fields(fields)) => JsonValue::Object(fields),
-        Ok(TelemetryBody::Other(other)) => other,
+    match Json::<TelemetryBody>::from_bytes(body) {
+        Ok(Json(TelemetryBody::Fields(fields))) => JsonValue::Object(fields),
+        Ok(Json(TelemetryBody::Other(other))) => other,
         Err(_) => JsonValue::String(String::from_utf8_lossy(body).to_string()),
     }
 }
