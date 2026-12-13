@@ -58,7 +58,7 @@ impl ReadBudget {
             _ => "Request exceeds bounded query work; narrow the board/type/status selection or reduce the imported dataset.",
         };
         let mut error = ApiError::new(422, "query_budget_exceeded", message);
-        error.cost = Some(json!({"limit":limit,"consumed":self}));
+        error.cost = Some(Box::new(json!({"limit":limit,"consumed":self})));
         error
     }
 
@@ -119,7 +119,7 @@ pub struct ApiError {
     pub code: &'static str,
     /// Human-readable explanation.
     pub message: String,
-    cost: Option<Value>,
+    cost: Option<Box<Value>>,
     committed: Option<Vec<String>>,
 }
 
@@ -148,7 +148,7 @@ impl ApiError {
         };
         let mut body = json!({"error":self.code,"message":message});
         if let Some(cost) = &self.cost {
-            body["cost"] = cost.clone();
+            body["cost"] = (**cost).clone();
         }
         if let Some(committed_paths) = &self.committed {
             body["committed"] = json!(committed_paths);
@@ -761,7 +761,7 @@ fn check_response_body(body: &Value) -> Result<(), ApiError> {
     let size = serde_json::to_vec(body).unwrap().len();
     if size > MAX_RESPONSE_BODY_BYTES {
         let mut error = ApiError::new(422, "query_budget_exceeded", "Response exceeds the workspace size limit. Select fewer records or contact an administrator for large histories.");
-        error.cost = Some(json!({"limit":"response_bytes","serialized_body_bytes":size}));
+        error.cost = Some(Box::new(json!({"limit":"response_bytes","serialized_body_bytes":size})));
         return Err(error);
     }
     Ok(())
