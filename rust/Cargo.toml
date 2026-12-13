@@ -37,6 +37,7 @@ chrono = { version = "0.4", features = ["serde", "clock"] }
 chrono-tz = "0.8"
 iana-time-zone = "0.1"
 rand = "0.8"
+url = "2"
 uuid = { version = "1.6", features = ["v4", "v5"] }
 fs2 = "0.4"
 owo-colors = "4.1"
@@ -58,6 +59,7 @@ base64 = "0.22"
 rpassword = "7"
 log = "0.4"
 virtuus = { version = "=0.6.1" }
+cli-login = { git = "https://github.com/DataParade-io/cli-login", rev = "eaa4265fac427b85cdfc559aaa671c117b85cd9a" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

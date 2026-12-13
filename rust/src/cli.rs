@@ -24,7 +24,11 @@ use crate::board_sync::{
     configure_merge_driver, format_resolve_report, resolve_conflicted_issue_files,
     run_merge_driver, sync_board, SyncOptions,
 };
-use crate::cloud_tokens::{create_cloud_token, list_cloud_tokens, revoke_cloud_token};
+use crate::cloud_sign_in::{
+    add_cloud_board_member, create_cloud_board, describe_signed_in_identity,
+    list_cloud_board_members, remove_cloud_board_member, sign_in_to_cloud_deployment,
+    sign_out_of_cloud_deployment, CloudEnvironment,
+};
 use crate::config_loader::{load_project_configuration, load_repository_environment};
 use crate::console_screenshot::capture_console_screenshot;
 use crate::console_snapshot::build_console_snapshot;
@@ -806,7 +810,28 @@ kbs standup kbs-abc --json               machine-readable JSON")]
         #[command(subcommand)]
         command: PolicyCommands,
     },
-    /// Cloud auth/token helper commands.
+    /// Sign in to a Kanbus cloud deployment.
+    Login {
+        /// Deployment address, for example https://boards.example.com
+        deployment: String,
+        /// Sign in through an approval page on another device, for machines with no browser.
+        #[arg(long)]
+        remote: bool,
+        /// With --remote, refuse the sign-in unless this person approves it.
+        #[arg(long = "expect-email", value_name = "EMAIL")]
+        expect_email: Option<String>,
+    },
+    /// Sign out of a Kanbus cloud deployment and revoke the refresh token.
+    Logout {
+        /// Deployment address, for example https://boards.example.com
+        deployment: String,
+    },
+    /// Show who is signed in to a Kanbus cloud deployment.
+    Whoami {
+        /// Deployment address, for example https://boards.example.com
+        deployment: String,
+    },
+    /// Manage boards and members on a Kanbus cloud deployment.
     Cloud {
         #[command(subcommand)]
         command: CloudCommands,
@@ -1157,61 +1182,68 @@ enum PolicyCommands {
 
 #[derive(Debug, Subcommand)]
 enum CloudCommands {
-    /// Manage cloud API tokens used by CLI MQTT clients.
-    Token {
+    /// Create boards on a cloud deployment.
+    Board {
         #[command(subcommand)]
-        command: CloudTokenCommands,
+        command: CloudBoardCommands,
+    },
+    /// Manage the members of a cloud board.
+    Member {
+        #[command(subcommand)]
+        command: CloudMemberCommands,
     },
 }
 
 #[derive(Debug, Subcommand)]
-enum CloudTokenCommands {
-    /// Create a scoped API token.
+enum CloudBoardCommands {
+    /// Create a board in a tenant.
     Create {
-        /// Base API URL, e.g. https://...execute-api.../dev
-        #[arg(long = "base-url", value_name = "URL")]
-        base_url: Option<String>,
-        /// Cognito ID token for admin API authentication.
-        #[arg(long = "id-token", value_name = "JWT")]
-        id_token: Option<String>,
-        /// Tenant account scope.
+        /// Board address, <tenant>/<project>.
+        board: String,
+        /// Deployment address, for example https://boards.example.com
         #[arg(long)]
-        account: String,
-        /// Tenant project scope.
+        deployment: String,
+        /// Project key used in issue identifiers.
         #[arg(long)]
-        project: String,
-        /// Comma-separated scopes (subscribe,read,publish).
-        #[arg(long, default_value = "subscribe")]
-        scopes: String,
-        /// Token expiration in days.
-        #[arg(long, default_value_t = 90)]
-        days: u16,
+        key: String,
     },
-    /// List tokens (optionally filtered by tenant).
+}
+
+#[derive(Debug, Subcommand)]
+enum CloudMemberCommands {
+    /// List the members of a board.
     List {
-        /// Base API URL, e.g. https://...execute-api.../dev
-        #[arg(long = "base-url", value_name = "URL")]
-        base_url: Option<String>,
-        /// Cognito ID token for admin API authentication.
-        #[arg(long = "id-token", value_name = "JWT")]
-        id_token: Option<String>,
-        /// Optional account filter.
+        /// Board address, <tenant>/<project>.
+        board: String,
+        /// Deployment address, for example https://boards.example.com
         #[arg(long)]
-        account: Option<String>,
-        /// Optional project filter.
-        #[arg(long)]
-        project: Option<String>,
+        deployment: String,
     },
-    /// Revoke a token by id.
-    Revoke {
-        /// Base API URL, e.g. https://...execute-api.../dev
-        #[arg(long = "base-url", value_name = "URL")]
-        base_url: Option<String>,
-        /// Cognito ID token for admin API authentication.
-        #[arg(long = "id-token", value_name = "JWT")]
-        id_token: Option<String>,
-        /// Token id (with or without kbt_ prefix).
-        token_id: String,
+    /// Add a member to a board, or change their role.
+    Add {
+        /// Board address, <tenant>/<project>.
+        board: String,
+        /// The member's email address or subject.
+        member: String,
+        /// Deployment address, for example https://boards.example.com
+        #[arg(long)]
+        deployment: String,
+        /// Role: reader, member or board_owner.
+        #[arg(long)]
+        role: String,
+        /// Handle shown as assignee and author on the board.
+        #[arg(long)]
+        handle: Option<String>,
+    },
+    /// Remove a member from a board.
+    Remove {
+        /// Board address, <tenant>/<project>.
+        board: String,
+        /// The member's email address or subject.
+        member: String,
+        /// Deployment address, for example https://boards.example.com
+        #[arg(long)]
+        deployment: String,
     },
 }
 
@@ -4807,66 +4839,71 @@ fn execute_command(
                 )))
             }
         },
-        Commands::Cloud { command } => match command {
-            CloudCommands::Token { command } => match command {
-                CloudTokenCommands::Create {
-                    base_url,
-                    id_token,
-                    account,
-                    project,
-                    scopes,
-                    days,
-                } => {
-                    let base_url = resolve_cloud_base_url(base_url)?;
-                    let id_token = resolve_cloud_id_token(id_token)?;
-                    let parsed_scopes = scopes
-                        .split(',')
-                        .map(|scope| scope.trim().to_string())
-                        .filter(|scope| !scope.is_empty())
-                        .collect::<Vec<_>>();
-                    if parsed_scopes.is_empty() {
-                        return Err(KanbusError::IssueOperation(
-                            "at least one scope is required".to_string(),
-                        ));
-                    }
-                    let output = create_cloud_token(
-                        &base_url,
-                        &id_token,
-                        &account,
-                        &project,
-                        parsed_scopes,
-                        days,
-                    )?;
-                    Ok(Some(output))
-                }
-                CloudTokenCommands::List {
-                    base_url,
-                    id_token,
-                    account,
-                    project,
-                } => {
-                    let base_url = resolve_cloud_base_url(base_url)?;
-                    let id_token = resolve_cloud_id_token(id_token)?;
-                    let output = list_cloud_tokens(
-                        &base_url,
-                        &id_token,
-                        account.as_deref(),
-                        project.as_deref(),
-                    )?;
-                    Ok(Some(output))
-                }
-                CloudTokenCommands::Revoke {
-                    base_url,
-                    id_token,
-                    token_id,
-                } => {
-                    let base_url = resolve_cloud_base_url(base_url)?;
-                    let id_token = resolve_cloud_id_token(id_token)?;
-                    let output = revoke_cloud_token(&base_url, &id_token, &token_id)?;
-                    Ok(Some(output))
-                }
-            },
-        },
+        Commands::Login {
+            deployment,
+            remote,
+            expect_email,
+        } => Ok(Some(sign_in_to_cloud_deployment(
+            &CloudEnvironment::system(),
+            &deployment,
+            remote,
+            expect_email.as_deref(),
+        )?)),
+        Commands::Logout { deployment } => Ok(Some(sign_out_of_cloud_deployment(
+            &CloudEnvironment::system(),
+            &deployment,
+        )?)),
+        Commands::Whoami { deployment } => Ok(Some(describe_signed_in_identity(
+            &CloudEnvironment::system(),
+            &deployment,
+        )?)),
+        Commands::Cloud { command } => {
+            let environment = CloudEnvironment::system();
+            match command {
+                CloudCommands::Board {
+                    command:
+                        CloudBoardCommands::Create {
+                            board,
+                            deployment,
+                            key,
+                        },
+                } => Ok(Some(create_cloud_board(
+                    &environment,
+                    &deployment,
+                    &board,
+                    &key,
+                )?)),
+                CloudCommands::Member { command } => match command {
+                    CloudMemberCommands::List { board, deployment } => Ok(Some(
+                        list_cloud_board_members(&environment, &deployment, &board)?,
+                    )),
+                    CloudMemberCommands::Add {
+                        board,
+                        member,
+                        deployment,
+                        role,
+                        handle,
+                    } => Ok(Some(add_cloud_board_member(
+                        &environment,
+                        &deployment,
+                        &board,
+                        &member,
+                        &role,
+                        handle.as_deref(),
+                    )?)),
+                    CloudMemberCommands::Remove {
+                        board,
+                        member,
+                        deployment,
+                    } => Ok(Some(remove_cloud_board_member(
+                        &environment,
+                        &deployment,
+                        &board,
+                        &member,
+                    )?)),
+                },
+            }
+        }
         Commands::Console { command } => match command {
             ConsoleCommands::Snapshot => {
                 let snapshot = build_console_snapshot(root)?;
@@ -5179,42 +5216,6 @@ fn fetch_console_ui_state(
     Ok(ui_state)
 }
 
-fn resolve_cloud_base_url(cli_value: Option<String>) -> Result<String, KanbusError> {
-    if let Some(value) = cli_value {
-        let trimmed = value.trim();
-        if !trimmed.is_empty() {
-            return Ok(trimmed.to_string());
-        }
-    }
-    if let Ok(value) = std::env::var("KANBUS_CLOUD_API_BASE_URL") {
-        let trimmed = value.trim();
-        if !trimmed.is_empty() {
-            return Ok(trimmed.to_string());
-        }
-    }
-    Err(KanbusError::IssueOperation(
-        "cloud base URL is required (use --base-url or KANBUS_CLOUD_API_BASE_URL)".to_string(),
-    ))
-}
-
-fn resolve_cloud_id_token(cli_value: Option<String>) -> Result<String, KanbusError> {
-    if let Some(value) = cli_value {
-        let trimmed = value.trim();
-        if !trimmed.is_empty() {
-            return Ok(trimmed.to_string());
-        }
-    }
-    if let Ok(value) = std::env::var("KANBUS_CLOUD_ID_TOKEN") {
-        let trimmed = value.trim();
-        if !trimmed.is_empty() {
-            return Ok(trimmed.to_string());
-        }
-    }
-    Err(KanbusError::IssueOperation(
-        "admin ID token is required (use --id-token or KANBUS_CLOUD_ID_TOKEN)".to_string(),
-    ))
-}
-
 fn should_use_color() -> bool {
     use std::io::IsTerminal;
     std::env::var_os("NO_COLOR").is_none() && std::io::stdout().is_terminal()
@@ -5433,57 +5434,6 @@ mod tests {
             full_ids: false,
             json: false,
         }));
-    }
-
-    #[test]
-    fn resolve_cloud_base_url_prefers_cli_then_env() {
-        let _guard = env_guard();
-        std::env::set_var("KANBUS_CLOUD_API_BASE_URL", "https://env.example");
-        let cli_value =
-            resolve_cloud_base_url(Some(" https://cli.example ".to_string())).expect("cli value");
-        assert_eq!(cli_value, "https://cli.example");
-
-        let env_value = resolve_cloud_base_url(None).expect("env value");
-        assert_eq!(env_value, "https://env.example");
-        std::env::remove_var("KANBUS_CLOUD_API_BASE_URL");
-    }
-
-    #[test]
-    fn resolve_cloud_id_token_errors_when_unset() {
-        let _guard = env_guard();
-        std::env::remove_var("KANBUS_CLOUD_ID_TOKEN");
-        let result = resolve_cloud_id_token(None);
-        assert!(matches!(result, Err(KanbusError::IssueOperation(_))));
-    }
-
-    #[test]
-    fn resolve_cloud_id_token_prefers_cli_then_env() {
-        let _guard = env_guard();
-        std::env::set_var("KANBUS_CLOUD_ID_TOKEN", "env-token");
-        let cli = resolve_cloud_id_token(Some(" cli-token ".to_string())).expect("cli token");
-        assert_eq!(cli, "cli-token");
-
-        let env_only = resolve_cloud_id_token(None).expect("env token");
-        assert_eq!(env_only, "env-token");
-        std::env::remove_var("KANBUS_CLOUD_ID_TOKEN");
-    }
-
-    #[test]
-    fn resolve_cloud_base_url_errors_when_cli_and_env_are_blank() {
-        let _guard = env_guard();
-        std::env::set_var("KANBUS_CLOUD_API_BASE_URL", "   ");
-        let result = resolve_cloud_base_url(Some("   ".to_string()));
-        std::env::remove_var("KANBUS_CLOUD_API_BASE_URL");
-        assert!(matches!(result, Err(KanbusError::IssueOperation(_))));
-    }
-
-    #[test]
-    fn resolve_cloud_id_token_ignores_blank_env_value() {
-        let _guard = env_guard();
-        std::env::set_var("KANBUS_CLOUD_ID_TOKEN", "   ");
-        let result = resolve_cloud_id_token(None);
-        std::env::remove_var("KANBUS_CLOUD_ID_TOKEN");
-        assert!(matches!(result, Err(KanbusError::IssueOperation(_))));
     }
 
     #[test]
