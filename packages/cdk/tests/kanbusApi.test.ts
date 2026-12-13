@@ -253,7 +253,7 @@ test("users only creates the JWT api with the contract routes", () => {
   const routeKeys = Object.values(template.findResources("AWS::ApiGatewayV2::Route"))
     .map((route) => (route as any).Properties.RouteKey as string)
     .sort();
-  assert.deepEqual(routeKeys, expectedRouteKeys());
+  assert.deepEqual(routeKeys, [...expectedRouteKeys(), "GET /api/me", "POST /api/tenants"].sort());
   template.allResourcesProperties("AWS::ApiGatewayV2::Route", {
     AuthorizationType: "JWT",
   });
@@ -359,7 +359,7 @@ test("lambda invoke permissions reference only the created apis", () => {
   const permissions = Object.values(template.findResources("AWS::Lambda::Permission")).filter(
     (permission) => (permission as any).Properties.Principal === "apigateway.amazonaws.com",
   );
-  assert.equal(permissions.length, 12);
+  assert.equal(permissions.length, 14);
   const apiLogicalIds = Object.keys(template.findResources("AWS::ApiGatewayV2::Api"));
   assert.equal(apiLogicalIds.length, 2);
   for (const permission of permissions) {

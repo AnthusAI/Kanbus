@@ -24,11 +24,13 @@ use virtuus_store::{
     ObjectStore, Scope, StoreError, StoredObject, WriteCondition,
 };
 
+mod discovery;
 mod history;
 mod lifecycle;
 mod memberships;
 mod paging;
 mod relations;
+pub use discovery::{DiscoveryDocument, DISCOVERY_PATH, DISCOVERY_VARIABLE};
 pub use lifecycle::{BoardLifecycle, SweepReport, ARCHIVE_RETENTION_VARIABLE, SWEEP_BATCH_LIMIT};
 pub use memberships::{BoardRole, Identity, Memberships};
 use relations::RelationPlan;
