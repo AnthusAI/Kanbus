@@ -105,9 +105,15 @@ function build(overrides = {}) {
             }),
         },
     });
-    const text = JSON.stringify(template.toJSON());
-    strict_1.default.ok(text.includes("https://boards.example.com"));
-    strict_1.default.ok(text.includes("remote_callback_uri"));
+    const functions = Object.values(template.findResources("AWS::Lambda::Function"));
+    const rendered = functions
+        .map((resource) => resource.Properties.Environment?.Variables?.KANBUS_DISCOVERY_DOCUMENT)
+        .find((value) => value !== undefined);
+    const parts = rendered["Fn::Join"][1];
+    const document = JSON.parse(parts.map((part) => (typeof part === "string" ? part : "resolved-at-deploy")).join(""));
+    strict_1.default.equal(document.api_endpoint, "https://boards.example.com");
+    strict_1.default.equal(document.remote_callback_uri, "https://boards.example.com/cli/callback");
+    strict_1.default.equal(document.tenant_mode, "multi");
 });
 (0, node_test_1.test)("maps the custom domain to the user API and exposes the DNS target", () => {
     const { template } = build();

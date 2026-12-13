@@ -76,9 +76,17 @@ test("renders the discovery document and operators into the function environment
       }),
     },
   });
-  const text = JSON.stringify(template.toJSON());
-  assert.ok(text.includes("https://boards.example.com"));
-  assert.ok(text.includes("remote_callback_uri"));
+  const functions = Object.values(template.findResources("AWS::Lambda::Function"));
+  const rendered = functions
+    .map((resource) => (resource as any).Properties.Environment?.Variables?.KANBUS_DISCOVERY_DOCUMENT)
+    .find((value) => value !== undefined);
+  const parts: unknown[] = rendered["Fn::Join"][1];
+  const document = JSON.parse(
+    parts.map((part) => (typeof part === "string" ? part : "resolved-at-deploy")).join(""),
+  );
+  assert.equal(document.api_endpoint, "https://boards.example.com");
+  assert.equal(document.remote_callback_uri, "https://boards.example.com/cli/callback");
+  assert.equal(document.tenant_mode, "multi");
 });
 
 test("maps the custom domain to the user API and exposes the DNS target", () => {
