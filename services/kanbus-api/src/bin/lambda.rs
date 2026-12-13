@@ -3,7 +3,7 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
 use kanbus_api::{
     api_gateway_response as response, authenticate_cloud, Api, ApiRequest, BoardLifecycle,
-    Memberships, ServicePrincipals,
+    DiscoveryDocument, Memberships, ServicePrincipals,
 };
 use lambda_runtime::{run, service_fn, Error, LambdaEvent};
 use serde_json::{json, Value};
@@ -46,10 +46,18 @@ async fn main() -> Result<(), Error> {
             .collect(),
     ));
     let service_principals = Arc::new(ServicePrincipals::from_environment()?);
+    let discovery = Arc::new(DiscoveryDocument::from_environment()?);
     run(service_fn(move |event: LambdaEvent<Value>| {
         let api = api.clone();
         let service_principals = service_principals.clone();
-        async move { Ok::<_, Error>(handle(&api, &service_principals, event.payload).await) }
+        let discovery = discovery.clone();
+        async move {
+            if let Some(answer) = DiscoveryDocument::respond((*discovery).as_ref(), &event.payload)
+            {
+                return Ok::<_, Error>(answer);
+            }
+            Ok::<_, Error>(handle(&api, &service_principals, event.payload).await)
+        }
     }))
     .await
 }

@@ -1,6 +1,6 @@
 # Kanbus cloud: deployment shapes, sign-in contract and membership
 
-Status: design for kbs-cafe00e8 (team boards, step 6). Nothing here is implemented yet; the implementation order is at the end. The rule that governs every choice: no client, coding agent or CI job ever needs AWS credentials to use a cloud board. Clients speak only to the HTTPS API of one deployment, with a short-lived session obtained by signing in.
+Status: design for kbs-cafe00e8 (team boards, step 6). Implemented so far: membership and tenant routes, the discovery document and `KanbusCloud`; not yet: approval pages, CLI commands, live deployment. The implementation order is at the end. The rule that governs every choice: no client, coding agent or CI job ever needs AWS credentials to use a cloud board. Clients speak only to the HTTPS API of one deployment, with a short-lived session obtained by signing in.
 
 ## One deployment, three ways to run it
 

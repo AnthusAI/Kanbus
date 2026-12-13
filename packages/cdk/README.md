@@ -98,3 +98,21 @@ Push the tag `kanbus-cdk-v<version>` (matching `package.json`). The release job 
 ## Changelog
 
 - 0.2.1: Route PUT on board paths so `provision()` reaches the Lambda; one route table now drives both the routes and the service invoke policy.
+
+## KanbusCloud: a deployment people sign in to
+
+`KanbusCloud` wraps `KanbusApi` with everything a team needs to use cloud boards without AWS credentials: a Cognito user pool with no self sign-up and a public, PKCE-only app client for the CLI, a custom domain, board membership and tenant routes (`GET /api/me`, `POST /api/tenants`), and the unauthenticated discovery document `kanbus login` reads at `https://<domainName>/.well-known/kanbus-cloud.json`. Hosted multi-tenant, self-deployed and dedicated installs differ only in props. See [docs/CLOUD_DEPLOYMENT.md](../../docs/CLOUD_DEPLOYMENT.md).
+
+```ts
+new KanbusCloud(stack, "Cloud", {
+  environmentName: "production",
+  archiveRetentionDays: 30,
+  domainName: "boards.example.com",
+  certificate,
+  tenants: { mode: "multi", operators: ["ops@example.com"] }, // or { mode: "single", tenant: "acme" }
+  identity: { signInDomainPrefix: "example-boards" },
+  broker: { endpoint: "https://<id>.lambda-url.<region>.on.aws/" },
+});
+```
+
+The broker is the cli-login broker deployed from its own template; its function URL is an input here. The `/cli/approve` and `/cli/callback` pages are not yet served by this construct, so remote sign-in (`--remote`) waits for that slice; loopback sign-in works from the discovery document alone. Create DNS for `domainName` pointing at the `DomainTarget` output.

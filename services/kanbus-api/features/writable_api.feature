@@ -443,3 +443,9 @@ Feature: Authenticated applications share the Kanbus issue model
     Given an invitation by email and a sign-in whose email is not verified
     When that person calls the board
     Then access is refused
+
+  Scenario: A deployment publishes its sign-in discovery document
+    Given a deployment configured with a valid discovery document
+    When anyone requests the well-known discovery path without signing in
+    Then the document is returned, and every other path still requires authorization
+    And a document with an insecure endpoint or missing field stops the service at startup

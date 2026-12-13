@@ -42,6 +42,10 @@ export interface KanbusApiProps {
   readonly lambda?: KanbusApiLambdaProps;
   readonly removalPolicy?: RemovalPolicy;
   readonly createOutputs?: boolean;
+  /** Extra environment variables for the API function, such as the discovery document. */
+  readonly environment?: Record<string, string>;
+  /** Also serve the unauthenticated sign-in discovery document on the user API. */
+  readonly publishDiscoveryDocument?: boolean;
 }
 
 const ENVIRONMENT_NAME_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
@@ -65,6 +69,11 @@ const API_ROUTES: ReadonlyArray<{ path: string; methods: apigatewayv2.HttpMethod
   },
   { path: "/{tenant}/api/issues", methods: [apigatewayv2.HttpMethod.GET] },
 ];
+const USER_ONLY_ROUTES: ReadonlyArray<{ path: string; methods: apigatewayv2.HttpMethod[] }> = [
+  { path: "/api/me", methods: [apigatewayv2.HttpMethod.GET] },
+  { path: "/api/tenants", methods: [apigatewayv2.HttpMethod.POST] },
+];
+const DISCOVERY_ROUTE_PATH = "/.well-known/kanbus-cloud.json";
 const INDEX_DEFINITIONS = [
   { indexName: "by_type", partitionKeyName: "type_scope" },
   { indexName: "by_status", partitionKeyName: "status_scope" },
@@ -167,6 +176,7 @@ export class KanbusApi extends Construct {
       KANBUS_ARCHIVE_RETENTION_DAYS: String(props.archiveRetentionDays),
     };
     const sweeperEnvironment = { ...environment };
+    Object.assign(environment, props.environment ?? {});
     if (servicePrincipals.length > 0) {
       environment.KANBUS_SERVICE_PRINCIPALS = Stack.of(this).toJsonString(
         servicePrincipals.map((principal) => ({
@@ -202,7 +212,11 @@ export class KanbusApi extends Construct {
         new authorizers.HttpJwtAuthorizer("UserAuthorizer", props.users.issuer, {
           jwtAudience: props.users.audiences,
         }),
+        USER_ONLY_ROUTES,
       );
+      if (props.publishDiscoveryDocument) {
+        this.addDiscoveryRoute(this.userApi, kanbusFunction);
+      }
       this.userApiUrl = this.userApi.apiEndpoint;
     }
     if (servicePrincipals.length > 0) {
@@ -331,10 +345,11 @@ export class KanbusApi extends Construct {
     apiName: string,
     handler: lambda.IFunction,
     authorizer: apigatewayv2.IHttpRouteAuthorizer,
+    extraRoutes: ReadonlyArray<{ path: string; methods: apigatewayv2.HttpMethod[] }> = [],
   ): apigatewayv2.HttpApi {
     const api = new apigatewayv2.HttpApi(this, id, { apiName });
     const integration = new integrations.HttpLambdaIntegration(`${id}Integration`, handler);
-    for (const { path, methods } of API_ROUTES) {
+    for (const { path, methods } of [...API_ROUTES, ...extraRoutes]) {
       for (const method of methods) {
         new apigatewayv2.HttpRoute(api, `${method}${path.replace(/[^A-Za-z0-9]/g, "")}`, {
           httpApi: api,
@@ -345,6 +360,14 @@ export class KanbusApi extends Construct {
       }
     }
     return api;
+  }
+
+  private addDiscoveryRoute(api: apigatewayv2.HttpApi, handler: lambda.IFunction): void {
+    new apigatewayv2.HttpRoute(api, "GetDiscoveryDocument", {
+      httpApi: api,
+      routeKey: apigatewayv2.HttpRouteKey.with(DISCOVERY_ROUTE_PATH, apigatewayv2.HttpMethod.GET),
+      integration: new integrations.HttpLambdaIntegration("DiscoveryIntegration", handler),
+    });
   }
 
   private grantServiceInvoke(
