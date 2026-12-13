@@ -13,6 +13,7 @@ use kanbus::queries::{filter_issues, search_issues};
 use kanbus::workflows::{
     apply_transition_side_effects, validate_status_transition, validate_status_value,
 };
+use paging::IssueSelection;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -23,7 +24,9 @@ use virtuus_store::{
     ObjectStore, Scope, StoreError, StoredObject, WriteCondition,
 };
 
+mod history;
 mod lifecycle;
+mod paging;
 mod relations;
 pub use lifecycle::{BoardLifecycle, SweepReport, ARCHIVE_RETENTION_VARIABLE, SWEEP_BATCH_LIMIT};
 use relations::RelationPlan;
@@ -35,6 +38,7 @@ const MAX_STREAMS: usize = 32;
 const MAX_PREDICATES: usize = 16;
 const MAX_CANDIDATES: usize = 1000;
 const MAX_OBJECT_READS: usize = 1000;
+const MAX_CATALOG_REQUESTS_PER_WALK: usize = 512;
 const MAX_ACCEPTED_BYTES: usize = 16 * 1024 * 1024;
 /// Maximum canonical file size accepted by writable application APIs.
 pub const MAX_CANONICAL_OBJECT_BYTES: usize = 2 * 1024 * 1024;
@@ -949,7 +953,11 @@ impl ScopedApi {
                     .await?
             }
             ("GET", ["api", "issues", identifier, "events"]) => {
-                self.events(&configuration, identifier).await?
+                self.events(&configuration, identifier, &request.query)
+                    .await?
+            }
+            ("POST", ["api", "board", "history-index", "rebuild"]) => {
+                self.rebuild_history_index(&configuration, &request).await?
             }
             _ => return Err(ApiError::new(404, "not_found", "Route not found.")),
         };
@@ -998,6 +1006,7 @@ impl ScopedApi {
         let bytes = provisioned_configuration_bytes(&request.body)?;
         let configuration = parse_board_configuration(&bytes)
             .map_err(|message| ApiError::new(422, "invalid_configuration", message))?;
+        self.mark_history_index_built().await?;
         let mutation = Mutation {
             path: ".kanbus.yml".into(),
             condition: WriteCondition::Absent,
@@ -1137,8 +1146,12 @@ impl ScopedApi {
                 .as_bytes()
             )
         );
-        let offset = match query.get("cursor") {
-            None => 0,
+        let cursor_state = match query.get("cursor") {
+            None => Cursor {
+                query: fingerprint.clone(),
+                offset: 0,
+                after: None,
+            },
             Some(cursor) => {
                 let bytes = URL_SAFE_NO_PAD
                     .decode(cursor)
@@ -1148,9 +1161,10 @@ impl ScopedApi {
                 if decoded.query != fingerprint {
                     return Err(invalid("Cursor does not belong to this query."));
                 }
-                decoded.offset
+                decoded
             }
         };
+        let offset = cursor_state.offset;
         if query.contains_key("type") && query.contains_key("types") {
             return Err(invalid("Use type or types, not both."));
         }
@@ -1179,6 +1193,25 @@ impl ScopedApi {
                 > MAX_STREAMS
         {
             return Err(ReadBudget::default().exceeded("query_streams"));
+        }
+        if query.get("sort").map(String::as_str) == Some("id") {
+            let [(project, _)] = <[(String, Scope); 1]>::try_from(selected_projects)
+                .map_err(|_| invalid("Sorting by id needs exactly one board."))?;
+            let selection = IssueSelection {
+                query,
+                types: &types,
+                predicates: &predicates,
+            };
+            return self
+                .list_issues_in_canonical_order(
+                    &selection,
+                    &candidate_query,
+                    limit,
+                    fingerprint,
+                    cursor_state.after,
+                    project,
+                )
+                .await;
         }
         let mut budget = ReadBudget::default();
         let mut candidates = Vec::new();
@@ -1222,48 +1255,19 @@ impl ScopedApi {
                 }
             }
         }
+        let selection = IssueSelection {
+            query,
+            types: &types,
+            predicates: &predicates,
+        };
         let mut matches = Vec::new();
         for (scoped, project, path, prefix) in candidates {
-            budget.before_read()?;
-            let Some(stored) = scoped
-                .store
-                .get_bounded(&scoped.scope, &path, budget.maximum_bytes())
-                .await
-                .map_err(|error| budget.read_error(error))?
-            else {
-                continue;
-            };
-            budget.accept(&stored)?;
-            let raw: Value = serde_json::from_slice(&stored.bytes)
-                .map_err(|error| ApiError::new(503, "invalid_issue", error.to_string()))?;
-            let issue: IssueData = serde_json::from_value(raw.clone())
-                .map_err(|error| ApiError::new(503, "invalid_issue", error.to_string()))?;
-            if validate_issue_identifier(&issue.identifier).is_err()
-                || path != format!("{prefix}{}.json", issue.identifier)
+            if let Some((issue, raw, revision)) = scoped
+                .read_selected_issue(&selection, &path, &prefix, &mut budget)
+                .await?
             {
-                return Err(ApiError::new(
-                    503,
-                    "invalid_issue",
-                    "Canonical issue identity does not match its path.",
-                ));
+                matches.push((issue, raw, revision, project.clone()));
             }
-            if !types.is_empty() && !types.contains(&issue.issue_type) {
-                continue;
-            }
-            let selected = filter_issues(
-                vec![issue.clone()],
-                query.get("status").map(String::as_str),
-                None,
-                query.get("assignee").map(String::as_str),
-                query.get("label").map(String::as_str),
-                query.get("parent").map(String::as_str),
-            );
-            if search_issues(selected, query.get("search").map(String::as_str)).is_empty()
-                || !predicates.iter().all(|predicate| predicate.matches(&raw))
-            {
-                continue;
-            }
-            matches.push((issue, raw, stored.revision, project.clone()));
         }
         match query
             .get("sort")
@@ -1291,6 +1295,7 @@ impl ScopedApi {
                     serde_json::to_vec(&Cursor {
                         query: fingerprint,
                         offset: next_offset,
+                        after: None,
                     })
                     .unwrap(),
                 ),
@@ -1655,6 +1660,13 @@ impl ScopedApi {
             issue_deleted_payload(&issue),
             now_timestamp(),
         );
+        if let Err(error) = self
+            .record_history_for_events(configuration, std::slice::from_ref(&event))
+            .await
+        {
+            self.clear_relations_deleted(identifier).await;
+            return Err(error);
+        }
         let deletion = DeleteMutation {
             path: issue_path(configuration, identifier)?,
             expected_revision: stored.revision.clone(),
@@ -1706,6 +1718,8 @@ impl ScopedApi {
         if bytes.len() > MAX_CANONICAL_OBJECT_BYTES {
             return Err(ReadBudget::default().exceeded("mutation_bytes"));
         }
+        self.record_history_for_events(configuration, &events)
+            .await?;
         let mutation = Mutation {
             path: issue_path(configuration, identifier)?,
             condition,
@@ -1724,39 +1738,6 @@ impl ScopedApi {
         let mut response = issue_response(&committed.stored)?;
         response["catalog_pending"] = json!(committed.repair_pending);
         Ok(response)
-    }
-
-    async fn events(
-        &self,
-        configuration: &ProjectConfiguration,
-        identifier: &str,
-    ) -> Result<Value, ApiError> {
-        issue_path(configuration, identifier)?;
-        let mut events = Vec::new();
-        let mut budget = ReadBudget::default();
-        for (_, object) in self
-            .objects(
-                &format!("{}/events/", configuration.project_directory),
-                &mut budget,
-            )
-            .await?
-        {
-            let value: Value = serde_json::from_slice(&object.bytes)
-                .map_err(|error| invalid(error.to_string()))?;
-            if value["issue_id"].as_str() == Some(identifier) {
-                events.push(value);
-            }
-        }
-        events.sort_by(|a, b| {
-            a["occurred_at"]
-                .as_str()
-                .cmp(&b["occurred_at"].as_str())
-                .then_with(|| a["event_id"].as_str().cmp(&b["event_id"].as_str()))
-        });
-        if events.is_empty() {
-            self.issue(configuration, identifier).await?;
-        }
-        Ok(json!({"issue_id":identifier,"events":events,"next_before":null,"cost":budget}))
     }
 }
 
@@ -1879,6 +1860,8 @@ fn operation_id(request: &ApiRequest) -> Result<String, ApiError> {
 struct Cursor {
     query: String,
     offset: usize,
+    #[serde(default)]
+    after: Option<String>,
 }
 
 #[derive(Deserialize)]

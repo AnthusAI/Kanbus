@@ -100,7 +100,7 @@ In a patch, `custom` merges shallowly by key, and a `null` value sets the key to
 | `updateIssue(id, patch, { operationId, ifMatch, actor? })` | `PATCH .../api/issues/{id}` |
 | `deleteIssue(id, { operationId, ifMatch, actor? })` | `DELETE .../api/issues/{id}` |
 | `addComment(id, text, { operationId, ifMatch, actor? })` | `POST .../api/issues/{id}/comments` |
-| `getEvents(id)` | `GET .../api/issues/{id}/events` |
+| `getEvents(id, { limit?, before? })` | `GET .../api/issues/{id}/events` |
 | `archive({ operationId })` | `POST .../api/board/archive` |
 | `restore({ operationId })` | `POST .../api/board/restore` |
 | `purge({ operationId })` | `DELETE .../api/board` |

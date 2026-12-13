@@ -103,6 +103,11 @@ test("getIssue and getEvents use read routes without write headers", async () =>
   const { fake, board } = clientFor(200, {});
   await board.getIssue("crm-1");
   await board.getEvents("crm-1");
+  await board.getEvents("crm-1", { limit: 50, before: "2026-10-14T00-00-00.000Z__abc.json" });
+  assert.equal(
+    fake.requests[2].url,
+    "https://api.example.com/acme/crm/api/issues/crm-1/events?limit=50&before=2026-10-14T00-00-00.000Z__abc.json"
+  );
   assert.equal(fake.requests[0].url, "https://api.example.com/acme/crm/api/issues/crm-1");
   assert.equal(fake.requests[1].url, "https://api.example.com/acme/crm/api/issues/crm-1/events");
   assert.equal(fake.requests[0].headers["X-Operation-Id"], undefined);

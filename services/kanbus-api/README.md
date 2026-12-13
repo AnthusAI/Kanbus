@@ -21,11 +21,20 @@ The service reuses Kanbus models, configuration and workflow validation. The ini
 | PATCH | `/{tenant}/{project}/api/issues/{id}` | Plain changed mutable fields; custom values merge by key |
 | DELETE | `/{tenant}/{project}/api/issues/{id}` | Revision checked deletion, `{deleted,issue_id,catalog_pending}`; rejects incoming child/dependency references |
 | POST | `/{tenant}/{project}/api/issues/{id}/comments` | `{text}` |
-| GET | `/{tenant}/{project}/api/issues/{id}/events` | `{issue_id,events:[...],next_before:null}`; retained audit history remains readable after deletion |
+| GET | `/{tenant}/{project}/api/issues/{id}/events` | `{issue_id,events:[...],next_before}`, newest first; `limit` (1 to 100, default 100) and `before` (the previous `next_before`) page it; retained audit history remains readable after deletion; see History index |
+| POST | `/{tenant}/{project}/api/board/history-index/rebuild` | Provisioning principals only; build or refresh the history index in resumable batches; see History index |
 
 All routes require authentication. All writes require `X-Operation-Id` containing a UUID. PATCH, DELETE and comment writes additionally require `If-Match` with the last opaque revision. A stale revision returns 409. Repeating an identical request with the same operation ID replays its durable receipt; changed input conflicts. Successful writes return `{issue,revision,catalog_pending}`; pending means canonical publication succeeded but supplemental indexing/history repair still requires attention, not that S3 and DynamoDB committed atomically. Error responses have `{error,message}`.
 
 Issue query parameters on a board route are `type` or comma-separated `types`, `status`, `assignee`, `label`, `parent`, `search`, `sort` (`priority` or `updated_at`), `limit`, `cursor`, and `fields`. `fields` is a JSON array of `{field,operator,value}` scalar predicates; operators are `eq`, `lt`, `lte`, `gt`, `gte`. Custom paths begin with `custom.`. Existing Kanbus filters and search semantics are reused. Targeted per-board catalog queries select type/status candidates; current canonical objects are hydrated and residual filters applied. Filtering and deterministic ordering precede paging. The tenant route additionally requires `projects` (explicit names only, no wildcard). Cursors bind to the selected boards and the query; pagination does not promise a snapshot across concurrent writes. The per-query budget is `MAX_PROJECTS_PER_QUERY` (8) boards.
+
+## History index
+
+Reading one issue's history must cost the length of that history, not the size of the board, so each issue has a control object `history/<issue id>.json` that lists the paths of its event files. The event files keep their ordinary paths and bytes. A write adds its event paths to the index before the canonical commit, so the index is always a superset of the committed events; a reader skips a listed path whose object does not exist, which is what an abandoned request leaves behind. A board-level object `history-state.json` records that the index covers the whole board. Provisioning writes it for a new board. A board that was created or imported without it answers history reads with `409 history_index_not_built` until a provisioning principal calls `POST /api/board/history-index/rebuild` repeatedly: the body is `{}` first, then `{"cursor": <next_cursor>}`, and each call scans a bounded batch of event files and returns `{processed,complete,next_cursor}`. The rebuild is idempotent and safe while writers are running. `history_index_full` (422) means one issue has more history than a 2 MiB index can list.
+
+## Paging a whole board
+
+Sorts that order every issue (`updated_at`, `priority`) need all candidates in one request and are refused with `query_budget_exceeded` past the per-request budget. `sort=id` instead follows the catalog's path order from a cursor, hydrates only the issues it returns, and may return a short page with a `next_cursor` when a request reaches its read budget while filtering. Repeating requests with the returned cursor returns every issue exactly once, on boards of any size. It is single-board only. Filters apply as usual and the cursor is bound to the query.
 
 ## Relation writes
 
