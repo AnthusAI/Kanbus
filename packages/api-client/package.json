@@ -22,7 +22,7 @@
     "test": "npm run build && npm run typecheck && rm -rf .test-build && tsc -p tests/tsconfig.json --noEmit false && echo '{\"type\":\"module\"}' > .test-build/package.json && node --test .test-build/tests/*.test.js"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
+    "@types/node": "^26.6.12",
     "typescript": "^5.7.2"
   }
 }
