@@ -18,7 +18,7 @@ dependencies = [
     "pyyaml",
     "requests",
     "paho-mqtt",
-    "virtuus==0.6.1",
+    "virtuus==0.7.0",
     "gherkin-official",
 ]
 classifiers = [
