@@ -26,9 +26,11 @@ use virtuus_store::{
 
 mod history;
 mod lifecycle;
+mod memberships;
 mod paging;
 mod relations;
 pub use lifecycle::{BoardLifecycle, SweepReport, ARCHIVE_RETENTION_VARIABLE, SWEEP_BATCH_LIMIT};
+pub use memberships::{BoardRole, Identity, Memberships};
 use relations::RelationPlan;
 pub use relations::RELATION_LEASE;
 
@@ -211,6 +213,8 @@ pub struct Principal {
     pub provision: bool,
     /// Whether the caller must name the acting user or bot in `X-Kanbus-Actor`.
     pub delegate_actor: bool,
+    /// Verified person behind the request, resolved against board memberships.
+    pub identity: Option<Identity>,
 }
 
 impl Principal {
@@ -515,7 +519,8 @@ fn user_principal(claims: &Value) -> Result<Principal, ApiError> {
         .get("cognito:groups")
         .map(grants_from_groups)
         .unwrap_or_default();
-    if grants.is_empty() {
+    let identity = Identity::from_claims(claims);
+    if grants.is_empty() && identity.email.is_none() {
         return Err(forbidden());
     }
     Ok(Principal {
@@ -523,6 +528,7 @@ fn user_principal(claims: &Value) -> Result<Principal, ApiError> {
         grants,
         provision: false,
         delegate_actor: false,
+        identity: Some(identity),
     })
 }
 
@@ -566,6 +572,7 @@ fn service_principal(
         grants,
         provision: mapped.provision,
         delegate_actor: mapped.delegate_actor,
+        identity: None,
     })
 }
 
@@ -648,6 +655,7 @@ pub fn authenticate_local(
         }],
         provision: false,
         delegate_actor: false,
+        identity: None,
     })
 }
 
@@ -704,6 +712,7 @@ pub struct Api {
     store: JournaledStore,
     object_store: Arc<dyn ObjectStore>,
     lifecycle: BoardLifecycle,
+    memberships: Option<Memberships>,
     clock: Clock,
 }
 
@@ -795,8 +804,15 @@ impl Api {
             store,
             object_store: objects,
             lifecycle,
+            memberships: None,
             clock,
         })
+    }
+
+    /// Resolve board access from membership records as well as gateway grants.
+    pub fn with_memberships(mut self, memberships: Memberships) -> Self {
+        self.memberships = Some(memberships);
+        self
     }
 
     /// Route an authenticated request to the board named in its path.
@@ -820,6 +836,8 @@ impl Api {
         let path = request.path.clone();
         let segments: Vec<&str> = path.trim_matches('/').split('/').collect();
         match segments.as_slice() {
+            ["api", "me"] if request.method == "GET" => self.whoami(&request),
+            ["api", "tenants"] if request.method == "POST" => self.create_tenant(&request).await,
             [tenant, "api", "issues"] if request.method == "GET" => {
                 Self::reject_reserved_tenant(tenant)?;
                 self.list_across_boards(tenant, request).await
@@ -828,8 +846,15 @@ impl Api {
                 Self::reject_reserved_tenant(tenant)?;
                 let scope =
                     Scope::new(*tenant, *project).map_err(|error| invalid(error.to_string()))?;
-                if !request.principal.allows(&scope) {
-                    return Err(forbidden());
+                let mut request = request;
+                let access = self
+                    .authorize_board_request(&mut request, &scope, rest)
+                    .await?;
+                if let Some(response) = self
+                    .membership_route(&scope, access.as_ref(), &request, rest)
+                    .await?
+                {
+                    return Ok(response);
                 }
                 if let Some(response) = self.lifecycle_route(&scope, rest, &request).await? {
                     return Ok(response);

@@ -30,6 +30,7 @@ fn request(method: &str, path: &str, body: Value, revision: Option<&str>) -> Api
             grants: grants_from_groups(&json!("kanbus:proof-api/*")),
             provision: false,
             delegate_actor: false,
+            identity: None,
         },
     }
 }

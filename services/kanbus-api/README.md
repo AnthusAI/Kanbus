@@ -28,6 +28,21 @@ All routes require authentication. All writes require `X-Operation-Id` containin
 
 Issue query parameters on a board route are `type` or comma-separated `types`, `status`, `assignee`, `label`, `parent`, `search`, `sort` (`priority` or `updated_at`), `limit`, `cursor`, and `fields`. `fields` is a JSON array of `{field,operator,value}` scalar predicates; operators are `eq`, `lt`, `lte`, `gt`, `gte`. Custom paths begin with `custom.`. Existing Kanbus filters and search semantics are reused. Targeted per-board catalog queries select type/status candidates; current canonical objects are hydrated and residual filters applied. Filtering and deterministic ordering precede paging. The tenant route additionally requires `projects` (explicit names only, no wildcard). Cursors bind to the selected boards and the query; pagination does not promise a snapshot across concurrent writes. The per-query budget is `MAX_PROJECTS_PER_QUERY` (8) boards.
 
+## Membership
+
+When the service is built with `Api::with_memberships` (the Lambda always is), board access also comes from service-owned records, so people can be added and removed without a redeploy and without any AWS call. A signed-in person is matched by verified subject or by the verified email an owner invited (an unverified email never matches). Roles: `reader` (GET only), `member` (read and write), `board_owner` (also manage members), `tenant_owner` (every board of the tenant, set at tenant level). The caller's `actor` on writes becomes the member's handle (default: the local part of the email). Gateway group grants keep working unchanged and take precedence.
+
+| Method | Route | Contract |
+| --- | --- | --- |
+| GET | `/api/me` | `{subject,email,actor}` of the verified caller |
+| POST | `/api/tenants` | An operator (`KANBUS_OPERATORS`, comma-separated emails or subjects) creates a tenant with `{tenant, owner_email}`; operators get no board access |
+| PUT | `/{tenant}/{project}/api/config` | A tenant owner creates a board; the body must carry the board `configuration`, so a project key is always chosen |
+| GET | `/{tenant}/{project}/api/members` | List members; any member may |
+| PUT | `/{tenant}/{project}/api/members/{email or subject}` | Board owner adds or changes a member: `{role, handle?}` |
+| DELETE | `/{tenant}/{project}/api/members/{email or subject}` | Board owner removes a member; `409 last_owner` for the last board owner unless a tenant owner removes them |
+
+Design and the sign-in contract: [docs/CLOUD_DEPLOYMENT.md](../../docs/CLOUD_DEPLOYMENT.md). Not yet covered: cross-board listing and `me` with a board list do not consult memberships.
+
 ## History index
 
 Reading one issue's history must cost the length of that history, not the size of the board, so each issue has a control object `history/<issue id>.json` that lists the paths of its event files. The event files keep their ordinary paths and bytes. A write adds its event paths to the index before the canonical commit, so the index is always a superset of the committed events; a reader skips a listed path whose object does not exist, which is what an abandoned request leaves behind. A board-level object `history-state.json` records that the index covers the whole board. Provisioning writes it for a new board. A board that was created or imported without it answers history reads with `409 history_index_not_built` until a provisioning principal calls `POST /api/board/history-index/rebuild` repeatedly: the body is `{}` first, then `{"cursor": <next_cursor>}`, and each call scans a bounded batch of event files and returns `{processed,complete,next_cursor}`. The rebuild is idempotent and safe while writers are running. `history_index_full` (422) means one issue has more history than a 2 MiB index can list.

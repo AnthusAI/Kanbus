@@ -348,6 +348,7 @@ fn service(provision: bool) -> Principal {
         }],
         provision,
         delegate_actor: false,
+        identity: None,
     }
 }
 
@@ -360,6 +361,7 @@ fn member() -> Principal {
         }],
         provision: false,
         delegate_actor: false,
+        identity: None,
     }
 }
 
