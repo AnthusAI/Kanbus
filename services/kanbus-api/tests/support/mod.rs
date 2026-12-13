@@ -326,3 +326,175 @@ pub fn lifecycle_beside(directory: &std::path::Path) -> kanbus_api::BoardLifecyc
     )
     .unwrap()
 }
+
+/// Filesystem backend whose canonical writes can be made to fail for chosen paths.
+pub struct RejectingStore {
+    inner: FileStore,
+    rejected_path_fragment: std::sync::Mutex<Option<String>>,
+}
+
+impl RejectingStore {
+    /// Wrap a backend that initially accepts every write.
+    pub fn new(inner: FileStore) -> Arc<Self> {
+        Arc::new(Self {
+            inner,
+            rejected_path_fragment: std::sync::Mutex::new(None),
+        })
+    }
+
+    /// Reject canonical writes to paths containing the fragment; `None` accepts all again.
+    pub fn reject_writes_containing(&self, fragment: Option<&str>) {
+        *self.rejected_path_fragment.lock().unwrap() = fragment.map(str::to_string);
+    }
+
+    fn rejects(&self, path: &str) -> bool {
+        self.rejected_path_fragment
+            .lock()
+            .unwrap()
+            .as_deref()
+            .is_some_and(|fragment| path.contains(fragment))
+    }
+}
+
+#[async_trait::async_trait]
+impl ObjectStore for RejectingStore {
+    async fn get(&self, scope: &Scope, path: &str) -> virtuus_store::Result<Option<StoredObject>> {
+        self.inner.get(scope, path).await
+    }
+    async fn get_bounded(
+        &self,
+        scope: &Scope,
+        path: &str,
+        max_bytes: usize,
+    ) -> virtuus_store::Result<Option<StoredObject>> {
+        self.inner.get_bounded(scope, path, max_bytes).await
+    }
+    async fn list(
+        &self,
+        scope: &Scope,
+        prefix: &str,
+        cursor: Option<&str>,
+        limit: usize,
+    ) -> virtuus_store::Result<ObjectPage> {
+        self.inner.list(scope, prefix, cursor, limit).await
+    }
+    async fn put(
+        &self,
+        scope: &Scope,
+        path: &str,
+        bytes: &[u8],
+        content_type: &str,
+        condition: WriteCondition,
+        operation_id: Option<&str>,
+    ) -> virtuus_store::Result<StoredObject> {
+        if self.rejects(path) {
+            return Err(StoreError::Unavailable("injected upload failure".into()));
+        }
+        self.inner
+            .put(scope, path, bytes, content_type, condition, operation_id)
+            .await
+    }
+    async fn delete(
+        &self,
+        scope: &Scope,
+        path: &str,
+        expected_revision: &str,
+    ) -> virtuus_store::Result<()> {
+        self.inner.delete(scope, path, expected_revision).await
+    }
+    async fn get_control(
+        &self,
+        scope: &Scope,
+        path: &str,
+    ) -> virtuus_store::Result<Option<StoredObject>> {
+        self.inner.get_control(scope, path).await
+    }
+    async fn put_control(
+        &self,
+        scope: &Scope,
+        path: &str,
+        bytes: &[u8],
+        condition: WriteCondition,
+    ) -> virtuus_store::Result<StoredObject> {
+        self.inner.put_control(scope, path, bytes, condition).await
+    }
+    async fn list_control(
+        &self,
+        scope: &Scope,
+        prefix: &str,
+        cursor: Option<&str>,
+        limit: usize,
+    ) -> virtuus_store::Result<ObjectPage> {
+        self.inner.list_control(scope, prefix, cursor, limit).await
+    }
+    async fn delete_control(
+        &self,
+        scope: &Scope,
+        path: &str,
+        expected_revision: &str,
+    ) -> virtuus_store::Result<()> {
+        self.inner
+            .delete_control(scope, path, expected_revision)
+            .await
+    }
+}
+
+/// Catalog whose projections can be switched to fail, standing in for a DynamoDB outage.
+pub struct SwitchableCatalog {
+    inner: virtuus_store::MemoryCatalog,
+    failing: std::sync::atomic::AtomicBool,
+}
+
+impl SwitchableCatalog {
+    /// Start with projections working.
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self {
+            inner: virtuus_store::MemoryCatalog::default(),
+            failing: std::sync::atomic::AtomicBool::new(false),
+        })
+    }
+
+    /// Make projections fail or succeed from now on.
+    pub fn set_failing(&self, failing: bool) {
+        self.failing.store(failing, Ordering::Relaxed);
+    }
+}
+
+#[async_trait::async_trait]
+impl virtuus_store::Catalog for SwitchableCatalog {
+    async fn get(
+        &self,
+        scope: &Scope,
+        path: &str,
+    ) -> virtuus_store::Result<Option<virtuus_store::Card>> {
+        self.inner.get(scope, path).await
+    }
+    async fn put(
+        &self,
+        scope: &Scope,
+        card: &virtuus_store::Card,
+        condition: WriteCondition,
+    ) -> virtuus_store::Result<()> {
+        if self.failing.load(Ordering::Relaxed) {
+            return Err(StoreError::Unavailable("injected catalog failure".into()));
+        }
+        self.inner.put(scope, card, condition).await
+    }
+    async fn delete(
+        &self,
+        scope: &Scope,
+        path: &str,
+        expected_revision: &str,
+    ) -> virtuus_store::Result<()> {
+        self.inner.delete(scope, path, expected_revision).await
+    }
+    async fn query(
+        &self,
+        scope: &Scope,
+        query: &virtuus_store::CatalogQuery,
+        cursor: Option<&str>,
+        limit: usize,
+    ) -> virtuus_store::Result<virtuus_store::CatalogPage> {
+        self.inner.query(scope, query, cursor, limit).await
+    }
+}
