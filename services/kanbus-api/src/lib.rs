@@ -761,7 +761,9 @@ fn check_response_body(body: &Value) -> Result<(), ApiError> {
     let size = serde_json::to_vec(body).unwrap().len();
     if size > MAX_RESPONSE_BODY_BYTES {
         let mut error = ApiError::new(422, "query_budget_exceeded", "Response exceeds the workspace size limit. Select fewer records or contact an administrator for large histories.");
-        error.cost = Some(Box::new(json!({"limit":"response_bytes","serialized_body_bytes":size})));
+        error.cost = Some(Box::new(
+            json!({"limit":"response_bytes","serialized_body_bytes":size}),
+        ));
         return Err(error);
     }
     Ok(())
