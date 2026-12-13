@@ -51,6 +51,7 @@ update kbs-bb0001 --status in_progress --json
 comment kbs-bb0001 "Parity comment" --no-agent-provenance --json
 close kbs-bb0001 --json
 validate --json
+update kbs-missing --status open --json
 
 # scenario: delete_move_stats
 init

@@ -67,3 +67,9 @@ Feature: Manage AGENTS.md Kanbus instructions
     When I run "kanbus setup agents --force"
     Then AGENTS.md should contain the Kanbus section
     And CONTRIBUTING_AGENT.md should exist
+
+  Scenario: Force on an up-to-date repository leaves AGENTS.md unchanged
+    Given a Kanbus repository with an up-to-date AGENTS.md containing project-owned sections
+    When I run "kanbus setup agents --force"
+    Then AGENTS.md should match the up-to-date fixture
+    And CONTRIBUTING_AGENT.md should exist

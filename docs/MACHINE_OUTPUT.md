@@ -21,6 +21,6 @@ Output goes to standard output as indented JSON. With `--json`, status lines suc
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | Any failure: not found, validation failure, invalid usage or I/O error. The message is on standard error as `Error: ...` |
+| 1 | Any failure: not found, validation failure, invalid usage or I/O error. The message is on standard error as `Error: ...`, or as `{"error":"..."}` when the command was run with `--json` |
 
-Commands do not yet distinguish failure kinds with separate exit codes, and errors are not yet emitted as JSON; match on the message text if you need to tell failures apart.
+With `--json`, a failure prints one JSON object on standard error, `{"error":"<message>"}`, and the exit status is still 1. Commands do not distinguish failure kinds with separate exit codes: failures are carried as messages, so splitting them into codes means classifying every error type in both implementations. Match on the message text if you need to tell failures apart.

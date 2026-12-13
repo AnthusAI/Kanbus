@@ -133,6 +133,8 @@ Options:
 - `--label <label>` Add a label (repeatable)
 - `--blocked-by <id>` Add a blocked-by dependency (repeatable)
 - `--description <text>` Set description body (use `-` to read from stdin)
+- `--local` Create the issue in `project-local/` instead of the shared board
+- `--project <label>` Create the issue in this project or a virtual project (see Virtual project routing below)
 - `--agent-platform <name>` Agent product name (Title Case; see Agent metadata)
 - `--agent-model <name>` Model name (Title Case)
 - `--agent-name <name>` Session or bot display name (required for complete provenance)
@@ -143,6 +145,8 @@ Example:
 ```bash
 kanbus create "Implement OAuth2 flow" --type task --priority 1 --label auth
 ```
+
+Virtual project routing: `create` writes to the current project unless `--project <label>` names another project (the current project key or a virtual project label) or `new_issue_project` is set in `.kanbus.yml`. `--project` overrides `new_issue_project`. `--local` without `--project` ignores `new_issue_project` and writes to the current project's `project-local/`; with `--project` it writes to that project's local directory. When `new_issue_project` is `ask`, `create` lists the project labels on stderr and reads one from stdin. If the session is not interactive (`KANBUS_NON_INTERACTIVE=1`, or stdin or stdout is not a terminal and `KANBUS_FORCE_INTERACTIVE` is not `1`), or stdin ends without an answer, `create` fails with exit code 1 and names the labels to pass to `--project`. An unknown label fails with `unknown project: <label>`.
 
 Example with agent metadata:
 
@@ -299,7 +303,7 @@ kbs standup [issue-ids...] \
 - **`--lookback`**: Rolling duration string (`8h`, `24h`, `1d` sugar for 24h). Ignored for calendar completed-day selection except as configured lookback metadata.
 - **`--skip-weekends` / `--no-skip-weekends`**: Calendar only. On Monday with skip enabled, completed bucket includes Friday–Sunday; otherwise previous calendar day only. No-op when `--window rolling`.
 - Profile defaults: `meeting-script` uses calendar + skip weekends; `director-brief` inherits global rolling + 24h. CLI flags override config and profile.
-- **Default fact feed** (no issue IDs): congregation scope (`in_progress` and `blocked`, cap 30).
+- **Default fact feed** (no issue IDs): congregation scope (see [Virtual projects](VIRTUAL_PROJECTS.md)) (`in_progress` and `blocked`, cap 30).
 - **`--rollup`**: `flat` (per-leaf bullets), `project` (one labeled bullet per project with bottom-up LLM rollup of right-now facts), or `tree` (nested by hierarchy with upward rollup on parents when children differ). When omitted: `project` for `virtual_projects` boards; `flat` for single-project board-wide; `tree` for explicit scoped issue IDs.
 - **Project labels** (congregation / `virtual_projects`): bracket prefixes use one canonical display name per partition — `virtual_projects.<key>.display_name` when set, else congregation `name` for the primary board, else the partition key. Issue `project_label` metadata is normalized so the same board never appears under two labels in one report.
 - **Close-out** section (both profiles): merged-but-open WIP, ready-to-close, external blocks, and a narrow stale WIP class (finishable phrasing such as waiting on review/deploy, no recent descendant activity). Capped at six bullets, prioritized for actionability. Likely questions skip issues already listed in Close-out.
@@ -941,6 +945,7 @@ Create a new issue in the current project.
 - `--label` `TEXT`: Label to add; repeat for several labels.
 - `--description` `TEXT`: Issue description text.
 - `--local`: Create the issue in project-local/ instead of the shared board.
+- `--project` `TEXT`: Project label to create the issue in: this project or a virtual project. Overrides new_issue_project.
 - `--id` `TEXT`: Explicitly specify the issue ID
 - `--focus`: Deprecated. UI control commands are temporarily unavailable.
 - `--no-validate`: Skip configuration validation for this write.
@@ -1509,7 +1514,7 @@ These commands exist in the Rust implementation and are not part of the Python c
 
 ### `kbs comment update|delete|ensure-ids`
 
-- `kbs comment update <issue> <comment-id> [text]` replaces a comment's text, accepting the same `--agent-*` provenance flags as `kbs comment`. The comment id may be a prefix.
+- `kbs comment update <issue> <comment-id> [text] [--agent-platform N] [--agent-model N] [--agent-name N] [--agent-settings JSON]` replaces a comment's text, with the same provenance flags as `kbs comment`. The comment id may be a prefix.
 - `kbs comment delete <issue> <comment-id>` removes a comment.
 - `kbs comment ensure-ids <issue>` assigns ids to legacy comments that lack them.
 
@@ -1524,3 +1529,11 @@ Manages scoped API tokens used by CLI MQTT clients against a cloud deployment.
 ### `kbs daemon --root <path>`
 
 Runs the index daemon server for the repository at `<path>`. The daemon is opt-in: set `KANBUS_DAEMON=1` for the CLI to use it. See `kbs daemon-status` and `kbs daemon-stop`.
+
+### `kbs console log`
+
+- `kbs console log [--output <path>] [--url <url>]` streams browser console logs to a local file. `--url` overrides the console telemetry URL.
+
+### `kbs show --project-root`
+
+- `kbs show <id> --project-root <dir>` scopes the lookup to the project whose `.kanbus.yml` is in `<dir>`.

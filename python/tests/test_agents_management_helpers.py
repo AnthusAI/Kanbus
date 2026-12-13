@@ -82,3 +82,20 @@ def test_confirm_overwrite_uses_click_confirm_when_forced_interactive(
     monkeypatch.setenv("KANBUS_FORCE_INTERACTIVE", "1")
     monkeypatch.setattr(agents.click, "confirm", lambda _prompt, default: True)
     assert agents._confirm_overwrite() is True
+
+
+def test_find_kanbus_sections_ignores_fenced_comments_and_deep_headings() -> None:
+    lines = [
+        "# Agent Instructions",
+        "## Project management with Kanbus",
+        "old",
+        "## Screenshots",
+        "```bash",
+        "# status keys from .kanbus.yml",
+        "~~~",
+        "```",
+        "### Kanbus board state",
+        "keep",
+    ]
+    matches = agents._find_kanbus_sections(lines)
+    assert [(match.start, match.end) for match in matches] == [(1, 3)]

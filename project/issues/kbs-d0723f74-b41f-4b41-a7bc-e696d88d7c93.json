@@ -1,0 +1,22 @@
+{
+  "id": "kbs-d0723f74-b41f-4b41-a7bc-e696d88d7c93",
+  "title": "Add kbs maintenance archive-events with monthly archive files",
+  "description": "Decision (Ryan, 2026-12-12): a manual command, no automatic pruning. Archive events older than a configured age into one compressed file per month under project/, and make history readers (load_issue_events and the coordination readers) read the archive so no history is lost. Both implementations, specified in Gherkin first. Origin: kbs-62f1b7.",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "review-followup"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T12:45:36.181589042Z",
+  "updated_at": "2026-12-12T12:45:36.249079996Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

@@ -7,6 +7,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from kanbus import config_loader
+from kanbus.config_loader import ConfigurationError
 from kanbus.config import DEFAULT_CONFIGURATION
 from kanbus.models import HookDefinition, ProjectConfiguration
 
@@ -340,14 +341,13 @@ def test_validate_sort_rule_non_string_key_message() -> None:
     assert "contains a non-string key" in " | ".join(errors)
 
 
-def test_reject_legacy_fields_preserves_virtual_projects_when_present() -> None:
+def test_reject_legacy_fields_rejects_mixed_external_projects() -> None:
     data = {
         "virtual_projects": {"x": {"path": "x"}},
         "external_projects": {"y": {"path": "y"}},
     }
-    config_loader._reject_legacy_fields(data)
-    assert data["virtual_projects"] == {"x": {"path": "x"}}
-    assert "external_projects" not in data
+    with pytest.raises(ConfigurationError, match="external_projects has been replaced"):
+        config_loader._reject_legacy_fields(data)
 
 
 def test_has_unknown_fields_false_case() -> None:

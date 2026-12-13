@@ -2,20 +2,28 @@
   "id": "kbs-4419461f-2dfa-4932-9bef-fa2a0261de64",
   "title": "Remove the old marketing site and video pipeline from the monorepo",
   "description": "The marketing site moved to AnthusAI/Kanbus-web in October 2026, but its old copy and the video pipeline are still tracked here: about 160 files and 4.5 MB, still receiving Dependabot bumps (#477 on 2026-12-09). Nothing in product code, CI or release workflows uses them.\n\nPrecondition, do this first: the new site's feature videos are served from the CloudFront distribution defined in `infra/amplify/amplify/backend.ts`. Confirm with the owner that video hosting has moved (or move its definition to Kanbus-web) and that the legacy Amplify app no longer builds from this repository's `amplify.yml`. Do not delete AWS resources as part of this issue; this is a repository cleanup.\n\nDelete:\n- `apps/kanb.us/` (87 files, including the 1.9 MB `static/images/issue-router-hero.png`; `src/lib/reference.ts:4` contains a personal home path)\n- `videos/` (58 files)\n- `amplify.yml`, `infra/amplify/`\n- `config/video-deploy.targets.json` (holds real bucket, CloudFront and profile identifiers)\n- `scripts/render-videos.js`, `upload-videos.js`, `upload-videos-to-cdn.sh`, `publish-production-videos.sh`, `verify-local-videos.sh`, `verify-production-videos.sh`, `configure-video-rewrite.sh`, `vml`\n- `tools/run_amplify_ci.sh`\n\nThen fix what points at them: `.github/dependabot.yml` entries for `/infra/amplify` and `/apps/kanb.us`; `.github/codeql/codeql-config.yml` lines 8-12; `AGENTS.md` lines 53-72; `docs/dev/building-from-source.md` lines 130-131; `.gitignore` lines 34-44, 62-70, 82-84, 92. Check `services/kanbus-api/AMPLIFY.md:48` (it appears to mean a consumer's amplify.yml, leave it if so).\n\nDone when: `git grep -l \"kanb.us/\\|videos/\\|amplify.yml\" -- ':!project' ':!services/kanbus-api'` returns nothing that refers to the removed paths, and CI is green.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
-  "type": "chore",
+  "type": "task",
   "status": "open",
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "parent": "kbs-c3e738f2-84d1-443f-a7d4-3d15693e8a1c",
   "labels": [
     "overall-review",
     "cruft"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "6d0e9239-7e7c-4668-bdfe-f322b6fad8a1",
+      "author": "unknown",
+      "text": "Split out of the overall-review epic (Ryan, 2026-12-12). Blocked on the Kanbus-web cutover (kbs-c3e738) and on AWS work for the M1: the new site's videos are served by a CloudFront distribution that infra/amplify/amplify/backend.ts created, so that distribution must be imported into the Kanbus-web stack before apps/kanb.us and infra/amplify can be deleted. Remove the /apps/kanb.us Dependabot entry at the same time.",
+      "created_at": "2026-12-12T16:10:32.149447840Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-10T20:16:54.948377440Z",
-  "updated_at": "2026-12-10T20:16:55.014312321Z",
+  "updated_at": "2026-12-12T16:10:32.149996712Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

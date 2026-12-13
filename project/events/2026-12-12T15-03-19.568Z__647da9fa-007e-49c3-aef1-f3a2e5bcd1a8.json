@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "647da9fa-007e-49c3-aef1-f3a2e5bcd1a8",
+  "issue_id": "kbs-9712ebcf-cf6f-4e67-99d4-0e2ad1859bb7",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:03:19.568Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Kanbus-web leftovers: staging config, analytics environment gate, self-hosted fonts, publish prune flag, postcss dependency, brand corpora",
+    "description": "Remaining parts of kbs-7415e7 in AnthusAI/Kanbus-web, none of which block a deploy: remove or decide the staging references (infra/site.json cms.staging, github.branches, papyrus.config.ts staging URLs and stagingBuild), gate the gtag analytics script on the production environment, self-host the web fonts, add an opt-in prune flag to scripts/publish_s3.py, drop the postcss.config.mjs dependency if unused, and add the missing corpora/*.yml that publication/brand.ts references. The Papyrus pins are now consistent (6.10.0) and the duplicate pipeline is gone (#15).",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 4,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "review-followup"
+    ]
+  }
+}

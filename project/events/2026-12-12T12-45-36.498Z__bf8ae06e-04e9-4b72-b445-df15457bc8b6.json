@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "bf8ae06e-04e9-4b72-b445-df15457bc8b6",
+  "issue_id": "kbs-3c251d00-21f0-4386-b414-d66ac7406821",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T12:45:36.498Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Run the board-load performance guard at 10,000 issues",
+    "description": "kbs-62f1b7 budgets list, show and create at 2,000 issues. Add a scheduled (not per-PR) job that generates 10,000 issues and enforces ceilings near three times the measured values (Rust list 0.9 s, show 0.4 s, create 0.9 s).",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "review-followup"
+    ]
+  }
+}

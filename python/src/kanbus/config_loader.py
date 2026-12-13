@@ -705,11 +705,15 @@ STANDUP_LOOKBACK_HOURS_MIGRATION_MESSAGE = (
 )
 
 
+EXTERNAL_PROJECTS_REMOVED_MESSAGE = (
+    "external_projects has been replaced by virtual_projects; "
+    "rename external_projects to virtual_projects in your configuration"
+)
+
+
 def _reject_legacy_fields(data: dict) -> None:
     if "external_projects" in data:
-        if "virtual_projects" not in data:
-            data["virtual_projects"] = data["external_projects"]
-        data.pop("external_projects", None)
+        raise ConfigurationError(EXTERNAL_PROJECTS_REMOVED_MESSAGE)
 
 
 def _reject_standup_lookback_hours(data: dict) -> None:
