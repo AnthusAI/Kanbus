@@ -9,7 +9,7 @@ WORKDIR /src
 COPY rust ./rust
 RUN cargo build --release --manifest-path rust/Cargo.toml --bin kbs
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates git openssh-client python3 python3-venv python3-pip \
