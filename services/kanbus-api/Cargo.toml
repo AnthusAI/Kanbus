@@ -18,7 +18,7 @@ serde_yaml = "0.9"
 chrono = "0.4"
 uuid = { version = "1", features = ["v4"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
-axum = "0.7"
+axum = "0.8"
 lambda_runtime = "0.9"
 base64 = "0.22"
 sha2 = "0.10"
