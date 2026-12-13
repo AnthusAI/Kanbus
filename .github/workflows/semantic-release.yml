@@ -33,7 +33,7 @@ jobs:
   guard-pre-1-0:
     needs: release
     if: ${{ needs.release.outputs.released == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Block accidental 1.x release
         env:
@@ -52,7 +52,7 @@ jobs:
   tag-rust-release:
     needs: [release, guard-pre-1-0]
     if: ${{ needs.release.outputs.released == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -95,7 +95,7 @@ jobs:
   back-merge-main-into-develop:
     needs: [release, guard-pre-1-0]
     if: ${{ needs.release.outputs.released == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Open pull request that merges the release commit back into develop
         env:
