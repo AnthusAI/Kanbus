@@ -2,6 +2,185 @@
 
 <!-- version list -->
 
+## v0.42.0 (2026-12-13)
+
+### Bug Fixes
+
+- Drop unneeded return in kbsc embedded asset fallback
+  ([`cf96b18`](https://github.com/AnthusAI/Kanbus/commit/cf96b1888ad4539c9297c7d35c6344ca072ef52e))
+
+- Kbsc never falls back to missing dist dir when assets are embedded (kbs-c783fb)
+  ([`a4f3998`](https://github.com/AnthusAI/Kanbus/commit/a4f39984a2f1b0c460a9f7eb4db654db32e65bb1))
+
+- Reject external_projects in configuration instead of migrating it
+  ([#588](https://github.com/AnthusAI/Kanbus/pull/588),
+  [`390de18`](https://github.com/AnthusAI/Kanbus/commit/390de18d15a76ca52f9918943f9c9ba2d93d6338))
+
+- **ui**: Keep place on collapse and selection across stacked layout changes
+  ([`acd5b95`](https://github.com/AnthusAI/Kanbus/commit/acd5b95deee35d63900f0c5eeca7f4b02fdecc12))
+
+- **ui**: Let the accent bar shrink so a long id cannot widen the card
+  ([`8a9cc8d`](https://github.com/AnthusAI/Kanbus/commit/8a9cc8d348bbfaa2c79992025d807167fe15f543))
+
+- **ui**: Reset near end reports when the query changes
+  ([`834e60c`](https://github.com/AnthusAI/Kanbus/commit/834e60cd608830a02e42ec6cef1227210442a62c))
+
+- **ui**: Wrap long card titles inside cards in the columns layout
+  ([`8d2e008`](https://github.com/AnthusAI/Kanbus/commit/8d2e008ead81d83ee591d00e65c8b9adfe649022))
+
+### Build System
+
+- Make build fails early on old cargo and missing console bundle (kbs-c783fb)
+  ([`68e624c`](https://github.com/AnthusAI/Kanbus/commit/68e624c57e65a309056146de82f7c37749a46a62))
+
+- **deps-dev**: Bump black from 26.3.1 to 26.10.1 in /python
+  ([#401](https://github.com/AnthusAI/Kanbus/pull/401),
+  [`954b147`](https://github.com/AnthusAI/Kanbus/commit/954b147a863ea5d736e95f80bc10ec134c676d85))
+
+### Chores
+
+- Check methodologies are identical and Rust CLI tree is in the reference
+  ([#587](https://github.com/AnthusAI/Kanbus/pull/587),
+  [`852d99e`](https://github.com/AnthusAI/Kanbus/commit/852d99e3cec3bd2c18e35e5277092abd2829a3dc))
+
+- Close kbs-c783fb
+  ([`5cbb40c`](https://github.com/AnthusAI/Kanbus/commit/5cbb40cda20d3e62ca2f754bd9c13eadbfdffdfa))
+
+- File kbs-c783fb misleading embedded-assets 500
+  ([`7185f1b`](https://github.com/AnthusAI/Kanbus/commit/7185f1b221d583371960ee5dc4d01d6aafe035d1))
+
+- Remove AWS identifiers from tracked files
+  ([`a81b23c`](https://github.com/AnthusAI/Kanbus/commit/a81b23c9068b47eaebf47c9eaf43b681e550cf77))
+
+- Shrink agent docs under 25 KB and make setup agents a no-op
+  ([#587](https://github.com/AnthusAI/Kanbus/pull/587),
+  [`852d99e`](https://github.com/AnthusAI/Kanbus/commit/852d99e3cec3bd2c18e35e5277092abd2829a3dc))
+
+- **board**: Close kbs-12337d66 (PR #587)
+  ([`c08c44c`](https://github.com/AnthusAI/Kanbus/commit/c08c44c23e59859067dc6bb0c0cd6b7191aea835))
+
+- **board**: Close kbs-c8a17dab (PR #589)
+  ([`60e9a93`](https://github.com/AnthusAI/Kanbus/commit/60e9a93c81d7f214732757cf12878bd8b98cc1b0))
+
+- **board**: Close kbs-e7b8ceab (PR #588)
+  ([`0cda98e`](https://github.com/AnthusAI/Kanbus/commit/0cda98e3fb9dce479093ae6a15b988bf62288107))
+
+- **board**: Resolve the six sub-tasks under closed parents (3 closed as delivered, 3 kept)
+  ([`b07810b`](https://github.com/AnthusAI/Kanbus/commit/b07810b11dbfc98e2c6aa2e9b3116eb0cf65059b))
+
+- **ci**: Match the main ruleset file to the live ruleset
+  ([`47250e9`](https://github.com/AnthusAI/Kanbus/commit/47250e97d498f708be08220b1dd3114da88dbfec))
+
+- **console**: Drop unused collectDescendants import
+  ([`82d4e6d`](https://github.com/AnthusAI/Kanbus/commit/82d4e6d79f6e1207e379c724e44d136423895754))
+
+- **deps**: Bump actions/checkout from 4.3.1 to 7.0.1
+  ([#482](https://github.com/AnthusAI/Kanbus/pull/482),
+  [`aa0109b`](https://github.com/AnthusAI/Kanbus/commit/aa0109ba46540dd771187c88a93cf548bda0be8b))
+
+- **deps**: Bump anthus-footer in /apps/kanb.us
+  ([#477](https://github.com/AnthusAI/Kanbus/pull/477),
+  [`c595270`](https://github.com/AnthusAI/Kanbus/commit/c59527044b37e36186113d01d525f493ffdb5ea3))
+
+- **deps**: Bump marked from 17.0.3 to 18.1.1 in /packages/ui
+  ([#476](https://github.com/AnthusAI/Kanbus/pull/476),
+  [`af38f3f`](https://github.com/AnthusAI/Kanbus/commit/af38f3f0746a55a95b7dd535b22380c8a3662ee5))
+
+- **docsite**: Bump Papyrus to 6.10.0 ([#578](https://github.com/AnthusAI/Kanbus/pull/578),
+  [`3e4b526`](https://github.com/AnthusAI/Kanbus/commit/3e4b52686772ad114ea9fd5b629f48c8367407b5))
+
+- **kanbus**: Close near-end, theming and flaky wait fix; start console on phones
+  ([`93c7f51`](https://github.com/AnthusAI/Kanbus/commit/93c7f51b10dfd6496106ba3a6baecc56ca3d86f1))
+
+- **kanbus**: Close stacked layout core and note review findings for theming
+  ([`209e845`](https://github.com/AnthusAI/Kanbus/commit/209e845f457fcf7056cc00b5766f03a6cc42bcb0))
+
+- **kanbus**: Close stacked layout epic after ui-v0.5.1
+  ([`e003295`](https://github.com/AnthusAI/Kanbus/commit/e003295ff8c62fc38198f02bd5c31a1cb7cee53b))
+
+- **kanbus**: File Biblicus 0.40 findings ([#523](https://github.com/AnthusAI/Kanbus/pull/523),
+  [`1c092bd`](https://github.com/AnthusAI/Kanbus/commit/1c092bd0c25ab30124e7b44c82ab75b0bd5a25a8))
+
+- **kanbus**: File stacked board layout epic
+  ([`5229ec6`](https://github.com/AnthusAI/Kanbus/commit/5229ec61486795abe21bc572825bc49aed5006df))
+
+- **kanbus**: Link stacked board layout dependencies
+  ([`c6fc183`](https://github.com/AnthusAI/Kanbus/commit/c6fc183284cd5fb5014ecfd8f84f53f3e585ee04))
+
+- **kanbus**: Record kbsc bind host decision on kbs-e47401
+  ([`0da5e5b`](https://github.com/AnthusAI/Kanbus/commit/0da5e5bff683f4058a366fe5ef938e0f4e85cdb0))
+
+- **kanbus**: Record ruleset decision on kbs-e47401
+  ([`081af22`](https://github.com/AnthusAI/Kanbus/commit/081af22256ec6125cb1556053475a0a8e536c8c2))
+
+- **kanbus**: Set stacked layout breakpoint to 600 so landscape phones keep columns
+  ([`42e048f`](https://github.com/AnthusAI/Kanbus/commit/42e048fcf6b4d53a1713940a5fd6ada790ebdc4c))
+
+- **kanbus**: Start near-end callback
+  ([`f4d4d1a`](https://github.com/AnthusAI/Kanbus/commit/f4d4d1ab7b9c824227955096179aabcec9bf0830))
+
+- **ui**: Release @kanbus/ui 0.5.0 with the stacked board layout (kbs-069530)
+  ([`70d0a91`](https://github.com/AnthusAI/Kanbus/commit/70d0a91937cc2263ee3f41c99eaf524b978d3866))
+
+### Continuous Integration
+
+- Move macOS runners from macos-14 to macos-15 ([#580](https://github.com/AnthusAI/Kanbus/pull/580),
+  [`75bc4e8`](https://github.com/AnthusAI/Kanbus/commit/75bc4e8b5430b8940be568a5cd08c9d8a0bcd305))
+
+- Pin Linux runners to ubuntu-24.04 ([#579](https://github.com/AnthusAI/Kanbus/pull/579),
+  [`1fa6de9`](https://github.com/AnthusAI/Kanbus/commit/1fa6de9384c30c362e9182849915d077ee08821d))
+
+- Pin platform-ci reusable workflows by commit SHA
+  ([`728f314`](https://github.com/AnthusAI/Kanbus/commit/728f314ecb1d42a46f969055c445aaa44608a2a8))
+
+- Pin Playwright workflows to ubuntu-24.04
+  ([`a85f195`](https://github.com/AnthusAI/Kanbus/commit/a85f195267c7e622ad4cbab8b6e7a9244527bbf9))
+
+### Documentation
+
+- Regenerate the CLI reference with the pinned click
+  ([#589](https://github.com/AnthusAI/Kanbus/pull/589),
+  [`2513050`](https://github.com/AnthusAI/Kanbus/commit/2513050433b6a3e7773a6053c750048aaed62caa))
+
+### Features
+
+- Create --project and new_issue_project routing for virtual projects
+  ([#589](https://github.com/AnthusAI/Kanbus/pull/589),
+  [`2513050`](https://github.com/AnthusAI/Kanbus/commit/2513050433b6a3e7773a6053c750048aaed62caa))
+
+- **console**: Fit toolbar and issue detail to phone widths
+  ([`e162d82`](https://github.com/AnthusAI/Kanbus/commit/e162d8288c8265b279cc2cc1068dd70e64c0ce2c))
+
+- **console**: Listen on all interfaces by default and reject invalid CONSOLE_HOST
+  ([`9817907`](https://github.com/AnthusAI/Kanbus/commit/98179075ce443ca3cb46f75057b2265f5a2d7ee5))
+
+- **ui**: Add onColumnNearEnd for hosts that page issues by column
+  ([`a62fe09`](https://github.com/AnthusAI/Kanbus/commit/a62fe09456290254321789b4c7cf288925c81039))
+
+- **ui**: Stacked board layout below a viewport width
+  ([`c152f08`](https://github.com/AnthusAI/Kanbus/commit/c152f08f0ab8308a53c75b14e9d115b993903b28))
+
+- **ui**: Style the stacked board across themes with 44px section headers and side gutters
+  ([`2df0c57`](https://github.com/AnthusAI/Kanbus/commit/2df0c57e09851865e0e54da7cc2d827d99e088aa))
+
+### Testing
+
+- **console**: Check the collapsed header width per board layout
+  ([`fa79179`](https://github.com/AnthusAI/Kanbus/commit/fa79179033b01dcc9602188464b8187c5c98e692))
+
+- **console**: Keep probing when a nearby port answers with non-HTTP (kbs-881aeb)
+  ([`37dabe6`](https://github.com/AnthusAI/Kanbus/commit/37dabe6a79ea376fedf7df0e12bac122dab80819))
+
+- **console**: Only count elements that can scroll in the toolbar check
+  ([`1cda64c`](https://github.com/AnthusAI/Kanbus/commit/1cda64c44011a99a4846628d584816e64b8fb6f7))
+
+- **console**: Run the horizontal scroll scenario at a width that keeps columns
+  ([`825f8d5`](https://github.com/AnthusAI/Kanbus/commit/825f8d584786918c48a0091997eb1c81845397b6))
+
+- **ui**: Drop the one-time columns baseline
+  ([`896ccd6`](https://github.com/AnthusAI/Kanbus/commit/896ccd6660990e65e374f68ab3a63ffe911bb8bd))
+
+
 ## v0.41.0 (2026-10-26)
 
 ### Bug Fixes
