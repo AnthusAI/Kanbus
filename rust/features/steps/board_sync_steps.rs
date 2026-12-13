@@ -162,8 +162,7 @@ fn given_file_contains(world: &mut KanbusWorld, relative_path: String, text: Str
     fs::write(directory.join(relative_path), format!("{text}\n")).expect("write file");
 }
 
-#[given("the remote refuses direct pushes as a protected branch")]
-fn given_remote_protects_branch(world: &mut KanbusWorld) {
+fn install_remote_push_hook(world: &KanbusWorld, message: &str) {
     use std::os::unix::fs::PermissionsExt;
     let hook_path = world
         .temp_dir
@@ -175,8 +174,18 @@ fn given_remote_protects_branch(world: &mut KanbusWorld) {
         .join("pre-receive");
     fs::write(
         &hook_path,
-        "#!/bin/sh\necho 'GH006: Protected branch update failed' >&2\nexit 1\n",
+        format!("#!/bin/sh\necho '{message}' >&2\nexit 1\n"),
     )
     .expect("write hook");
     fs::set_permissions(&hook_path, fs::Permissions::from_mode(0o755)).expect("chmod hook");
+}
+
+#[given("the remote refuses direct pushes as a protected branch")]
+fn given_remote_protects_branch(world: &mut KanbusWorld) {
+    install_remote_push_hook(world, "GH006: Protected branch update failed");
+}
+
+#[given("the remote rejects every push as out of date")]
+fn given_remote_rejects_pushes_as_stale(world: &mut KanbusWorld) {
+    install_remote_push_hook(world, "remote rejected: fetch first");
 }

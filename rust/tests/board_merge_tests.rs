@@ -234,3 +234,65 @@ fn integrity_warnings_name_missing_parents_targets_and_cycles() {
         warnings.contains(&"kbs-d depends on an issue that does not exist: kbs-none".to_string())
     );
 }
+
+#[test]
+fn events_of_other_types_never_decide_a_conflict() {
+    let events = vec![
+        json!({"event_id": "e1", "event_type": "comment_added", "occurred_at": "2026-12-02T10:00:00.000Z", "payload": {}}),
+        json!({"event_id": "e2", "event_type": "state_transition", "occurred_at": "2026-12-02T10:00:00.000Z", "payload": {"to_status": "x"}}),
+    ];
+    let ours = build_record(json!({"title": "Ours", "updated_at": "2026-12-03T10:00:00Z"}));
+    let theirs = build_record(json!({"title": "Theirs", "updated_at": "2026-12-02T10:00:00Z"}));
+    let result = merge_issue_records(Some(&build_record(json!({}))), &ours, &theirs, &events);
+    assert_eq!(result.merged_record["title"], "Ours");
+}
+
+#[test]
+fn only_one_side_having_a_matching_event_makes_that_side_win() {
+    let ours = build_record(json!({"title": "Ours"}));
+    let theirs = build_record(json!({"title": "Theirs"}));
+    for (winner, loser) in [("Theirs", "Ours"), ("Ours", "Theirs")] {
+        let events = vec![
+            json!({"event_id": 7, "occurred_at": "2026-12-02T10:00:00.000Z", "event_type": "field_updated", "payload": {"changes": {"title": {"to": winner}}}}),
+            json!({"occurred_at": "2026-12-02T10:00:00.000Z", "event_type": "comment_added", "payload": {"changes": {"title": {"to": loser}}}}),
+        ];
+        let result = merge_issue_records(Some(&build_record(json!({}))), &ours, &theirs, &events);
+        assert_eq!(result.merged_record["title"], winner);
+    }
+}
+
+#[test]
+fn a_field_removed_on_one_side_and_changed_on_the_other_keeps_the_change() {
+    let base = build_record(json!({"extra": "base"}));
+    let ours = build_record(json!({"extra": "ours"}));
+    let theirs = build_record(json!({}));
+    let forward = merge_issue_records(Some(&base), &ours, &theirs, &[]);
+    let reverse = merge_issue_records(Some(&base), &theirs, &ours, &[]);
+    assert_eq!(forward.merged_record["extra"], "ours");
+    assert_eq!(reverse.merged_record["extra"], "ours");
+    assert_eq!(forward.conflicting_field_names, vec!["extra".to_string()]);
+}
+
+#[test]
+fn a_comment_edited_on_one_side_survives_an_addition_on_the_other() {
+    let base = build_record(json!({"comments": [comment("c1", "base")]}));
+    let ours = build_record(json!({"comments": [comment("c1", "base"), comment("c2", "added")]}));
+    let theirs = build_record(json!({"comments": [comment("c1", "edited")]}));
+    let forward = merge_issue_records(Some(&base), &ours, &theirs, &[]);
+    let reverse = merge_issue_records(Some(&base), &theirs, &ours, &[]);
+    assert_eq!(forward.merged_record, reverse.merged_record);
+    assert_eq!(forward.merged_record["comments"][0]["text"], "edited");
+    assert_eq!(forward.merged_record["comments"][1]["text"], "added");
+}
+
+#[test]
+fn custom_object_missing_on_one_side_and_non_object_custom_are_tolerated() {
+    let base = build_record(json!({"custom": {"a": 1}}));
+    let mut ours = build_record(json!({"custom": {"a": 2}}));
+    let theirs = build_record(json!({"custom": "not an object"}));
+    let result = merge_issue_records(Some(&base), &ours, &theirs, &[]);
+    assert!(result.merged_record.contains_key("custom"));
+    ours.remove("closed_at");
+    let without_closed = merge_issue_records(Some(&base), &ours, &theirs, &[]);
+    assert!(without_closed.merged_record.contains_key("custom"));
+}

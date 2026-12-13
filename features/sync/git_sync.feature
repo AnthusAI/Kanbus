@@ -172,3 +172,11 @@ Feature: Share a board between clones with kbs sync
     And stdout should contain "Configured the Kanbus merge driver"
     When I run "kanbus resolve --configure-driver"
     Then the command should succeed
+
+  Scenario: Sync gives up when the remote keeps rejecting pushes as out of date
+    Given the remote rejects every push as out of date
+    And I switch to clone "alpha"
+    And I run "kanbus comment kanbus-aaa \"Note from alpha\" --no-agent-provenance"
+    When I run "kanbus sync"
+    Then the command should fail with exit code 1
+    And stderr should contain "The remote kept changing during sync"

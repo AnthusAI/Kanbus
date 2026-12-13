@@ -192,3 +192,70 @@ def test_integrity_warnings_name_missing_parents_targets_and_cycles(
     assert "kbs-b is part of a blocked-by cycle" in warnings
     assert "kbs-d depends on an issue that does not exist: kbs-none" in warnings
     assert _blocked_by_cycle_warnings([]) == []
+
+
+def test_events_of_other_types_never_decide_a_conflict() -> None:
+    events = [
+        {
+            "event_id": "e1",
+            "event_type": "comment_added",
+            "occurred_at": "2026-12-02T10:00:00.000Z",
+            "payload": {},
+        },
+        {
+            "event_id": "e2",
+            "event_type": "state_transition",
+            "occurred_at": "2026-12-02T10:00:00.000Z",
+            "payload": {"to_status": "x"},
+        },
+    ]
+    ours = build_record(title="Ours", updated_at="2026-12-03T10:00:00Z")
+    theirs = build_record(title="Theirs", updated_at="2026-12-02T10:00:00Z")
+    result = merge_issue_records(build_record(), ours, theirs, events)
+    assert result.merged_record["title"] == "Ours"
+
+
+def test_only_one_side_having_a_matching_event_makes_that_side_win() -> None:
+    events = [
+        {
+            "event_id": "e1",
+            "event_type": "field_updated",
+            "occurred_at": "2026-12-02T10:00:00.000Z",
+            "payload": {"changes": {"title": {"to": "Theirs"}}},
+        }
+    ]
+    ours = build_record(title="Ours")
+    theirs = build_record(title="Theirs")
+    assert (
+        merge_issue_records(build_record(), ours, theirs, events).merged_record["title"]
+        == "Theirs"
+    )
+    events[0]["payload"]["changes"]["title"]["to"] = "Ours"
+    assert (
+        merge_issue_records(build_record(), ours, theirs, events).merged_record["title"]
+        == "Ours"
+    )
+
+
+def test_a_field_removed_on_one_side_and_changed_on_the_other_keeps_the_change() -> (
+    None
+):
+    base = build_record(extra="base")
+    ours = build_record(extra="ours")
+    theirs = build_record()
+    result = merge_issue_records(base, ours, theirs, [])
+    assert result.merged_record["extra"] == "ours"
+    swapped = merge_issue_records(base, theirs, ours, [])
+    assert swapped.merged_record["extra"] == "ours"
+    assert result.conflicting_field_names == ["extra"]
+
+
+def test_a_comment_edited_on_one_side_survives_an_addition_on_the_other() -> None:
+    base = build_record(comments=[comment("c1", "base")])
+    ours = build_record(comments=[comment("c1", "base"), comment("c2", "added")])
+    theirs = build_record(comments=[comment("c1", "edited")])
+    result = merge_issue_records(base, ours, theirs, [])
+    texts = {entry["id"]: entry["text"] for entry in result.merged_record["comments"]}
+    assert texts == {"c1": "edited", "c2": "added"}
+    swapped = merge_issue_records(base, theirs, ours, [])
+    assert swapped.merged_record == result.merged_record

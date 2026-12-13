@@ -135,11 +135,20 @@ def given_file_contains(context: object, relative_path: str, text: str) -> None:
     )
 
 
-@given("the remote refuses direct pushes as a protected branch")
-def given_remote_protects_branch(context: object) -> None:
+def _install_remote_push_hook(context: object, message: str) -> None:
     hook_path = Path(context.temp_dir) / "remote.git" / "hooks" / "pre-receive"
     hook_path.write_text(
-        "#!/bin/sh\necho 'GH006: Protected branch update failed' >&2\nexit 1\n",
+        f"#!/bin/sh\necho '{message}' >&2\nexit 1\n",
         encoding="utf-8",
     )
     hook_path.chmod(0o755)
+
+
+@given("the remote refuses direct pushes as a protected branch")
+def given_remote_protects_branch(context: object) -> None:
+    _install_remote_push_hook(context, "GH006: Protected branch update failed")
+
+
+@given("the remote rejects every push as out of date")
+def given_remote_rejects_pushes_as_stale(context: object) -> None:
+    _install_remote_push_hook(context, "remote rejected: fetch first")
