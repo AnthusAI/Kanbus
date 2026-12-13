@@ -810,7 +810,6 @@ def test_reconcile_overlay_covers_remove_update_and_dry_run_paths(
     (base_issues / "invalid-base.json").write_text("{", encoding="utf-8")
 
     real_load = overlay_module.load_overlay_issue
-    # Force one path through the overlay_issue is None branch.
     monkeypatch.setattr(
         overlay_module,
         "load_overlay_issue",

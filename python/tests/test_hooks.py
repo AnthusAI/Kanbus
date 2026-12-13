@@ -19,6 +19,11 @@ from kanbus.models import HookDefinition, HooksConfiguration
 from test_helpers import build_issue
 
 
+@pytest.fixture(autouse=True)
+def trust_hooks_in_every_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KANBUS_TRUST_HOOKS", "1")
+
+
 def _hook(
     hook_id: str,
     command: list[str],
@@ -234,23 +239,23 @@ def test_external_command_hook_handler_success_failure_timeout_and_oserror(
     assert "nope" in os_error.message
 
 
-def test_resolve_hook_configuration_success_and_fallback(tmp_path: Path) -> None:
-    fallback, fallback_root = hooks._resolve_hook_configuration(tmp_path)
+def testresolve_hook_configuration_success_and_fallback(tmp_path: Path) -> None:
+    fallback, fallback_root = hooks.resolve_hook_configuration(tmp_path)
     assert isinstance(fallback, HooksConfiguration)
     assert fallback_root == tmp_path
 
     (tmp_path / ".kanbus.yml").write_text("project_key: kanbus\n", encoding="utf-8")
-    resolved, root = hooks._resolve_hook_configuration(tmp_path)
+    resolved, root = hooks.resolve_hook_configuration(tmp_path)
     assert isinstance(resolved, HooksConfiguration)
     assert root == tmp_path
 
 
-def test_resolve_hook_configuration_propagates_configuration_errors(
+def testresolve_hook_configuration_propagates_configuration_errors(
     tmp_path: Path,
 ) -> None:
     (tmp_path / ".kanbus.yml").write_text("project_key: [unclosed\n", encoding="utf-8")
     with pytest.raises(ConfigurationError, match="not valid YAML"):
-        hooks._resolve_hook_configuration(tmp_path)
+        hooks.resolve_hook_configuration(tmp_path)
     with pytest.raises(ConfigurationError, match="not valid YAML"):
         hooks.list_hooks(tmp_path)
     with pytest.raises(ConfigurationError, match="not valid YAML"):
@@ -313,7 +318,7 @@ def test_list_hooks_includes_external_and_builtin_rows(
         default_timeout_ms=55,
     )
     monkeypatch.setattr(
-        hooks, "_resolve_hook_configuration", lambda _root: (cfg, Path("/repo"))
+        hooks, "resolve_hook_configuration", lambda _root: (cfg, Path("/repo"))
     )
 
     rows = hooks.list_hooks(Path("/repo"))
@@ -355,7 +360,7 @@ def test_validate_hooks_reports_all_validation_problems(
     )
 
     monkeypatch.setattr(
-        hooks, "_resolve_hook_configuration", lambda _root: (cfg, tmp_path)
+        hooks, "resolve_hook_configuration", lambda _root: (cfg, tmp_path)
     )
     monkeypatch.setattr(
         hooks.shutil,
@@ -377,7 +382,6 @@ def test_validate_hooks_reports_all_validation_problems(
 def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Globally disabled
     monkeypatch.setattr(hooks, "hooks_globally_disabled", lambda _no_hooks: True)
     hooks.run_lifecycle_hooks(
         root=tmp_path,
@@ -389,7 +393,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
 
     monkeypatch.setattr(hooks, "hooks_globally_disabled", lambda _no_hooks: False)
 
-    # Config disabled
     monkeypatch.setattr(
         hooks,
         "_hook_configuration_from_context",
@@ -403,7 +406,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
         beads_mode=False,
     )
 
-    # Beads mode blocked
     monkeypatch.setattr(
         hooks,
         "_hook_configuration_from_context",
@@ -417,7 +419,6 @@ def test_run_lifecycle_hooks_short_circuits_and_blocking_failure(
         beads_mode=True,
     )
 
-    # Blocking failure on before/mutating event raises.
     cfg = _hooks_config(before={HookEvent.ISSUE_CREATE.value: [_hook("b1", ["echo"])]})
     monkeypatch.setattr(
         hooks,
@@ -540,7 +541,6 @@ def test_run_policy_guidance_provider_all_paths(
 ) -> None:
     issue = build_issue("kanbus-1")
 
-    # No-op cases.
     hooks._run_policy_guidance_provider(
         project_root=Path("/repo"),
         context=None,
@@ -625,7 +625,6 @@ def test_parse_and_path_and_now_helpers() -> None:
 def test_validate_hooks_path_executable_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cover branch where executable is a path and exists.
     script = tmp_path / "bin" / "hook.sh"
     script.parent.mkdir(parents=True)
     script.write_text("echo ok", encoding="utf-8")

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "2413a8ab-33ae-4ea1-8b30-b5d903648482",
+  "issue_id": "kbs-7415e73f-fb0c-4fcc-a0ef-961b29372364",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:57.322Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Website: fix privacy disclosures, redirects, repository docs and leftover configuration",
+    "description": "Repository: AnthusAI/Kanbus-web.\n\nPrivacy and consent:\n- `content/privacy.md:12` says nothing is stored before consent, but the analytics script still loads and sends cookieless pings, and Google Fonts load from Google on every page (`web/projection.json:21`); neither is disclosed. Self-host the fonts or disclose them, and describe the consent-mode pings accurately.\n- The banner asks consent \"for advertising\" (`web/projection.json:36`) though the site has no ad tags.\n- No named controller contact, legal basis or effective date on the privacy page. `privacy.md:8` autolinks to `http://kanb.us`.\n- Analytics fire on previews and staging; add an environment gate.\n\nRedirects and hosting:\n- `infra/hosting/site-edge.yml:91-124` omits `/architecture/` and `/demo/`; the trailing-slash forms return 404.\n- `scripts/publish_s3.py` never deletes, so removed or renamed pages stay live indefinitely. Add a prune step that removes objects absent from the build, behind an explicit flag.\n- Feature videos load from a CloudFront distribution defined in the Kanbus repository's `infra/amplify/amplify/backend.ts`. Move that definition into this repository before the old site is removed from Kanbus.\n\nRepository documentation and leftovers:\n- `AGENTS.md:12` says \"No CI publishes kanb.us yet\" while `infra/README.md:19` describes the CodePipeline that publishes on push to main. `README.md:5` says nothing is built at deploy time and its layout table omits `infra/hosting/`, `infra/pipeline/`, `scripts/publish_s3.py`, `buildspec.publish.yml`, `requirements-publication.txt`. `README.md:46` and `:56` disagree on whether kanb.us is already served from this stack. Write one \"current state\" section.\n- Papyrus is pinned at 5.1.0 in `package.json:11`, `infra/package.json`, `infra/site.json:8` and at 5.27.0 in `requirements-publication.txt`.\n- `infra/pipeline/` (CDK app `kanbus-web-infra`) appears never deployed, its test runs nowhere, and it and `infra/hosting/site-pipeline.yml:18-20` both create a connection named `kanbus-web-github`. Delete one.\n- `infra/site.json:31` and `papyrus.config.ts:10-11` reference a `staging` branch and domain that do not exist; `publication/brand.ts:51-58` references missing `corpora/*.yml` files; `postcss.config.mjs` needs `@tailwindcss/postcss`, which is not a dependency.\n- Remove process-revealing wording: `README.md:52` (\"as far as we know\"), `infra/hosting/site-pipeline.yml:6`.\n- `web/hooks.py:189` and `:213` both add `data-cta-location=\"card\"`.\n\nMarketing and accessibility gaps to schedule with the owner: News is in the navigation but empty; no real console screenshots; comparison only with Beads; no links to Issues, CONTRIBUTING, SECURITY or crates.io; \"$20 a month\" has no unit; no skip link; tabs lack arrow-key handling and `aria-controls` (`web/assets/site.js:17-38`); videos have no captions.\n\nDone when: the privacy page matches actual network behavior, both redirects resolve, the README and AGENTS.md agree on the deployment state, and only one pipeline definition remains.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "website"
+    ]
+  }
+}

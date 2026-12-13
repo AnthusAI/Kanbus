@@ -61,7 +61,7 @@ def is_daemon_config_schema_error(message: str) -> bool:
     :return: True when the message is a config schema rejection.
     :rtype: bool
     """
-    return message == DAEMON_CONFIG_SCHEMA_ERROR_MESSAGE
+    return message.startswith(DAEMON_CONFIG_SCHEMA_ERROR_MESSAGE)
 
 
 def is_daemon_transport_error(message: str) -> bool:

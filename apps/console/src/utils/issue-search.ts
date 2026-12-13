@@ -30,7 +30,6 @@ export function matchesSearchQuery(issue: Issue, query: string): boolean {
     return true;
   }
 
-  // Search standard string fields
   if (
     fieldContains(issue.id, normalizedQuery) ||
     fieldContains(issue.title, normalizedQuery) ||
@@ -43,7 +42,6 @@ export function matchesSearchQuery(issue: Issue, query: string): boolean {
     return true;
   }
 
-  // Search in labels array
   if (issue.labels) {
     for (const label of issue.labels) {
       if (fieldContains(label, normalizedQuery)) {
@@ -52,7 +50,6 @@ export function matchesSearchQuery(issue: Issue, query: string): boolean {
     }
   }
 
-  // Search in comments
   if (issue.comments) {
     for (const comment of issue.comments) {
       if (
@@ -64,7 +61,6 @@ export function matchesSearchQuery(issue: Issue, query: string): boolean {
     }
   }
 
-  // Search in custom fields
   if (issue.custom) {
     for (const value of Object.values(issue.custom)) {
       if (typeof value === "string" && fieldContains(value, normalizedQuery)) {

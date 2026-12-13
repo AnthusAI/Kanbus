@@ -3,11 +3,11 @@
   "title": "Choose one storage backend while preserving Kanbus behavior",
   "description": "As a Kanbus operator, I want to select filesystem/EFS or cloud storage so deployment choice does not change issue behavior.\n\nFeature: Interchangeable Kanbus persistence\n  Scenario Outline: Persist through the selected backend\n    Given a project explicitly configured for <backend>\n    When an authorized user creates, updates and reloads a typed issue\n    Then its full identity, raw fields and configured workflow are preserved\n    And only the selected backend is authoritative\n    Examples:\n      | backend |\n      | local filesystem |\n      | EFS filesystem |\n      | S3 canonical content with DynamoDB catalog |\n  Scenario: Keep Git a supported choice\n    Given a filesystem project managed with Git\n    When an operator commits and reviews its issue changes\n    Then its existing local issue-file workflow remains available\n    And no implicit cloud dual-write occurs",
   "type": "story",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-151d2330-d5f1-4ded-85c5-2e851f46e38e",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
   "comments": [
@@ -52,13 +52,34 @@
       "id": "0540a162-0664-4f9b-8182-d14532a9f0af",
       "author": "Claude",
       "text": "Handoff status 2026-10-19: Unchanged since parking on 2026-10-17. Foundation merged (Kanbus #399, Virtuus #33). The only remaining acceptance is a fresh EFS deployment trial. It needs AWS, so it must run on Ryan's M1 through Remote Control (cloud threads never get AWS credentials), after Ryan signs in with the AWS CLI; the admin profile is Endymion. Known state of the three modes: local files solid; files in the cloud (EFS) loses console edits because EFS is not pushed back to git; S3/DynamoDB is reachable only through kanbus-api. Next step: run the EFS trial, record evidence here, then close the story.",
-      "created_at": "2026-10-19T16:42:31.569399000Z",
+      "created_at": "2026-10-19T16:42:31.569399Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "a70213e6-55d3-4555-884c-0489858ef156",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-151d23 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:37.196327493Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "9eace9c8-b805-4879-a94f-26da24a29149",
+      "author": "unknown",
+      "text": "2026-12-12: the only remaining acceptance here was a fresh EFS deployment trial, but the hosted EFS console has since been removed from the product (stacks deleted, console_lambda removed under kbs-bca62e), so that trial no longer applies. Local filesystem and S3 with DynamoDB behavior is carried by the Team boards epic kbs-86a353d0. Proposed: close this story, or rewrite it without the EFS example row. Waiting on Ryan before changing its status.",
+      "created_at": "2026-12-12T13:36:27.981915706Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "2c611118-25be-4679-b425-19c523c6782b",
+      "author": "unknown",
+      "text": "2026-12-12: closed with Ryan's approval. The remaining acceptance (EFS deployment trial) no longer applies because the hosted EFS console was removed. Local filesystem and S3 with DynamoDB behavior continues in the Team boards epic kbs-86a353d0.",
+      "created_at": "2026-12-12T13:54:56.782739205Z",
       "comment_type": "default"
     }
   ],
   "created_at": "2026-10-14T00:23:16.066399Z",
-  "updated_at": "2026-10-19T16:42:31.569399000Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T13:54:57.087775889Z",
+  "closed_at": "2026-12-12T13:54:56.967797530Z",
   "agent": {
     "platform": "codex",
     "model": "GPT-6",

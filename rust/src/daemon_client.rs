@@ -218,7 +218,7 @@ pub const DAEMON_CONFIG_SCHEMA_ERROR_MESSAGE: &str = "unknown configuration fiel
 /// # Returns
 /// `true` when the message is a config schema rejection.
 pub fn is_daemon_config_schema_error(message: &str) -> bool {
-    message == DAEMON_CONFIG_SCHEMA_ERROR_MESSAGE
+    message.starts_with(DAEMON_CONFIG_SCHEMA_ERROR_MESSAGE)
 }
 
 /// Restart the daemon after a stale process rejects the current config schema.

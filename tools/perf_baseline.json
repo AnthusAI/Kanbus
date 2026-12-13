@@ -7,13 +7,19 @@
         "ready": 30.0,
         "dep tree": 30.0,
         "dep add": 30.0,
-        "move (update --type)": 30.0
+        "move (update --type)": 30.0,
+        "list": 6.0,
+        "show": 6.0,
+        "create": 6.0
       },
       "rust": {
         "ready": 10.0,
         "dep tree": 10.0,
         "dep add": 10.0,
-        "move (update --type)": 10.0
+        "move (update --type)": 10.0,
+        "list": 2.0,
+        "show": 2.0,
+        "create": 2.0
       }
     }
   },

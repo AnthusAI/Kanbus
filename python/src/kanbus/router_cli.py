@@ -9,6 +9,7 @@ from typing import NoReturn
 
 import click
 
+from kanbus.cli_help import KanbusGroup
 from kanbus.config_loader import ConfigurationError, load_project_configuration
 from kanbus.issue_router import (
     IssueRouterError,
@@ -27,7 +28,7 @@ from kanbus.router_state import (
 from kanbus.project import ProjectMarkerError, get_configuration_path
 
 
-@click.group("router")
+@click.group("router", cls=KanbusGroup)
 def router_group() -> None:
     """Plan, run, and control the deterministic Issue Router."""
 
@@ -123,8 +124,8 @@ def router_resume_command() -> None:
 
 
 @router_group.command("hold")
-@click.option("--class", "agent_class")
-@click.option("--provider-profile")
+@click.option("--class", "agent_class", help="Agent class the hold applies to.")
+@click.option("--provider-profile", help="Provider profile the hold applies to.")
 def router_hold_command(agent_class: str | None, provider_profile: str | None) -> None:
     """Hold new starts for exactly one configured route."""
     context = _load_context()
@@ -138,8 +139,8 @@ def router_hold_command(agent_class: str | None, provider_profile: str | None) -
 
 
 @router_group.command("unhold")
-@click.option("--class", "agent_class")
-@click.option("--provider-profile")
+@click.option("--class", "agent_class", help="Agent class whose hold is released.")
+@click.option("--provider-profile", help="Provider profile whose hold is released.")
 def router_unhold_command(
     agent_class: str | None, provider_profile: str | None
 ) -> None:

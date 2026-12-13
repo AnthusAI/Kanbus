@@ -678,7 +678,6 @@ pub fn remove_beads_dependency(
                     && entry.get("type").and_then(Value::as_str) == Some(dependency_type))
             });
             let updated_at = Utc::now().to_rfc3339();
-            // capture empty flag before releasing mutable borrow of list
             let list_empty = list.is_empty();
             if let Some(object) = record.as_object_mut() {
                 object.insert("updated_at".to_string(), json!(updated_at));
@@ -829,7 +828,6 @@ pub fn update_beads_issue(
             .insert("assignee".to_string(), json!(new_assignee));
         updated = true;
     }
-    // Labels
     if set_labels.is_some() || !add_labels.is_empty() || !remove_labels.is_empty() {
         let labels_value = record.get_mut("labels");
         let mut labels: Vec<String> = labels_value

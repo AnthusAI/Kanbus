@@ -65,6 +65,7 @@ def run_command(
         stderr=result.stderr or "",
     )
 
+
 def _format_command(result: CommandResult) -> str:
     return " ".join(result.command)
 
@@ -142,9 +143,7 @@ def parse_json_payload(text: str, label: str) -> object:
         ) from error
 
 
-def parse_json_payload_from_streams(
-    stdout: str, stderr: str, label: str
-) -> object:
+def parse_json_payload_from_streams(stdout: str, stderr: str, label: str) -> object:
     """Parse JSON payload from stdout or stderr.
 
     :param stdout: Standard output.
@@ -303,9 +302,7 @@ def suppress_beads_test_helpers(beads_repo: Path) -> None:
         helper.rename(helper.with_suffix(".go.disabled"))
 
 
-def run_beads_list(
-    bd_binary: Path, repo_root: Path, env: dict[str, str]
-) -> list[dict]:
+def run_beads_list(bd_binary: Path, repo_root: Path, env: dict[str, str]) -> list[dict]:
     """Run bd list --json and parse results.
 
     :param bd_binary: Path to the bd binary.
@@ -651,9 +648,7 @@ def main(argv: list[str]) -> int:
             )
             ensure_success(rust_update, "kanbus rust update")
             list_after_update = run_beads_list(bd_binary, beads_repo, env)
-            beads_child_updated = find_issue_in_list(
-                list_after_update, python_child_id
-            )
+            beads_child_updated = find_issue_in_list(list_after_update, python_child_id)
             if beads_child_updated is None:
                 raise RuntimeError("Beads CLI failed to list updated issue")
             if beads_child_updated.get("status") != "closed":

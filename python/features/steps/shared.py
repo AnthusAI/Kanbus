@@ -90,9 +90,7 @@ def run_cli_args(context: object, args: list[str]) -> None:
     overrides = getattr(context, "environment_overrides", None)
     if overrides:
         environment.update(overrides)
-    environment.setdefault("KANBUS_ROOT", working_directory)
-    # Ensure CLI uses the scenario sandbox repo, not the real repo root.
-    environment.setdefault("KANBUS_ROOT", working_directory)
+    environment.setdefault("KANBUS_ROOT", str(working_directory))
     try:
         os.chdir(working_directory)
     except (FileNotFoundError, PermissionError) as error:

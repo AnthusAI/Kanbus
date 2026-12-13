@@ -65,7 +65,6 @@ export class KanbusBoardPanel {
           <h3>Kanbus: failed to load board</h3><pre>${message}</pre>
         </body></html>`;
       } catch {
-        // Panel already disposed
       }
     }
   }
@@ -75,7 +74,6 @@ export class KanbusBoardPanel {
     const indexPath = path.join(assetsDir.fsPath, "index.html");
     let html = fs.readFileSync(indexPath, "utf8");
 
-    // Nonce for the injected script
     const nonce = getNonce();
     const serverBase = `http://127.0.0.1:${this.serverPort}`;
 
@@ -83,7 +81,6 @@ export class KanbusBoardPanel {
     // Replace with a single space so adjacent attributes don't get concatenated
     html = html.replace(/\s+crossorigin(="[^"]*")?/gi, " ");
 
-    // Rewrite /assets/... paths to vscode-webview-resource: URIs
     html = html.replace(
       /(src|href)="\/assets\/([^"]+)"/g,
       (_match, attr, file) => {
@@ -112,7 +109,6 @@ export class KanbusBoardPanel {
       html = html.replace("<head>", `<head>\n  ${cspTag}`);
     }
 
-    // Inject patch script (theme + API redirect) before </head>
     const patchScript = this.buildPatchScript(nonce, serverBase);
     html = html.replace("</head>", `${patchScript}\n</head>`);
 
@@ -131,7 +127,6 @@ export class KanbusBoardPanel {
     if (kind) {
       return kind === "vscode-dark" || kind === "vscode-high-contrast";
     }
-    // Fallback: check body classes once body exists
     return document.body
       ? document.body.classList.contains("vscode-dark") ||
         document.body.classList.contains("vscode-high-contrast")
@@ -164,7 +159,6 @@ export class KanbusBoardPanel {
     observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   });
 
-  // ── API: redirect relative /api/* calls to kbsc server ───────────────────
   var serverBase = ${JSON.stringify(serverBase)};
 
   var _fetch = window.fetch.bind(window);

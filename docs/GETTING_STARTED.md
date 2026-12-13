@@ -11,6 +11,7 @@ Kanbus keeps issues, events, and wiki pages as ordinary files next to your code.
 | How changes travel | Instantly, on disk | `git push` and `git pull`, plus optional live updates over MQTT | Every write goes straight to S3; there is nothing to sync |
 | Tools you use | `kbs` or `kanbus`, and the `kbsc` console | The same tools, in every clone | The Kanbus API service and the shared board UI (`@kanbus/ui`) |
 | What you need | Git, and one Kanbus CLI | A shared git remote; an MQTT broker for live updates | An AWS account and an application backend (Amplify Gen 2) to deploy into |
+| Status | Stable | Early; live updates over MQTT are optional | Preview |
 | Best for | Solo projects, trying Kanbus out, personal boards | Teams and multi-agent work on code repositories | Boards embedded in a product, used by people who never touch git |
 
 All three use the same issue format, configuration file (`.kanbus.yml`), workflows, and validation rules. A board can move between them: a local board becomes a cloud-files board as soon as you push it, and an existing folder can be imported into S3.
@@ -47,6 +48,8 @@ tar -xzf kbsc.tar.gz
 sudo mv kbs kbsc /usr/local/bin/
 kbs --version
 ```
+
+Prebuilt binaries are published for Linux, macOS (Apple Silicon and Intel) and Windows; the full Rust test suite runs on Linux only. Other platforms can use the Python CLI or `cargo install`.
 
 ### Package managers
 
@@ -94,3 +97,7 @@ The key goes in `~/.kanbus.env` (mode `600`). Setting `OPENAI_API_KEY` in your s
 - [Wiki guide](WIKI_GUIDE.md)
 - [Migrating from Beads](MIGRATION.md)
 - [Troubleshooting](TROUBLESHOOTING.md)
+
+## Uninstall
+
+Remove the binaries (`rm /usr/local/bin/kbs /usr/local/bin/kbsc`), or run `pip uninstall kanbus` or `cargo uninstall kanbus`. Kanbus keeps nothing outside your repositories except `~/.kanbus.env` (your LLM key) and `~/.kanbus/` (hook approvals and run files). Delete those to remove it entirely. Each repository keeps its `project/` directory and `.kanbus.yml`, which are plain files you can delete.

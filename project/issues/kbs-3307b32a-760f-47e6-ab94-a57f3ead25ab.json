@@ -7,14 +7,32 @@
   "priority": 2,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-29c41525-9a9d-49b4-a077-5b7fc62c939d",
+  "parent": "kbs-267634df-710b-4f10-9b93-5f13b20df1b7",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "7bdb7f47-c216-4213-bf60-f64782264b64",
+      "author": "home",
+      "text": "Item 4 (narrow panel-width layout) is resolved by layout='stacked' from epic kbs-c2a93c: a host with a side panel forces it explicitly. The other items here are unchanged.",
+      "created_at": "2026-11-03T15:51:01.899873Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "268f0767-5de2-4b34-87a6-0507dd520117",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-29c415 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:38.729338938Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-20T01:19:21.052494Z",
-  "updated_at": "2026-10-20T01:19:21.131467Z",
+  "updated_at": "2026-12-11T08:29:38.729942748Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

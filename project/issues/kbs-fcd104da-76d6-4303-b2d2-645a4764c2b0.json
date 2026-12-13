@@ -7,24 +7,31 @@
   "priority": 1,
   "assignee": null,
   "creator": null,
-  "parent": "kbs-b1c5c2c9-9b1f-4801-97f4-8b7afdb3cfdc",
+  "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
   "labels": [],
   "dependencies": [],
   "comments": [
     {
       "id": "0209ec57-23c1-4b18-b0d2-f664943fd316",
       "author": "home",
-      "text": "Access progress: Google OAuth is requested; Ryan will create the Google project/client tomorrow. Hosted authentication, anonymous-denial checks and authenticated CRM persistence proof remain pending. Public MIT repository: https://github.com/AnthusAI/Prospectus. Local sales to customer-success note/reload proof passed 11 unit and 2 real-browser tests; this does not claim hosted private access. Amplify development app dnfou6dg4d6x2 has automatic builds disabled and verified DNS hostname in account 682849160744. Legacy account 335163751677 was DNS-only; existing marketing preserved. Source remains subject to review gates and draft publication; issue stays open until changes land.",
+      "text": "Access progress: Google OAuth is requested; Ryan will create the Google project/client tomorrow. Hosted authentication, anonymous-denial checks and authenticated CRM persistence proof remain pending. Public MIT repository: https://github.com/AnthusAI/Prospectus. Local sales to customer-success note/reload proof passed 11 unit and 2 real-browser tests; this does not claim hosted private access. Amplify development app dnfou6dg4d6x2 has automatic builds disabled and verified DNS hostname in account <account-id>. Legacy account <account-id> was DNS-only; existing marketing preserved. Source remains subject to review gates and draft publication; issue stays open until changes land.",
       "created_at": "2026-10-14T01:34:51.711205Z",
       "comment_type": "default",
       "agent": {
         "platform": "codex",
         "model": "gpt-6.1-sol"
       }
+    },
+    {
+      "id": "049a079b-671f-44f2-8210-e3a1f972ba53",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-b1c5c2 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:37.422108795Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-14T00:23:17.245666Z",
-  "updated_at": "2026-10-14T01:34:51.711239Z",
+  "updated_at": "2026-12-11T08:29:37.422448795Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
@@ -33,5 +40,8 @@
   },
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

@@ -307,7 +307,6 @@ def test_build_beads_indexes_read_markers():
                 "custom": {},
             }
         ),
-        # Test bad markers
         IssueData.model_validate(
             {
                 "id": "bdx-3",
@@ -796,7 +795,6 @@ def test_fetch_dependabot_alerts(mock_get):
     alerts = _fetch_dependabot_alerts("example/repo", "token", "open")
     assert len(alerts) == 2
 
-    # Error handling
     mock_response_err = mock.Mock()
     mock_response_err.ok = False
     mock_response_err.status_code = 404
@@ -1195,7 +1193,6 @@ def test_missing_edges_final(tmp_path):
     issues_dir.mkdir()
     now = datetime.now(timezone.utc).isoformat()
 
-    # 414: Initiative wrong title
     i1 = IssueData.model_validate(
         {
             "id": "kbs-1",
@@ -1210,7 +1207,6 @@ def test_missing_edges_final(tmp_path):
         }
     )
 
-    # 436: Epic no label
     e1 = IssueData.model_validate(
         {
             "id": "kbs-2",
@@ -1225,7 +1221,6 @@ def test_missing_edges_final(tmp_path):
         }
     )
 
-    # 802, 816: Task no label
     t1 = IssueData.model_validate(
         {
             "id": "bdx-3",
@@ -1253,10 +1248,8 @@ def test_missing_edges_final(tmp_path):
 
 
 def test_missing_edges_final_2():
-    # 659
     assert _parse_next_link('foo; rel="next"') is None
 
-    # 802
     now = datetime.now(timezone.utc).isoformat()
     t1 = IssueData.model_validate(
         {

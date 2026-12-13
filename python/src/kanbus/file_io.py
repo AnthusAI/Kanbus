@@ -4,6 +4,7 @@ File system helpers for initialization.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import json
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 import yaml
 
+from kanbus import __version__
 from kanbus.config import DEFAULT_CONFIGURATION
 from kanbus.project_management_template import (
     DEFAULT_PROJECT_MANAGEMENT_TEMPLATE,
@@ -46,6 +48,12 @@ PROJECT_WIKI_AGENTS_TEXT = "\n".join(
         "See ../AGENTS.md and ../CONTRIBUTING_AGENT.md for required process.",
     ]
 )
+
+
+def _semantic_version_core(version: str) -> str:
+    """Return the leading MAJOR.MINOR.PATCH of a version string."""
+    match = re.match(r"\d+\.\d+\.\d+", version)
+    return match.group(0) if match else version
 
 
 @dataclass
@@ -180,6 +188,11 @@ def initialize_project(root: Path, create_local: bool = False) -> None:
         config_path.write_text(
             render_initial_configuration_yaml(str(uuid4())),
             encoding="utf-8",
+        )
+    version_pin_path = root / "kanbus-version"
+    if not version_pin_path.exists():
+        version_pin_path.write_text(
+            f"{_semantic_version_core(__version__)}\n", encoding="utf-8"
         )
     _write_project_guard_files_if_missing(project_dir)
     _write_tool_block_files(root)

@@ -3,7 +3,7 @@
   "title": "Finish repo hygiene: ignored tracked files, root layout, npm advisories",
   "description": "Audit 2026-10-19: git ls-files -i -c --exclude-standard returns 14 paths (public/videoml intro segments, videos/src/videos/intro/env/development, AGENTS.override.md). Root still has INSTALL.md, CONTRIBUTING_AGENT.template.md, package.json, package-lock.json, amplify.yml, amplify/, dev.sh, planning/, public/, src/; python/uv.lock still tracked. npm audit --package-lock-only: root 44 high 5 critical, apps/console 26 high 3 critical, packages/ui 9 high 0 critical (unchanged from the ticket). PR #454 deliberately kept the amplify files until the kanb.us cutover (kbs-c3e738f2). Work now: untrack or un-ignore the 14 paths (decide per path), remove python/uv.lock, fold INSTALL.md into CONTRIBUTING.md, move planning/ and the video folders under videos/, fix the npm advisories in apps/console and packages/ui and add npm audit --audit-level=high to CI for those two. Root amplify/package files move after kbs-c3e738f2. Acceptance: ls-files -i empty; audit zero high/critical in apps/console and packages/ui.",
   "type": "sub-task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,11 +12,36 @@
     "engineering-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f997a117-521f-4ece-85cf-4c28b7966097",
+      "author": "unknown",
+      "text": "Reparented from closed parent kbs-7410f7 to its nearest open ancestor (board triage, kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:39.120839948Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "e3e55a42-b583-45a5-b4a0-d5c698efb443",
+      "author": "unknown",
+      "text": "Correction: the reparent above did not apply, because the hierarchy does not allow a sub-task directly under an epic. Still under a closed parent; needs the owner to pick an open task to hold it (kbs-401b5a).",
+      "created_at": "2026-12-11T08:29:55.118420769Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "512197ef-a2ee-463d-a89f-6d930cca940f",
+      "author": "home",
+      "text": "Closing as done: the parent kbs-7410f7c6 closed 2026-10-26 with PR #544. No ignored-but-tracked files remain; video sources moved under videos/, the Amplify backend to infra/amplify/, INSTALL.md to docs/dev/; obsolete planning docs removed. amplify.yml and specs/fixtures stay on purpose, as the parent records. npm advisories were not re-checked in this close.",
+      "created_at": "2026-12-12T18:11:52.074071Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-19T16:53:40.859060Z",
-  "updated_at": "2026-10-19T16:53:40.969899Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T18:11:52.218450Z",
+  "closed_at": "2026-12-12T18:11:52.149145Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
-  "custom": {}
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
 }

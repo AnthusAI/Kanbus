@@ -2,7 +2,7 @@
   "id": "tskl-eo2.9.7.1",
   "title": "Live MQTT demo issue 130452",
   "description": "",
-  "type": "task",
+  "type": "sub-task",
   "status": "closed",
   "priority": 1,
   "assignee": null,
@@ -46,7 +46,7 @@
   ],
   "created_at": "2026-03-08T13:04:53.007359Z",
   "updated_at": "2026-03-08T13:17:17.091757Z",
-  "closed_at": null,
+  "closed_at": "2026-03-08T13:17:17.091757Z",
   "custom": {
     "beads_owner": "ryan.porter"
   }

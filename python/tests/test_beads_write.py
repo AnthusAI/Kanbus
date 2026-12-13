@@ -649,7 +649,6 @@ def test_add_and_remove_beads_dependency_paths(
     with pytest.raises(beads_write.BeadsWriteError, match="no issues.jsonl"):
         beads_write.add_beads_dependency(tmp_path / "x2", "a", "c", "blocked-by")
 
-    # dependencies non-list branch, and no-project return path.
     _write_jsonl(
         issues_path, [_record("a", dependencies={}), _record("c", dependencies=[])]
     )
@@ -685,7 +684,6 @@ def test_add_and_remove_beads_dependency_paths(
         beads_write.add_beads_dependency(tmp_path, "a", "c", "relates-to")
     assert issues_path.read_text(encoding="utf-8") == original
 
-    # remove dependency paths
     with pytest.raises(beads_write.BeadsWriteError, match="not found"):
         beads_write.remove_beads_dependency(tmp_path, "missing", "c", "blocked-by")
 

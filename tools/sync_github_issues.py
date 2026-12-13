@@ -356,9 +356,7 @@ def main() -> int:
         body_text = (view.get("body") or "").strip()
 
         if dry_run:
-            print(
-                f"[dry-run] Would create Kanbus issue from GitHub #{gh_num}: {title}"
-            )
+            print(f"[dry-run] Would create Kanbus issue from GitHub #{gh_num}: {title}")
             created += 1
             continue
 

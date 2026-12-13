@@ -135,6 +135,14 @@ pub fn initialize_project(root: &Path, create_local: bool) -> Result<(), KanbusE
         std::fs::write(&config_path, contents)
             .map_err(|error| KanbusError::Io(error.to_string()))?;
     }
+    let version_pin_path = root.join("kanbus-version");
+    if !version_pin_path.exists() {
+        std::fs::write(
+            &version_pin_path,
+            format!("{}\n", env!("CARGO_PKG_VERSION")),
+        )
+        .map_err(|error| KanbusError::Io(error.to_string()))?;
+    }
     let template_path = root.join(default_project_management_template_filename());
     if !template_path.exists() {
         std::fs::write(&template_path, default_project_management_template())

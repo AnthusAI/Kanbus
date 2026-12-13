@@ -3,7 +3,7 @@
   "title": "kbs console screenshot is missing from the Rust CLI (Python kanbus console screenshot exists)",
   "description": "Parity gap found in 0.34.0: kanbus console --help (Python) lists screenshot, but kbs console --help (Rust) does not. README and AGENTS.md document kbs console screenshot, so the documented command fails on the recommended CLI. Implement it in Rust to restore parity.",
   "type": "bug",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,10 +12,18 @@
     "acceptance-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "212bce16-2478-4ab8-a2e8-4ce8bfcd320a",
+      "author": "unknown",
+      "text": "Verified fixed: rust/src/cli.rs has ConsoleCommands::Screenshot backed by console_screenshot.rs.",
+      "created_at": "2026-12-11T08:29:55.417689912Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-16T14:23:35.409935436Z",
-  "updated_at": "2026-10-16T15:49:47.873030406Z",
-  "closed_at": null,
+  "updated_at": "2026-12-11T08:29:55.560057373Z",
+  "closed_at": "2026-12-11T08:29:55.478448649Z",
   "agent": {
     "platform": "claude-code",
     "model": "Claude",

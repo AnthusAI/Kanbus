@@ -3061,7 +3061,6 @@ mod tests {
         write_test_config(root, &format!("mqtt://127.0.0.1:{port}"), "mqtt");
         let (published_tx, published_rx) = mpsc::channel();
         let broker = thread::spawn(move || {
-            // Simulate slow TLS/custom-authorizer CONNACK and SUBACK phases.
             let (mut subscriber, packet_id) = accept_mock_mqtt_subscriber(
                 &listener,
                 Duration::from_secs(6),

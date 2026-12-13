@@ -18,7 +18,6 @@ export function useTypingEffect(text: string, enabled: boolean = true): string {
       return;
     }
 
-    // If text hasn't changed, don't re-animate
     if (previousTextRef.current === text) {
       setDisplayedText(text);
       return;
@@ -26,7 +25,6 @@ export function useTypingEffect(text: string, enabled: boolean = true): string {
 
     previousTextRef.current = text;
 
-    // Reset and start typing animation
     setDisplayedText("");
 
     if (text.length === 0) return;

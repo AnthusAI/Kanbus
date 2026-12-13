@@ -155,13 +155,10 @@ pub fn load_issue_from_project_with_context(
                     project_dir: project_dir.clone(),
                 });
             }
-            if overlay_config.enabled {
-                // Overlay existed, but was suppressed (typically by a tombstone). Surface that.
-                if load_tombstone(project_dir, identifier)?.is_some() {
-                    return Err(KanbusError::IssueOperation(format!(
-                        "deleted (overlay tombstone): {identifier}"
-                    )));
-                }
+            if overlay_config.enabled && load_tombstone(project_dir, identifier)?.is_some() {
+                return Err(KanbusError::IssueOperation(format!(
+                    "deleted (overlay tombstone): {identifier}"
+                )));
             }
         }
     }

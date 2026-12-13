@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "29f592b1-984c-48de-9d28-741cbb9aef5e",
+  "issue_id": "kbs-c6ddb59a-f8c3-4d34-a3e8-ae3f3141c032",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:09:09.782Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Serve large boards and their history from kanbus-api",
+    "description": "As a team with a mature board, I want kanbus-api to serve it completely, so moving a real board to the cloud store works.\n\nFound in the 2026-12-12 critique at commit ecc08b7. The history route lists every event file on the board and fails once it has seen more than 1,000 (services/kanbus-api/src/lib.rs, objects() and events()). An unfiltered issue list is capped at 1,000 catalog candidates. The Kanbus board itself has 1,114 issues and 685 event files, so it does not fit. Reading every event for one issue history is also the only request whose cost grows with the whole board.\n\nScope: read history by issue (an event index in the catalog or a per-issue key layout that keeps canonical file paths unchanged) and page it; let a client page through a whole board of at least 5,000 issues with bounded requests. Keep the per-request budgets. Any route change must be announced to the Chatticus session before it ships (see kbs-f4ecb4a8).\n\nFeature: Large boards\n  Scenario: History on a large board\n    Given a board with 5,000 issues and 20,000 event files\n    When a client reads the history of one issue\n    Then it receives that issue complete history in pages\n    And the request cost does not grow with the number of other issues\n  Scenario: Page through a whole board\n    Given a board with 5,000 issues\n    When a client lists issues page by page with no filter\n    Then it receives every issue exactly once\n  Scenario: Budgets still apply\n    Given a single request that would exceed the per-request budget\n    When it is made\n    Then it is refused with query_budget_exceeded as today\n\nNot in scope: policies and hooks. Boards that use them are handled by the sync-target design in kbs-b2f4481a, where they run on the client.",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

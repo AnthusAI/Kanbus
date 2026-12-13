@@ -28,7 +28,7 @@ Feature: Migrate from Beads
     Then the command should fail with exit code 1
     And stderr should contain "not a git repository"
 
-  Scenario: Migration is idempotent
+  Scenario: Migration refuses to run over an existing project
     Given a git repository with a .beads issues database
     And a Kanbus project already exists
     When I run "kanbus migrate"

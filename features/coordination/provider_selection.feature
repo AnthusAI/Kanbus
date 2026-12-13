@@ -27,13 +27,12 @@ Feature: Strongest-available coordination provider
     Then the command should succeed
     And stderr should not contain "mutex api required"
 
-  @wip
-  Scenario: Git plus MQTT uses MQTT for fast-path coordination when configured
+  Scenario: Git plus MQTT falls back to Git when the broker cannot take the publish
     Given coordination providers are configured as "mqtt,git"
-    And realtime MQTT gossip is available per docs REALTIME.md
+    And a TCP listener that is not an MQTT broker is configured as the realtime broker
     When I run "kanbus coordination claim --resource job:dispatch-4 --owner worker-1 --claim-id claim-fast"
     Then the command should succeed
-    And coordination provider used should be "mqtt"
+    And coordination provider used should be "git"
     And Git history for resource "job:dispatch-4" should contain a durable claim event
 
   Scenario: Git plus MQTT plus Mutex API uses Mutex API for hard exclusion when configured

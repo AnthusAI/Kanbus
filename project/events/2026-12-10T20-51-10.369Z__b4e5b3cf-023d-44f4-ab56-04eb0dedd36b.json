@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "b4e5b3cf-023d-44f4-ab56-04eb0dedd36b",
+  "issue_id": "kbs-e1939c0b-79e7-4bbb-8d55-d4961707c474",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:51:10.369Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Implement the MQTT fast path for coordination claims",
+    "description": "features/coordination/provider_selection.feature has a @wip scenario, 'Git plus MQTT uses MQTT for fast-path coordination when configured', while docs/CONFIGURATION.md documents the [mqtt, git] provider list. Implement it in both implementations or document the provider as not yet supported, then remove the wip tag.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "specs"
+    ]
+  }
+}

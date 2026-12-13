@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "aefc6ccd-8ec0-4c47-a651-e5758a675f60",
+  "issue_id": "kbs-3c1964fb-12af-4a9b-be60-18462ab1b1f2",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-10T20:32:40.129Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "labels": {
+        "from": [
+          "overall-review",
+          "security",
+          "needs-owner-decision"
+        ],
+        "to": [
+          "overall-review",
+          "security"
+        ]
+      }
+    }
+  }
+}

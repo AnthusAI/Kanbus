@@ -19,12 +19,6 @@ use crate::issue_files::{
 use crate::models::{IssueComment, IssueData, JiraConfiguration, ProjectConfiguration};
 use crate::status_semantics::map_jira_status_to_key;
 
-/*
-TODO(Epic 4): Route Jira sync issue writes through persist_issue_mutation.
-Bulk pull/update paths emit no per-issue events today; routing requires
-sync-specific mutation kinds without breaking jira_pull specs.
-*/
-
 /// Result of a Jira pull operation.
 #[derive(Debug)]
 pub struct JiraPullResult {
@@ -68,17 +62,14 @@ pub fn pull_from_jira(
 
     let jira_issues = fetch_all_jira_issues(jira_config, &user_email, &api_token)?;
 
-    // Build index: jira_key -> kanbus identifier, for idempotency
     let existing_ids = list_issue_identifiers(&issues_dir)?;
     let jira_key_index = build_jira_key_index(&existing_ids, &issues_dir);
 
     let mut pulled = 0usize;
     let mut updated = 0usize;
 
-    // First pass: collect all Jira keys and their Kanbus IDs so parent links can be resolved
     let mut jira_key_to_kanbus_id: BTreeMap<String, String> = jira_key_index.clone();
 
-    // Pre-assign IDs for new issues so parents can be resolved
     let mut new_issues_ids: BTreeMap<String, String> = BTreeMap::new();
     let mut all_existing = existing_ids.clone();
     for jira_issue in &jira_issues {

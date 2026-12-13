@@ -68,7 +68,7 @@ export function RealtimeCollaborationDemoVideo({ style }: { style?: React.CSSPro
           Producers / Consumers
         </text>
         <text x="96" y="214" fill="var(--text-muted)" fontFamily="&quot;IBM Plex Sans&quot;, &quot;Inter&quot;, &quot;SF Pro Text&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif" fontSize="14" fontWeight="500">
-          kbs / kanbus / kbsc / kanbus-console
+          kbs / kanbus / kbsc
         </text>
 
         <text x="566" y="202" fill="var(--text-foreground)" fontFamily="&quot;Space Grotesk&quot;, &quot;Inter&quot;, &quot;SF Pro Text&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif" fontSize="18" fontWeight="800">

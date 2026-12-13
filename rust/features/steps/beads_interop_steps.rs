@@ -27,7 +27,6 @@ fn run_cli(world: &mut KanbusWorld, command: &str) {
             world.stdout = Some(output.stdout);
             world.stderr = Some(String::new());
 
-            // Capture last created beads issue id for follow-up steps.
             if command.contains("--beads create") {
                 capture_last_beads_issue_id(world);
             }
@@ -381,8 +380,6 @@ fn then_last_issue_not_in_list_output(world: &mut KanbusWorld) {
     );
 }
 
-// Additional steps for comments interoperability
-
 #[given(expr = "a kanbus issue {string} exists")]
 fn given_kanbus_issue_exists(world: &mut KanbusWorld, identifier: String) {
     let cwd = world
@@ -420,7 +417,6 @@ fn given_kanbus_issue_exists(world: &mut KanbusWorld, identifier: String) {
     let contents = serde_json::to_string_pretty(&issue).expect("serialize issue");
     fs::write(issue_path, contents).expect("write issue");
 
-    // Also add to beads issues.jsonl for compatibility
     let beads_path = cwd.join(".beads").join("issues.jsonl");
     let now = timestamp.to_rfc3339();
     let beads_record = json!({
@@ -654,8 +650,6 @@ fn given_beads_issue_exists(world: &mut KanbusWorld, identifier: String) {
     fs::write(beads_path, beads_content).expect("write beads issues");
 }
 
-// Stdin test implementation removed - these tests will be skipped until implemented
-
 #[then(
     regex = r#"the comments should appear in order: "(?P<comment1>[^"]+)", "(?P<comment2>[^"]+)", "(?P<comment3>[^"]+)""#
 )]
@@ -673,8 +667,6 @@ fn then_comments_in_order(
     assert!(pos1 < pos2, "comments 1 and 2 not in order");
     assert!(pos2 < pos3, "comments 2 and 3 not in order");
 }
-
-// Additional steps for delete interoperability
 
 #[given(regex = r#"a kanbus-only issue "(?P<identifier>[^"]+)" exists"#)]
 fn given_kanbus_only_issue(world: &mut KanbusWorld, identifier: String) {

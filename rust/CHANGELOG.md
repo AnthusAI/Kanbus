@@ -1,5 +1,7 @@
 # Changelog
 
+The Rust crate and the Python package are released together at the same version. Since 0.18 the changelog is kept in [python/CHANGELOG.md](../python/CHANGELOG.md). The entries below are the history through 0.17.0.
+
 ## [0.17.0](https://github.com/AnthusAI/Kanbus/compare/kanbus-rust-0.16.0...kanbus-rust-0.17.0) (2026-03-09)
 
 

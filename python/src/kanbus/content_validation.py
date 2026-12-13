@@ -141,7 +141,6 @@ def _validate_external(block: CodeBlock, tool: str) -> None:
     Skips silently if the tool is not installed.
     """
     if shutil.which(tool) is None:
-        # Provide helpful installation suggestion
         install_hints = {
             "mmdc": ("mermaid", "npm install -g @mermaid-js/mermaid-cli"),
             "plantuml": (

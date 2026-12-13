@@ -47,7 +47,9 @@ def main() -> int:
         print("implementation co-change: both implementations or neither changed")
         return 0
     if EXEMPTION_LABEL in labels:
-        print(f"implementation co-change: one-sided change allowed by '{EXEMPTION_LABEL}'")
+        print(
+            f"implementation co-change: one-sided change allowed by '{EXEMPTION_LABEL}'"
+        )
         return 0
 
     changed_side = "Rust" if rust_changed else "Python"

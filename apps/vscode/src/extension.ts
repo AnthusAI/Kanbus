@@ -45,7 +45,6 @@ export function activate(context: vscode.ExtensionContext) {
         }
       }
 
-      // Create or reveal the webview panel
       if (boardPanel && !boardPanel.isDisposed) {
         boardPanel.reveal();
       } else {

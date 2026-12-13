@@ -9,7 +9,6 @@ import {
   Send
 } from "lucide-react";
 import gsap from "gsap";
-// Mermaid imports removed
 import plantumlEncoder from "plantuml-encoder";
 import { Board } from "./Board";
 import {
@@ -380,7 +379,6 @@ marked.setOptions({
   renderer: markdownRenderer
 });
 
-// Mermaid will be re-initialized with the current theme when rendering
 
 export interface TaskDetailPanelProps {
   task: TaskDetailIssue | null;
@@ -587,24 +585,18 @@ function TaskDetailPanelContent({
   const [eventLoading, setEventLoading] = useState(false);
   const [eventError, setEventError] = useState<string | null>(null);
 
-  // Flash effects for real-time updates
   const statusFlashRef = useFlashEffect(task?.status, isOpen);
   const titleFlashRef = useFlashEffect(task?.title, isOpen);
   const descriptionFlashRef = useFlashEffect(task?.description, isOpen);
 
-  // Typing effect for new descriptions
-  // Track comment count to detect new comments
   const previousCommentCountRef = useRef<number>(0);
 
-  // Auto-scroll to bottom when new comment is added to focused issue
   useEffect(() => {
     if (!task || !isOpen || !contentRef.current) return;
 
     const currentCommentCount = task.comments?.length || 0;
 
-    // If comment count increased, scroll to bottom
     if (currentCommentCount > previousCommentCountRef.current && previousCommentCountRef.current > 0) {
-      // Wait a brief moment for the comment to render, then scroll
       setTimeout(() => {
         if (contentRef.current) {
           contentRef.current.scrollTo({
@@ -889,9 +881,6 @@ function TaskDetailPanelContent({
       node.dataset.processed = "true";
     };
 
-    // We will render mermaid via API next
-    console.log("Found mermaid divs:", nodes.length);
-
     Promise.allSettled(
       nodes.map(async (node) => {
         const source = node.textContent ?? "";
@@ -912,7 +901,6 @@ function TaskDetailPanelContent({
     if (d2Divs.length === 0) return;
     const nodes = Array.from(d2Divs) as HTMLElement[];
 
-    // Detect current theme (light or dark)
     const isDark = document.documentElement.classList.contains("dark");
     const theme = isDark ? "dark" : "light";
 
@@ -935,7 +923,6 @@ function TaskDetailPanelContent({
         if (!encoded) return;
         const source = decodeURIComponent(encoded);
         try {
-          // Use our local D2 rendering endpoint with theme
           const response = await fetch("/api/render/d2", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Kanbus-Console": "1" },
@@ -971,7 +958,6 @@ function TaskDetailPanelContent({
     if (plantumlDivs.length === 0) return;
     const nodes = Array.from(plantumlDivs) as HTMLElement[];
 
-    // Detect current theme (light or dark)
     const isDark = document.documentElement.classList.contains("dark");
 
     nodes.forEach((node) => {
@@ -979,10 +965,8 @@ function TaskDetailPanelContent({
       if (!encoded) return;
       const source = decodeURIComponent(encoded);
 
-      // Add theme directive to PlantUML source
       let themedSource = source;
       if (isDark) {
-        // For dark mode, add comprehensive skinparam styling
         if (!source.includes("skinparam")) {
           themedSource = source.replace(
             /@startuml/i,
@@ -1016,7 +1000,6 @@ skinparam SequenceDividerFontColor white`
         }
       }
 
-      // Encode the themed source
       const finalEncoded = plantumlEncoder.encode(themedSource);
       const img = document.createElement("img");
       img.src = `https://www.plantuml.com/plantuml/svg/${finalEncoded}`;
@@ -1032,7 +1015,6 @@ skinparam SequenceDividerFontColor white`
     const taskIdPresentation = presentIssueId(taskToRender, formatIssueId);
     const priorityName = priorityLookup[taskToRender.priority] ?? "medium";
     
-    // Determine summary comment and apply rawMode rules
     const allComments = taskToRender.comments ?? [];
     const summaryComment = allComments.slice().reverse().find(c => c.comment_type === "summary");
     const comments =
@@ -1086,7 +1068,6 @@ skinparam SequenceDividerFontColor white`
     const hasChildren = allIssues.some((i) => i.parent === taskToRender.id);
     const isFocused = focusedIssueId === taskToRender.id;
 
-    // Collect ALL descendants recursively
     const allDescendantIds = new Set<string>();
     const queue = [taskToRender.id];
     while (queue.length > 0) {
@@ -1098,14 +1079,12 @@ skinparam SequenceDividerFontColor white`
       });
     }
 
-    // Filter out direct sub-tasks (already shown in Board) and the task itself
     const descendantIssues = allIssues
       .filter(issue =>
         allDescendantIds.has(issue.id) &&
         !(issue.type === "sub-task" && issue.parent === taskToRender.id)
       )
       .sort((a, b) => {
-        // Sort by hierarchy depth, then by creation date
         const getDepth = (id: string): number => {
           let depth = 0;
           let current: TaskDetailIssue | undefined = allIssues.find(i => i.id === id);
@@ -1120,7 +1099,6 @@ skinparam SequenceDividerFontColor white`
         return (a.created_at || "") < (b.created_at || "") ? -1 : 1;
       });
 
-    // Calculate relative depth from the current task
     const getIssueDepth = (issueId: string): number => {
       let depth = 0;
       let current: TaskDetailIssue | undefined = allIssues.find(i => i.id === issueId);
@@ -1132,7 +1110,6 @@ skinparam SequenceDividerFontColor white`
         current = allIssues.find(i => i.id === current!.parent);
       }
 
-      // Calculate depth of the root task
       let rootDepth = 0;
       let rootCurrent: TaskDetailIssue | undefined = taskToRender;
       const rootVisited = new Set<string>();

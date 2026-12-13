@@ -16,7 +16,7 @@ Feature: Pytest migration coverage
     Then the command should fail with exit code 1
     And stderr should contain "configuration file not found"
 
-  Scenario: Kanbusr shim exposes version and exports
+  Scenario: The kanbusr import shim exposes version and exports
     When I import the kanbusr shim
     Then the kanbusr version should match kanbus
     And the kanbusr shim should expose "__all__"

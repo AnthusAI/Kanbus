@@ -17,7 +17,7 @@ The file must exist; there is no fallback path. A missing file is a hard error w
 - Inside the JSON record, `occurred_at` remains RFC3339 with colons, e.g. `2026-02-21T06:09:40.180Z`.
 - Event records include `schema_version`, `event_id`, `issue_id`, `event_type`, `occurred_at`, `actor_id`, and an action-specific `payload`.
 - Beads mode (`kanbus --beads`) still writes event history to `project/events/` even when issue records live in `.beads/issues.jsonl`.
-- Some repositories, including Kanbus itself, gitignore `project/events/` because event files are runtime audit data. Other Anthus repos may commit them. A missing `project/events/` directory in git does not mean Kanbus skips event recording.
+- Kanbus itself commits `project/events/` together with `project/issues/`; set `events: false` to stop writing them. A missing `project/events/` directory does not by itself mean Kanbus skips event recording.
 
 ## Loading semantics (dotyaml parity)
 
@@ -38,7 +38,7 @@ Every key accepted at the top level of `.kanbus.yml`. Unknown keys are errors. T
 | --- | --- | --- | --- |
 | `project_directory` | `str` | required | Relative path to the primary project directory. |
 | `virtual_projects` | `Dict[str, VirtualProjectConfig]` | `{}` | Map of label to virtual project configuration. |
-| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. |
+| `new_issue_project` | `Optional[str]` | `None` | Project label for new issue creation routing. Where `create` writes new issues: this project's key, a virtual project label, or `ask` to prompt for one (`ask` fails when the session is not interactive). `create --project` overrides it; `create --local` ignores it. |
 | `ignore_paths` | `List[str]` | `[]` | Paths to exclude from project discovery. |
 | `console_port` | `Optional[int]` | `None` | Optional port for the web console server. |
 | `project_key` | `str` | required | Issue ID project key (prefix). |
@@ -158,7 +158,7 @@ coordination:
 Coordination durations are positive integer values followed by `s`, `m`, or
 `h` (for example `5s`, `2m`, or `1h`). The provider lists are ordered strongest
 first: `[git]`, `[mqtt, git]`, or `[mutex_api, mqtt, git]`. Git records remain
-the durable coordination history. Git-only claims are soft; MQTT adds shared
+the durable coordination history. The CLI reports `provider: mqtt` for a claim only when the publish reached the broker; otherwise the claim is recorded through Git alone and reports `provider: git`. Git-only claims are soft; MQTT adds shared
 visibility; the Mutex API adds hard exclusion for live leases. The Mutex API
 client uses `POST`, `PUT`, `DELETE`, and `GET` on
 `{endpoint}/api/coordination/leases/{resource}` with bearer authentication.

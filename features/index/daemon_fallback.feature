@@ -1,6 +1,6 @@
 Feature: Daemon fallback and best-effort start
   As a Kanbus user
-  I want the Virtuus daemon to be a just-in-time accelerator only
+  I want the index daemon to be a just-in-time accelerator only
   So that issue commands always succeed synchronously without it
 
   Scenario: Issue commands succeed synchronously when no daemon is available

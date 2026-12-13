@@ -176,10 +176,9 @@ realtime:
   mqtt_custom_authorizer_name: null
   mqtt_api_token: null
   topics:
-    project_events: projects/anthus/Kanbus/events
+    project_events: projects/{project}/events
 
-# Single-worker production smoke test. Flex is requested explicitly in the
-# Codex profile and must be validated against the installed Codex runtime.
+# One implementation worker at a time, through a single Codex provider profile.
 router:
   workflow:
     pending: open

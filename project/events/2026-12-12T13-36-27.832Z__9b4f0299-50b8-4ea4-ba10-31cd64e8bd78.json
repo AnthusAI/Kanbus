@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "9b4f0299-50b8-4ea4-ba10-31cd64e8bd78",
+  "issue_id": "kbs-26131eb4-b611-4338-9861-93ceda6c6949",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-12T13:36:27.832Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "title": {
+        "from": "Document the Preview limits of the hosted board and the S3/DynamoDB backend, and close the gaps",
+        "to": "Keep the Preview and Early labels accurate for shared git boards and the S3 store, and remove them as gaps close"
+      },
+      "description": {
+        "from": "State 2026-10-19: of the three ways to run Kanbus (local files, files in the cloud, S3/DynamoDB) only local files is solid. The cloud console loses edits because the EFS working tree is not pushed back to git. The S3/DynamoDB backend is reachable only through kanbus-api. The kanb.us site labels the hosted board and the S3 backend as Preview.\n\nWork: keep the Preview labels accurate on the site and in docs until each gap is closed; track the closing work against the story kbs-3bf858c6 (fresh EFS deployment trial, which must run on Ryan's M1 via Remote Control) and the open acceptance-review items kbs-d75be98d (import a board into S3 and rebuild the DynamoDB catalog) and kbs-fd3e4cb2 (concurrent edits produce git merge conflicts with no Kanbus way to resolve them).\n\nAcceptance: each Preview label is either removed with evidence that the gap is closed, or still shown with the specific limitation named.",
+        "to": "State 2026-12-12 (develop 25e5024): the hosted EFS console no longer exists; its stacks and the console_lambda binary were removed. The three ways to run Kanbus are local files (Stable), a shared git repository (Early) and the S3 and DynamoDB store behind kanbus-api (Preview).\n\nRemaining gaps, tracked in the Team boards epic kbs-86a353d0:\n- Shared git: concurrent edits to one issue conflict and there is no sync or merge command (kbs-5929699d, kbs-fd3e4cb2).\n- S3 store: no import, export or catalog-rebuild command (kbs-d75be98d, kbs-b2276ee6, kbs-047ba6ad); kbs and the local console cannot use a cloud board (kbs-b2f4481a).\n\nWork: as each gap closes, update README.md, docs/getting-started/cloud-files.md, docs/getting-started/cloud-database.md and the kanb.us site (AnthusAI/Kanbus-web) so every label is either removed with evidence or still shown with the specific limitation named. Remove any remaining mention of a hosted board on EFS.\n\nAcceptance: no label describes a limitation that has been fixed, and no document mentions the removed hosted console."
+      }
+    }
+  }
+}

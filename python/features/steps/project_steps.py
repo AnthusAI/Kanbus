@@ -399,7 +399,8 @@ def then_project_missing_path(context: object) -> None:
 
 @then('project discovery should fail with "unknown configuration fields"')
 def then_project_unknown_fields(context: object) -> None:
-    assert context.project_error == "unknown configuration fields"
+    assert context.project_error is not None
+    assert context.project_error.startswith("unknown configuration fields")
 
 
 @then("project discovery should include the referenced path")

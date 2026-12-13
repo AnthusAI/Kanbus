@@ -119,3 +119,76 @@ The tool runs from the repository root. Arguments after the tool name pass throu
 The command must be executable, and it cannot be absolute, empty, or leave the bundle folder with `..`. A tool name can appear once per bundle. Only configured methodologies can run tools, and the built-ins declare none.
 
 This repository includes `methodologies/crap` as a working example: a CRAP score is cyclomatic complexity squared times the untested fraction cubed, plus complexity, and its report ranks the functions you changed by that score.
+
+## Trust and executed code
+
+Bundles that declare tool commands cause commands from the repository to run. Review a bundle before enabling it in a repository you did not write. Lifecycle hooks follow a stricter rule: they run only after `kbs hooks trust`; see [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code).
+
+## Worked example: Hello World
+
+The `bdd` methodology walks even the smallest request through The Way.
+
+Even the smallest program must pass through The Way.
+
+No code precedes intent.
+No intent precedes recording.
+No implementation precedes failure.
+
+The smallest program is still subject to discipline.
+
+User request: "Please create a Hello World program."
+
+1. Interview the stakeholder before any code
+Ask why they want it and capture the intent in plain English.
+Example prompts:
+- Who is the audience for Hello World?
+- What environment or language should it run in?
+- What output is required and where should it appear?
+- What is out of scope?
+
+2. Convert intent into a user story (before any code)
+Example:
+As a new user, I want a Hello World program, so that I can verify the toolchain works.
+
+3. Create an epic for the milestone and record the story
+
+```bash
+kbs create "Hello World program" --type epic
+```
+
+Example output (capture the ID):
+```
+ID: kanbus-1a2b3c
+```
+
+Record the intent on the epic:
+```bash
+kbs comment kanbus-1a2b3c "As a new user, I want a Hello World program, so that I can verify the toolchain works."
+```
+
+4. Create a story for the behavior and include Gherkin (before any code)
+
+```bash
+kbs create "Prints Hello World to stdout" --type story --parent kanbus-1a2b3c
+```
+
+Example output (capture the story ID):
+```
+ID: kanbus-4d5e6f
+```
+
+Attach the Gherkin acceptance criteria:
+```bash
+kbs comment kanbus-4d5e6f "Feature: Hello World
+  Scenario: Run the program
+    Given a configured environment
+    When I run the program
+    Then it prints \"Hello, world\" to stdout"
+```
+
+5. Run the Gherkin and confirm it fails (before any production code)
+Run the behavior tests in the repo and confirm the new scenario fails for the right reason.
+
+6. Implement the minimum code to pass, then refactor
+Write the smallest change that makes the Gherkin scenario pass.
+Refactor only while all specs remain green.

@@ -1,0 +1,31 @@
+{
+  "id": "kbs-5bca8b93-2ea9-4b3f-95c8-af6569edd994",
+  "title": "Write user guides for policies, standup, virtual projects, coordination and the external sync commands",
+  "description": "Several heavily specified capabilities appear only in the generated command index.\n\nEvidence:\n- Policies: `kbs policy check|guide|list|steps|validate`, `.policy` files under `project/policies/`, 7 feature files and about 97 scenarios in `features/policies/`. Documentation is only `docs/CLI_REFERENCE.md:1184-1213` and one paragraph in `docs/LIFECYCLE_HOOKS.md:108-114`.\n- Standup: `features/standup/` (6 files) plus `features/cli/standup.feature`; \"congregation\" is used undefined in `docs/CLI_REFERENCE.md:301-305`.\n- Virtual projects: 15 feature files mention them; no guide. `new_issue_project`, `virtual_projects`, `ignore_paths` have no configuration section.\n- Coordination claim/renew/release: `docs/getting-started/cloud-files.md:77` only says see `--help`.\n- Jira pull, Snyk pull, GitHub Dependabot pull (`features/sync/sync_errors.feature`, `docs/CLI_REFERENCE.md:980-1014`): no guide; `JIRA_API_TOKEN`, `JIRA_USER_EMAIL`, `SNYK_TOKEN` appear in no doc.\n- Status `semantic_category` (`features/workflow/status_semantic_categories.feature`) is absent from `docs/CONFIGURATION.md`. The configuration generator covers top-level keys only (`docs/CONFIGURATION.md:35-76`): `jira`, `snyk`, `sort_order`, `type_colors`, `time_zone` have no section.\n- `kbsc` reads `CONSOLE_ASSETS_ROOT`, `CONSOLE_DEV_ORIGIN`, `CONSOLE_LOG_PATH`, `CONSOLE_ROOT`, `KBSC_TRACE_FILE`; none are in `docs/ENVIRONMENT_VARIABLES.md`.\n- Wiki `init`/`lint`/`check`/`show` (`features/wiki/wiki_research_kb.feature:71,175,201-244`) are not in `docs/WIKI_GUIDE.md`. Also unguided: `bulk update`, `edit`, `move`, `rekey`, `cost`, `summarize`, `lifecycle compact`, `console screenshot`.\n- `apps/vscode/README.md` is linked from nowhere, gives no install steps, and links `kanbus.app` while everything else uses `kanb.us`.\n\nChange: add `docs/POLICIES.md` (file location, the policy language, the step library, guidance versus rejection, a worked example), `docs/STANDUP.md`, `docs/VIRTUAL_PROJECTS.md`, `docs/COORDINATION.md`, `docs/EXTERNAL_SYNC.md`; extend the configuration generator to nested models; add the missing variables; extend the wiki guide; link the VS Code extension. Write each guide from the feature files so the vocabulary matches. This can be split into one sub-task per guide.\n\nDone when: every top-level command in `kbs --help` is reachable from a prose page linked in `docs/index.md`, and every environment variable read in `rust/src` and `python/src` is listed.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+  "labels": [
+    "overall-review",
+    "docs"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "f250d2de-41c6-4f3b-a02e-6eb21f949e79",
+      "author": "unknown",
+      "text": "Added docs/POLICIES.md, STANDUP.md, VIRTUAL_PROJECTS.md, COORDINATION.md and EXTERNAL_SYNC.md, linked from docs/index.md and CLI_REFERENCE, written from the feature files and --help; added the kbsc and sync-credential variables to ENVIRONMENT_VARIABLES.md. Remaining parts are filed as a review-followup task.",
+      "created_at": "2026-12-12T12:47:16.363184288Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-10T20:16:54.475826301Z",
+  "updated_at": "2026-12-12T12:47:16.517097814Z",
+  "closed_at": "2026-12-12T12:47:16.427372319Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

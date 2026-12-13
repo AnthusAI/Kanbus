@@ -262,9 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     config = _load_config(Path(args.config))
     python_coverage = _parse_coverage(Path(args.python_xml))
     rust_coverage = _parse_coverage(Path(args.rust_xml))
-    effective_base, changed_files = _resolve_changed_files(
-        args.base_ref, args.head_ref
-    )
+    effective_base, changed_files = _resolve_changed_files(args.base_ref, args.head_ref)
     python_omit_patterns = _load_python_omit_patterns(
         Path(str(config["python_coverage_config"]))
     )

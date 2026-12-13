@@ -16,10 +16,10 @@ dependencies = [
     "anthus-markus>=0.5.1,<0.6",
     "pydantic",
     "pyyaml",
-    "pydantic-settings",
     "requests",
     "paho-mqtt",
     "virtuus==0.6.1",
+    "gherkin-official",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -39,11 +39,9 @@ dev = [
     "kanbus[ai]",
     "behave",
     "pytest",
-    "gherkin-official",
     "coverage",
     "ruff==0.15.5",
     "black==26.10.1",
-    "sphinx",
 ]
 
 [project.urls]

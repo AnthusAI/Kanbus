@@ -25,7 +25,11 @@ from kanbus.project import discover_project_directories
 from kanbus.issue_files import read_issue_from_file
 from kanbus.models import IssueData
 
-from benchmark_discovery_fixtures import FixturePlan, generate_multi_project, generate_single_project
+from benchmark_discovery_fixtures import (
+    FixturePlan,
+    generate_multi_project,
+    generate_single_project,
+)
 
 os.environ.setdefault("KANBUS_DAEMON", "0")
 
@@ -242,7 +246,9 @@ def main(argv: Iterable[str]) -> int:
     :rtype: int
     """
     args = _parse_args(argv)
-    plan = FixturePlan(projects=args.projects, issues_per_project=args.issues_per_project)
+    plan = FixturePlan(
+        projects=args.projects, issues_per_project=args.issues_per_project
+    )
 
     root = args.root or Path(tempfile.mkdtemp(prefix="kanbus-benchmark-discovery-"))
     single_root = generate_single_project(root, plan).parent

@@ -72,13 +72,13 @@ for (const environmentName of ["development", "staging", "production"]) {
 
 Roles must have no IAM path, because the service matches assumed-role ARNs.
 
-## Prospectus example: one board, users only
+## Single-board example: one board, users only
 
 ```ts
 import { App, Stack } from "aws-cdk-lib";
 import { KanbusApi } from "@kanbus/cdk";
 
-const stack = new Stack(new App(), "ProspectusBackend");
+const stack = new Stack(new App(), "ExampleBackend");
 const kanbus = new KanbusApi(stack, "Kanbus", {
   environmentName: "production",
   archiveRetentionDays: 30,

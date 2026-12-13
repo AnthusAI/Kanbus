@@ -25,7 +25,6 @@ fn run_cli(world: &mut KanbusWorld, command: &str) {
             world.stdout = Some(output.stdout);
             world.stderr = Some(String::new());
 
-            // Capture new Kanbus issue ids when a create command runs and a baseline exists.
             if command.contains("kanbus create") && world.existing_kanbus_ids.is_some() {
                 // Best-effort capture; skip on panic without aborting scenario.
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -132,7 +131,6 @@ fn record_new_kanbus_id(world: &mut KanbusWorld) {
     let current = current_issue_ids(world);
     let new_ids: HashSet<String> = current.difference(&before).cloned().collect();
     let picked = if new_ids.is_empty() {
-        // Fallback: try to parse the ID from stdout (e.g., when files didn't change yet).
         if let Some(stdout) = &world.stdout {
             if let Some(identifier) = parse_issue_id_from_output(stdout) {
                 identifier
@@ -225,7 +223,6 @@ fn then_last_kanbus_id_matches(world: &mut KanbusWorld, pattern: String) {
         return;
     }
 
-    // Fallback: infer from filesystem diff if no recorded id exists.
     let before = world.existing_kanbus_ids.clone().unwrap_or_default();
     let current = current_issue_ids(world);
     let new_ids: HashSet<String> = current.difference(&before).cloned().collect();
@@ -263,7 +260,6 @@ fn when_create_native_task_under_recorded_epic(world: &mut KanbusWorld) {
         world.stdout,
         world.stderr
     );
-    // Try recording via file diff; if none, fall back to parsing stdout.
     let recorded =
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| record_new_kanbus_id(world)));
     if recorded.is_err() {

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "event_id": "59d65bb7-1039-4e68-8971-092845cb55e6",
+  "issue_id": "kbs-7d75c19c-b6cd-4799-bcf4-e10b7f53d188",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:55.800Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Make releases verifiable: attestations, Trusted Publishing, dependency audit, full Dependabot coverage, third-party notices",
+    "description": "Release artifacts cannot be verified by users and the dependency supply chain is not audited.\n\nEvidence:\n- `.github/workflows/release.yml` only prints `sha256sum` (`:51,76,130`); no attestation, cosign or sigstore anywhere under `.github`.\n- PyPI and crates.io publish with long-lived tokens (`release.yml:184` `PYPI_TOKEN`, `:615`). PyPI Trusted Publishing is part of blocked issue kbs-e47401a8 (needs the owner to configure the publisher on PyPI).\n- No `cargo audit`, `cargo deny`, `pip-audit` or `npm audit` in `.github`, the Makefile or `tools/`; no `deny.toml`.\n- No third-party license notices for the console bundle embedded in the released binaries and crate.\n- `.github/dependabot.yml` omits `apps/vscode`, `packages/api-client`, `packages/cdk`, `services/kanbus-api`, `docsite/requirements.txt` and the Dockerfiles.\n- `binary-smoke` uses `continue-on-error` (`.github/workflows/ci.yml:580`).\n- Rust tests run only on Linux; macOS and Windows get only a Python install check (`ci.yml:149`), yet Windows binaries ship (`release.yml:254`). The README has no platform support statement.\n\nChange: add GitHub artifact attestations for release binaries and publish a checksums file; switch PyPI to Trusted Publishing once the owner has configured it; add one scheduled and pull-request audit job (cargo-deny with a `deny.toml`, pip-audit, npm audit at high severity); generate a THIRD_PARTY_NOTICES file for the embedded frontend and Rust dependencies at release time; add the missing Dependabot entries; make `binary-smoke` blocking; add a Rust test job on Windows and macOS or state the support level in the README.\n\nDone when: `gh attestation verify` succeeds on a released binary, the audit job runs in CI, and the README states supported platforms.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "release",
+      "security"
+    ]
+  }
+}

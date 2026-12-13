@@ -9,6 +9,9 @@ from pathlib import Path
 import yaml
 from behave import given, then
 
+from kanbus.hook_trust import trust_repository_hooks
+from kanbus.hooks import resolve_hook_configuration
+
 
 def _root(context: object) -> Path:
     working_directory = getattr(context, "working_directory", None)
@@ -47,9 +50,7 @@ def given_lifecycle_hook_recorder_script(context: object, relative_path: str) ->
     script_path.chmod(0o755)
 
 
-@given("the Kanbus hooks configuration is")
-@given("the Kanbus hooks configuration is:")
-def given_kanbus_hooks_configuration(context: object) -> None:
+def _write_hooks_configuration(context: object) -> Path:
     root = _root(context)
     config_path = root / ".kanbus.yml"
     hooks_block = yaml.safe_load(context.text or "") or {}
@@ -64,6 +65,29 @@ def given_kanbus_hooks_configuration(context: object) -> None:
         yaml.safe_dump(config, sort_keys=False),
         encoding="utf-8",
     )
+    return root
+
+
+@given("the Kanbus hooks configuration is")
+@given("the Kanbus hooks configuration is:")
+def given_kanbus_hooks_configuration(context: object) -> None:
+    root = _write_hooks_configuration(context)
+    approve_repository_hooks(root)
+
+
+@given("the Kanbus hooks configuration is not yet approved:")
+def given_unapproved_kanbus_hooks_configuration(context: object) -> None:
+    _write_hooks_configuration(context)
+
+
+@given("the repository hooks are approved by the machine owner")
+def given_repository_hooks_approved(context: object) -> None:
+    approve_repository_hooks(_root(context))
+
+
+def approve_repository_hooks(root: Path) -> None:
+    configuration, repository_root = resolve_hook_configuration(root)
+    trust_repository_hooks(repository_root, configuration)
 
 
 @then('hook log "{relative_path}" should contain "{token}"')

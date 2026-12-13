@@ -633,3 +633,51 @@ fn then_soft_ownership(world: &mut KanbusWorld, resource: String) {
 fn then_git_has_two_claims(world: &mut KanbusWorld, resource: String) {
     assert_eq!(claim_count(world, &resource), 2);
 }
+
+#[given(expr = "a TCP listener that is not an MQTT broker is configured as the realtime broker")]
+fn given_non_mqtt_listener_as_realtime_broker(world: &mut KanbusWorld) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind broker stand-in");
+    let broker_port = listener.local_addr().expect("broker address").port();
+    std::thread::spawn(move || {
+        for connection in listener.incoming() {
+            drop(connection);
+        }
+    });
+    let path = get_configuration_path(root(world)).expect("configuration path");
+    let contents = fs::read_to_string(&path).expect("read project config");
+    let mut configuration: serde_yaml::Value =
+        serde_yaml::from_str(&contents).expect("parse project config");
+    let realtime_key = serde_yaml::Value::String("realtime".to_string());
+    let root_mapping = configuration.as_mapping_mut().expect("config mapping");
+    let realtime = root_mapping
+        .entry(realtime_key)
+        .or_insert_with(|| serde_yaml::Value::Mapping(serde_yaml::Mapping::new()))
+        .as_mapping_mut()
+        .expect("realtime mapping");
+    realtime.insert("transport".into(), "mqtt".into());
+    realtime.insert(
+        "broker".into(),
+        format!("mqtt://127.0.0.1:{broker_port}").into(),
+    );
+    realtime.insert("autostart".into(), false.into());
+    fs::write(
+        path,
+        serde_yaml::to_string(&configuration).expect("serialize config"),
+    )
+    .expect("write project config");
+}
+
+#[then(expr = "Git history for resource {string} should contain a durable claim event")]
+fn then_git_history_contains_durable_claim(world: &mut KanbusWorld, resource: String) {
+    let events_directory = project_dir(world).join("events");
+    let found = fs::read_dir(events_directory)
+        .expect("events directory")
+        .flatten()
+        .filter_map(|entry| fs::read(entry.path()).ok())
+        .filter_map(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .any(|event| {
+            event.get("issue_id").and_then(Value::as_str) == Some(resource.as_str())
+                && event.get("event_type").and_then(Value::as_str) == Some("coordination.claim")
+        });
+    assert!(found, "no durable claim event for {resource}");
+}

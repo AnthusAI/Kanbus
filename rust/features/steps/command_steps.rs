@@ -111,6 +111,13 @@ pub(crate) fn run_cli_command(world: &mut KanbusWorld, command: &str) {
                     world.stdout = Some(stdout);
                     (exit_code, format!("{stderr}\n"))
                 }
+                error
+                    if normalized
+                        .split_whitespace()
+                        .any(|argument| argument == "--json") =>
+                {
+                    (1, kanbus::cli::machine_readable_error_line(&error))
+                }
                 error => (1, error.to_string()),
             };
             world.exit_code = Some(exit_code);

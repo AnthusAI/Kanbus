@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "3f61feac-e981-40a4-aa08-080511aeab70",
+  "issue_id": "kbs-876d15b1-0603-4f4c-b5c1-a03c74e4b52d",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:15:32.336Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Add login, logout and whoami to both Kanbus CLIs using cli-login",
+    "description": "As a member of a cloud board, I want to sign in from either Kanbus CLI, so I can use the board without AWS credentials.\n\nDepends on the Rust cli-login client and on the standalone deployment in kbs-cafe00e8, which supplies the Cognito client, the broker and the approval pages. Ryan decided the approach on 2026-12-12.\n\nScope, in both kbs (Rust, using the Rust cli-login crate) and the Python CLI (using cli-login from PyPI), at parity and spec first:\n- login <deployment>, login --remote with --expect-email, logout, whoami, and the memory agent commands for machines with no keyring.\n- Discovery: the deployment publishes its public sign-in values at a well-known URL, as Papyrus sites do; nothing secret is stored in .kanbus.yml.\n- One product namespace and one session shared by both CLIs: signing in with one makes the other signed in.\n- Sessions live only in the secure store. No token is printed, logged, written to the repository or passed through environment variables or arguments.\n- Every kanbus-api call from the CLIs carries the session access token; a missing or expired session gives a one-line message naming the login command.\n- Remove or rewrite kbs cloud token, which calls a route no service implements.\n- Agent documentation: how a coding agent in a sandbox signs in with login --remote and the memory agent.\n\nFeature: CLI sign-in\n  Scenario: Sign in locally\n    Given a deployment that publishes its sign-in values\n    When a member runs login and approves in the browser\n    Then whoami shows their identity and no token appears in any output\n  Scenario: Sign in from a machine with no browser\n    Given an agent sandbox with the memory agent running\n    When it runs login --remote with an expected email and that person approves on another device\n    Then the sandbox holds a renewable session\n    And a different approver is refused and nothing is stored\n  Scenario: One session for both CLIs\n    Given a member signed in with the Rust CLI\n    When they run whoami with the Python CLI\n    Then it shows the same signed-in identity\n  Scenario: Logout\n    Given a signed-in member\n    When they log out\n    Then the stored session is removed and the refresh token is revoked, or the failure to revoke is reported",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

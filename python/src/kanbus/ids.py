@@ -5,8 +5,10 @@ Issue identifier generation.
 from __future__ import annotations
 
 import uuid
+from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Iterable, Optional, Set
+from typing import Dict, Iterable, Iterator, List, Optional, Set
 
 from pydantic import BaseModel, Field
 
@@ -56,6 +58,69 @@ def _next_uuid_value() -> str:
     return str(uuid.uuid4())
 
 
+DEFAULT_DISPLAY_IDENTIFIER_LENGTH = 6
+
+_display_identifier_lengths: Dict[str, int] = {}
+
+
+def _display_base(identifier: str) -> str:
+    remainder = identifier
+    if "-" in identifier:
+        key, rest = identifier.split("-", 1)
+        if key and rest:
+            remainder = rest
+    base = remainder.split(".", 1)[0]
+    return base.replace("-", "")
+
+
+def unambiguous_display_lengths(identifiers: Iterable[str]) -> Dict[str, int]:
+    """Find identifiers whose short form collides and the length that separates them.
+
+    :param identifiers: Identifiers shown together in one listing.
+    :type identifiers: Iterable[str]
+    :return: Display length per colliding identifier.
+    :rtype: Dict[str, int]
+    """
+    groups: Dict[str, List[str]] = defaultdict(list)
+    for identifier in identifiers:
+        key_part = identifier.split("-", 1)[0] if "-" in identifier else ""
+        short = _display_base(identifier)[:DEFAULT_DISPLAY_IDENTIFIER_LENGTH]
+        groups[f"{key_part}-{short}"].append(identifier)
+    lengths: Dict[str, int] = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        bases = [_display_base(member) for member in members]
+        longest = max(len(base) for base in bases)
+        length = next(
+            (
+                candidate
+                for candidate in range(
+                    DEFAULT_DISPLAY_IDENTIFIER_LENGTH + 1, longest + 1
+                )
+                if len({base[:candidate] for base in bases}) == len(bases)
+            ),
+            longest,
+        )
+        for member in members:
+            lengths[member] = length
+    return lengths
+
+
+@contextmanager
+def unambiguous_display_ids(identifiers: Iterable[str]) -> Iterator[None]:
+    """Print collision-free identifier lengths for the listing rendered inside.
+
+    :param identifiers: Identifiers shown together in one listing.
+    :type identifiers: Iterable[str]
+    """
+    _display_identifier_lengths.update(unambiguous_display_lengths(identifiers))
+    try:
+        yield
+    finally:
+        _display_identifier_lengths.clear()
+
+
 def format_issue_key(identifier: str, project_context: bool) -> str:
     """
     Produce a display-friendly issue key.
@@ -84,7 +149,10 @@ def format_issue_key(identifier: str, project_context: bool) -> str:
         suffix = f".{suffix}"
 
     normalized = base.replace("-", "")
-    truncated = normalized[:6] if normalized else normalized
+    display_length = _display_identifier_lengths.get(
+        identifier, DEFAULT_DISPLAY_IDENTIFIER_LENGTH
+    )
+    truncated = normalized[:display_length] if normalized else normalized
 
     if project_context:
         return f"{truncated}{suffix}"
@@ -120,7 +188,15 @@ def matches_issue_identifier(candidate: str, full_id: str) -> bool:
     if len(candidate) >= len(full_id):
         return False
 
-    return full_id.startswith(candidate)
+    if full_id.startswith(candidate):
+        return True
+
+    is_lengthened_short_id = (
+        len(candidate) > DEFAULT_DISPLAY_IDENTIFIER_LENGTH
+        and "-" not in candidate
+        and "." not in candidate
+    )
+    return is_lengthened_short_id and _display_base(full_id).startswith(candidate)
 
 
 def generate_issue_identifier(request: IssueIdentifierRequest) -> IssueIdentifierResult:

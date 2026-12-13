@@ -132,6 +132,67 @@ subtitle, so hosts map it from their own records. It is separate from
 `excerpt`, which is a longer blurb clamped to three lines with a More/Less
 toggle.
 
+## Board layout on phones
+
+Below a viewport width of 600 px, `Board` and `IssueCollection` render the
+status columns as sections of one vertical list, with one scroller and the
+current section's header pinned at the top. At 600 px and up, including phones
+in landscape and tablets, the board keeps its side by side columns.
+
+```tsx
+<IssueCollection issues={issues} config={config} layout="auto" stackedBelowWidth={600} />
+```
+
+- `layout` is `"auto"` by default. `"columns"` keeps the horizontal board at
+  every width, and `"stacked"` forces sections at every width, which suits a
+  board embedded in a narrow side panel.
+- `stackedBelowWidth` changes the threshold. The rule uses the viewport width
+  only, so a detail panel that narrows the board does not change the layout.
+- Server rendering and the first hydration pass use columns, and the layout
+  resolves on the client before paint.
+- Give the board a bounded height, as in the columns layout, so that it
+  virtualizes its cards.
+- Collapsed columns share state and the `columnStateKey` storage key across
+  layouts. `.kb-column-header`, `.issue-card` and `aria-expanded` work in both
+  layouts; `.kb-column` and `.kb-column-scroll` exist only in columns. Use
+  `data-layout` on the board root to tell them apart.
+
+## Paging issues by column
+
+A host that loads issues a page at a time per column passes `onColumnNearEnd`
+to `Board` or `IssueCollection`. Do not watch scroll events on internal class
+names such as `.kb-column-scroll`: the stacked layout has no such element, and
+`onColumnNearEnd` works the same in both layouts.
+
+```tsx
+<IssueCollection
+  issues={loadedIssues}
+  config={config}
+  onColumnNearEnd={(columnKey) => loadNextPage(columnKey)}
+  columnNearEndThreshold={10}
+/>
+```
+
+- `onColumnNearEnd(columnKey)` fires when the last loaded card of a column is
+  within `columnNearEndThreshold` cards (default 10) of the end of the range
+  the virtualizer is displaying. The check uses the displayed range, so a
+  selected card kept rendered far away does not make its column look near the
+  end.
+- It fires once per column for a given number of loaded issues. Re-rendering
+  with new issue objects and the same count does not fire again. After the host
+  adds issues, the callback can fire again once the reader nears the new end.
+- A short column that is fully visible on first render fires once. An empty
+  column never fires, and neither does a collapsed column or section; expanding
+  one can fire. In the stacked layout only sections the reader has reached fire.
+- The callback may be a new inline function on every render.
+- It does not retry. A failed page load leaves the issue count unchanged, so
+  the column does not fire again; the host handles retrying its own failed load.
+- Changing the query (the `transitionKey` Board receives from `IssueCollection`)
+  clears what was reported, so a column that ends with the same count after a
+  query change can fire again; a re-render with the same query does not.
+- Crossing the layout breakpoint does not throw and does not report a column
+  again for the same count.
+
 ## Browser acceptance tests
 
 The package-local Gherkin specifications describe React behavior rather than

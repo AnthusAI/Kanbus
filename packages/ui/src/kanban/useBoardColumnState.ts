@@ -22,7 +22,6 @@ function readColumns(key?: string): string[] | null {
  * No transport, schema mutation or global storage key is introduced.
  */
 export function useBoardColumnState({ config, columns, storageKey }: BoardColumnStateOptions) {
-  // Read after mount so server and first client render use the same configuration defaults.
   const [saved, setSaved] = useState<{ key?: string; value: string[] | null } | null>(null);
   useEffect(() => { setSaved({ key: storageKey, value: readColumns(storageKey) }); }, [storageKey]);
   const stored = saved?.key === storageKey ? saved?.value ?? null : null;

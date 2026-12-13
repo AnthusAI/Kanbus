@@ -35,7 +35,6 @@ def given_beads_fixture_repo(context: object) -> None:
     fixture = _fixture_beads_dir()
     shutil.copy(fixture / "issues.jsonl", beads_dir / "issues.jsonl")
     shutil.copy(fixture / "metadata.json", beads_dir / "metadata.json")
-    # Minimal config file so Kanbus CLI can resolve configuration.
     (repo_path / ".kanbus.yml").write_text("", encoding="utf-8")
     context.working_directory = repo_path
     context.last_beads_issue_id = None
@@ -141,7 +140,6 @@ def _load_beads_records(path: Path) -> list[dict]:
 def _capture_last_issue_id(context: object) -> str:
     result = getattr(context, "result", None)
     assert result is not None, "command result missing"
-    # Accept full beads/kanbus identifier with any prefix, case-insensitive
     match = re.search(r"([A-Za-z]+-[A-Za-z0-9.]+)", result.stdout, flags=re.IGNORECASE)
     assert match, "no issue identifier found in stdout"
     return match.group(1).lower()

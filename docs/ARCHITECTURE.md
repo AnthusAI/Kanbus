@@ -8,7 +8,7 @@ Kanbus ships two first-class CLIs—Python and Rust—that execute the same Gher
 
 ## File Organization Model
 
-Kanbus stores each issue as its own JSON file under `project/issues/`, eliminating merge-heavy monoliths and removing any secondary database. Hierarchical types and workflows live in `.kanbus.yml`, keeping schema alongside data. There is exactly one storage path: the JSON files in the repository. No fallbacks, no mirrored SQLite caches, and no daemon-owned state are required to read or list issues.
+Kanbus stores each issue as its own JSON file under `project/issues/`, eliminating merge-heavy monoliths and removing any secondary database. Hierarchical types and workflows live in `.kanbus.yml`, keeping schema alongside data. In the two file-based ways to run Kanbus (local files and files in the cloud) there is exactly one storage path: the JSON files in the repository. No fallbacks, no mirrored SQLite caches, and no daemon-owned state are required to read or list issues. The third way to run Kanbus stores the same files as S3 objects behind the Kanbus API, with a DynamoDB catalog used only as a query index; see [Getting Started](GETTING_STARTED.md).
 
 ## Subsystems
 
@@ -26,7 +26,7 @@ Both runtimes keep the same module boundaries. Names below are shared between `r
 | Wiki | `wiki*`, `console_wiki` (Rust) | Jinja plus Markus page rendering. |
 | Integrations | `beads_write`, `migration`, `jira_sync`, `snyk_sync`, `github_security_sync` | Beads interop and external trackers. |
 | AI | `ai_credentials`, `summarize`, `litellm_completion`, `llm_cost` | Optional summaries; never required for core commands. |
-| Console (Rust only) | `console_backend`, `console_snapshot*`, `console_ui_state`, `bin/console_local`, `bin/console_lambda` | The HTTP and SSE server behind the web console, plus the Lambda adapter. |
+| Console (Rust only) | `console_backend`, `console_snapshot*`, `console_ui_state`, `bin/console_local` | The HTTP and SSE server behind the web console, plus the Lambda adapter. |
 
 ## Console Server Async Rule
 
@@ -43,7 +43,7 @@ Kanbus records an append-only event log under `project/events/` (and `project-lo
 We benchmarked end-to-end “list all beads” latency using the Beads project itself as real-world data:
 
 - Dataset: cloned `beads` repository into `tmp/beads`, normalized `.beads/issues.jsonl`, and converted 836 issues into `project/issues/*.json`.
-- Commands (5 runs each, cache cleared between runs): `bd --no-daemon list`; `python -m kanbus.cli --beads list`; `kanbusr --beads list`; `python -m kanbus.cli list`; `kanbusr list`.
+- Commands (5 runs each, cache cleared between runs): `bd --no-daemon list`; `python -m kanbus.cli --beads list`; `kbs --beads list`; `python -m kanbus.cli list`; `kbs list`.
 - Metric: wall-clock time from process start to completed output.
 
 The results show that fast listing does not require a SQLite sidecar. Kanbus streams directly from JSON files while matching or beating the SQLite-backed Beads path, removing an entire class of synchronization failures and simplifying the mental model for operators and contributors.
@@ -60,30 +60,30 @@ Takeaway: direct JSON reads keep response time low in steady state without a sec
 
 ## ID Generation Strategy
 
-Kanbus uses flat hash-based IDs (e.g., `kanbus-a1b2c3`) with explicit parent pointers, rather than hierarchical IDs encoded in the identifier itself (e.g., `kanbus-0lb.1`, `kanbus-0lb.2`).
+Kanbus uses flat random IDs (a project prefix and a UUID, such as `kanbus-3b0e2564-f46c-424e-afe7-08b2e43c0ac9`, shown in short form as `kanbus-3b0e25`) with explicit parent pointers, rather than hierarchical IDs encoded in the identifier itself (e.g., `proj-0lb.1`, `proj-0lb.2`).
 
 ### Why Hierarchical IDs Cause Collisions
 
 Beads-style hierarchical IDs embed parent-child relationships directly in the ID format:
-- Parent: `tskl-0lb`
-- Child 1: `tskl-0lb.1`
-- Child 2: `tskl-0lb.2`
+- Parent: `proj-0lb`
+- Child 1: `proj-0lb.1`
+- Child 2: `proj-0lb.2`
 
 This approach breaks down when multiple agents create children concurrently:
 
-1. Agent A reads parent `tskl-0lb`, sees it has 2 children, creates `tskl-0lb.3`
-2. Agent B reads parent `tskl-0lb` (same state), sees it has 2 children, creates `tskl-0lb.3`
+1. Agent A reads parent `proj-0lb`, sees it has 2 children, creates `proj-0lb.3`
+2. Agent B reads parent `proj-0lb` (same state), sees it has 2 children, creates `proj-0lb.3`
 3. Both agents commit their changes
-4. Git merge succeeds (different files), but both issues have ID `tskl-0lb.3`
+4. Git merge succeeds (different files), but both issues have ID `proj-0lb.3`
 
 The collision occurs because the ID generation depends on reading the current count of children, which becomes stale in concurrent workflows.
 
 ### The Kanbus Approach
 
-Kanbus generates IDs using SHA256 hashes of the title plus a random nonce, producing globally unique identifiers without coordination:
-- Parent: `kanbus-a1b2c3`
-- Child 1: `kanbus-d4e5f6` (with `parent: kanbus-a1b2c3` field)
-- Child 2: `kanbus-g7h8i9` (with `parent: kanbus-a1b2c3` field)
+Kanbus generates each ID from a project prefix and a random UUID, producing globally unique identifiers without coordination:
+- Parent: `kanbus-a1b2c3d4-...`
+- Child 1: `kanbus-d4e5f6a7-...` (with a `parent` field naming the parent's full ID)
+- Child 2: `kanbus-c7d8e9f0-...` (with the same `parent` field)
 
 Multiple agents can create children of the same parent simultaneously without collision risk. The hierarchy is maintained through explicit parent pointers in the issue data, not encoded in the ID format.
 

@@ -114,6 +114,16 @@ Policy guidance now runs through the lifecycle hook engine as a built-in provide
 - `--no-guidance` and `KANBUS_NO_GUIDANCE` suppress policy guidance only.
 - External project hooks remain active unless hooks are globally disabled.
 
+## Trust and executed code
+
+Hooks run arbitrary commands from `.kanbus.yml`, so a cloned repository must not be able to run code on your machine just because you used `kbs` in it. External hooks stay inert until you approve them for that clone, the same way `direnv allow` works.
+
+- Approval is stored outside the repository, in `~/.kanbus/trusted-hooks.json` (override the location with `KANBUS_HOOK_TRUST_FILE`).
+- An approval is keyed by the repository path and a fingerprint of the hook configuration. Editing any hook command, working directory or environment invalidates the approval.
+- While hooks are unapproved, Kanbus prints one notice per command and skips the external hooks. The built-in policy guidance provider is unaffected.
+- `kbs hooks trust` approves the hooks currently defined; `kbs hooks untrust` withdraws that approval. Review them first with `kbs hooks list`.
+- In CI, where nobody can run `kbs hooks trust`, set `KANBUS_TRUST_HOOKS=1` for jobs that run repositories you control.
+
 ## CLI operations
 
 ```bash
@@ -122,6 +132,10 @@ kbs hooks list
 
 # validate configuration and executable paths
 kbs hooks validate
+
+# approve or withdraw approval of this repository's hooks on this machine
+kbs hooks trust
+kbs hooks untrust
 
 # disable all hooks for one command
 kbs --no-hooks list

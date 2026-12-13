@@ -1,8 +1,8 @@
 """
 Compatibility shim for the renamed Python package.
 
-`kanbusr` mirrors `kanbus` to keep imports working while the distribution
-name on PyPI is now `kanbusr`.
+`kanbusr` mirrors `kanbus` so code written against the old import name keeps
+working. The distribution on PyPI is `kanbus`.
 """
 
 from kanbus import *  # noqa: F401,F403

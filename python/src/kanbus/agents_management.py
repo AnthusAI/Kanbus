@@ -43,6 +43,7 @@ KANBUS_SECTION_LINES = [
 KANBUS_SECTION_TEXT = "\n".join(KANBUS_SECTION_LINES)
 AGENTS_HEADER_LINES = ["# Agent Instructions", ""]
 PROJECT_MANAGEMENT_FILENAME = "CONTRIBUTING_AGENT.md"
+MANAGED_SECTION_MAX_LEVEL = 2
 
 
 @dataclass(frozen=True)
@@ -394,22 +395,50 @@ def _confirm_overwrite() -> bool:
 
 
 def _find_kanbus_sections(lines: List[str]) -> List[SectionMatch]:
+    """Find managed Kanbus sections: top-level (H1/H2) headings naming Kanbus.
+
+    Headings inside fenced code blocks are shell comments, not headings, and
+    deeper headings are project-owned subsections that setup must preserve.
+    """
     matches: List[SectionMatch] = []
-    for index, line in enumerate(lines):
-        header = _parse_header(line)
+    headers = _scan_headers(lines)
+    for index, header in enumerate(headers):
         if not header:
             continue
         level, text = header
-        if "kanbus" not in text.lower():
+        if level > MANAGED_SECTION_MAX_LEVEL or "kanbus" not in text.lower():
             continue
         end = _find_section_end(lines, index + 1, level)
         matches.append(SectionMatch(start=index, end=end, level=level))
     return matches
 
 
+def _scan_headers(lines: List[str]) -> List[Optional[Tuple[int, str]]]:
+    """Parse headings per line, ignoring lines inside fenced code blocks."""
+    headers: List[Optional[Tuple[int, str]]] = []
+    fence: Optional[str] = None
+    for line in lines:
+        marker = _fence_marker(line)
+        if marker is not None:
+            if fence is None:
+                fence = marker
+            elif marker == fence:
+                fence = None
+            headers.append(None)
+            continue
+        headers.append(None if fence is not None else _parse_header(line))
+    return headers
+
+
+def _fence_marker(line: str) -> Optional[str]:
+    match = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
+    return match.group(1)[0] if match else None
+
+
 def _find_section_end(lines: List[str], start: int, level: int) -> int:
+    headers = _scan_headers(lines)
     for index in range(start, len(lines)):
-        header = _parse_header(lines[index])
+        header = headers[index]
         if not header:
             continue
         next_level, _ = header
@@ -468,8 +497,7 @@ def _insert_kanbus_section(lines: List[str], section_lines: List[str]) -> str:
 
 
 def _find_insert_index(lines: List[str]) -> int:
-    for index, line in enumerate(lines):
-        header = _parse_header(line)
+    for index, header in enumerate(_scan_headers(lines)):
         if header and header[0] == 1:
             insert_index = index + 1
             while insert_index < len(lines) and not lines[insert_index].strip():

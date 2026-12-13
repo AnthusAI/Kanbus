@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "8e1c2fdf-2f2a-4ac6-9a7e-6c0802329f55",
+  "issue_id": "kbs-832a2110-b276-490f-ae6e-328e9ece14b2",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T13:36:08.545Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Choose the AWS account for the Team boards S3 proof and record it",
+    "description": "Ryan said on 2026-12-12 that the AWS setup has been split into several accounts since October, so the S3 and kanbus-api work in this epic needs a target account. Known from October: 494166748521 is kanbus-production (hosts the kanb.us site); Chatticus deploys kanbus-api in its own accounts and Prospectus in papyrus-production. Those are product deployments, not a place for Kanbus's own proof runs.\n\nNeeds AWS, so it runs on Ryan's M1 through Remote Control after he signs in to the Endymion SSO (admin profile Endymion). Cloud threads never get AWS credentials. Ask Ryan for the M1 session when this task is picked up, not before.\n\nSteps:\n- List the organization accounts and what already runs in each.\n- Recommend one account for the import, export and catalog-rebuild proof (a non-production account if one exists; otherwise an isolated test namespace in kanbus-production) and get Ryan's pick.\n- Record the account id, profile name, region, bucket and table naming on this issue and in the epic.\n\nAcceptance: Ryan has chosen the account and the choice is recorded here. No resources are created by this task. This blocks only the real AWS proof in step 2, not the CI-tested implementation.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

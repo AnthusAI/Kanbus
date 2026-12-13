@@ -114,12 +114,10 @@ def _rewrite_id_references(
         nonlocal rewrite_count
         full_match = match.group(0)
 
-        # Check if this is a full ID in valid_ids
         if full_match in valid_ids:
             rewrite_count += 1
             return full_match.replace(old_key, new_key, 1)
 
-        # Check if this could be a short ID (6+ chars) that matches a full ID prefix
         for valid_id in valid_ids:
             if valid_id.startswith(full_match):
                 rewrite_count += 1
@@ -154,7 +152,6 @@ def plan_rekey(
     """
     _validate_project_key(new_key)
 
-    # If already rekeyed to this key, return empty plan
     if old_key == new_key:
         return RekeyPlan(old_key, new_key, {}, {})
 
@@ -241,7 +238,6 @@ def execute_rekey(root: Path, plan: RekeyPlan) -> None:
 
         if "comments" in issue_data and issue_data["comments"]:
             for comment in issue_data["comments"]:
-                # Comments use "text" field, not "body"
                 text_field = "text" if "text" in comment else "body"
                 if text_field in comment and comment[text_field]:
                     rewritten, count = _rewrite_id_references(

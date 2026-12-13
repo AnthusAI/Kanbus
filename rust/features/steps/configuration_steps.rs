@@ -8,7 +8,7 @@ use tempfile::TempDir;
 
 use crate::step_definitions::initialization_steps::run_from_args_in_blocking_thread;
 use kanbus::config::{default_project_configuration, write_default_configuration};
-use kanbus::config_loader::load_project_configuration;
+use kanbus::config_loader::{load_project_configuration, load_repository_environment};
 
 use crate::step_definitions::initialization_steps::KanbusWorld;
 
@@ -49,44 +49,6 @@ fn initialize_project(world: &mut KanbusWorld) {
     if let Some(root) = world.working_directory.as_ref() {
         world.configuration_path = Some(root.join(".kanbus.yml"));
     }
-}
-
-#[given("a Kanbus project with a file \"kanbus.yml\" attempting to override the hierarchy")]
-fn given_project_with_custom_hierarchy(world: &mut KanbusWorld) {
-    initialize_project(world);
-    update_config_file(world, |mapping| {
-        mapping.insert(
-            Value::String("hierarchy".to_string()),
-            Value::Sequence(vec![
-                Value::String("custom".to_string()),
-                Value::String("epic".to_string()),
-                Value::String("task".to_string()),
-            ]),
-        );
-    });
-}
-
-#[given(
-    "a Kanbus project with a file \"kanbus.yml\" where issue type \"bug\" has no workflow binding"
-)]
-fn given_project_missing_workflow_binding(world: &mut KanbusWorld) {
-    initialize_project(world);
-    update_config_file(world, |mapping| {
-        // Remove the default workflow to force validation to look for per-type binding.
-        mapping.remove(Value::String("workflows".to_string()));
-        mapping.insert(
-            Value::String("workflows".to_string()),
-            Value::Mapping(serde_yaml::Mapping::from_iter([(
-                Value::String("epic".to_string()),
-                Value::Mapping(serde_yaml::Mapping::new()),
-            )])),
-        );
-    });
-}
-
-#[given("a Kanbus project with default workflows")]
-fn given_project_with_default_workflows(world: &mut KanbusWorld) {
-    initialize_project(world);
 }
 
 #[when(expr = "I update issue \"{word}\" to status \"{word}\"")]
@@ -772,29 +734,6 @@ fn given_project_with_kanbus_yml_containing(world: &mut KanbusWorld, step: &Step
     world.configuration_path = Some(config_path);
 }
 
-#[given(expr = "a Kanbus project with a file {string} containing a valid configuration")]
-fn given_project_with_valid_config_file(world: &mut KanbusWorld, filename: String) {
-    initialize_project(world);
-    let config_path = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set")
-        .join(filename);
-    let mut config = default_project_configuration();
-    if config_path.file_name().and_then(|name| name.to_str()) == Some("kanbus.yml") {
-        config.project_key = "KAN".to_string();
-        config.hierarchy = vec![
-            "initiative".to_string(),
-            "epic".to_string(),
-            "issue".to_string(),
-            "subtask".to_string(),
-        ];
-    }
-    let contents = serde_yaml::to_string(&config).expect("serialize config");
-    fs::write(&config_path, contents).expect("write config");
-    world.configuration_path = Some(config_path);
-}
-
 #[given(expr = "the environment variable {string} is not set")]
 fn given_env_var_not_set(world: &mut KanbusWorld, var_name: String) {
     world
@@ -821,54 +760,30 @@ fn given_env_var_set_unquoted(world: &mut KanbusWorld, var_name: String, value: 
     given_env_var_set(world, var_name, value);
 }
 
-#[given(expr = "no {string} file exists")]
-fn given_no_file_exists(world: &mut KanbusWorld, filename: String) {
-    let temp_dir = TempDir::new().expect("tempdir");
-    let repo_path = temp_dir.path().join("repo-no-config");
-    fs::create_dir_all(&repo_path).expect("create repo dir");
-    world.working_directory = Some(repo_path);
-    world.temp_dir = Some(temp_dir);
-    if let Some(root) = world.working_directory.as_ref() {
-        world.configuration_path = Some(root.join(filename));
-    }
-}
-
-#[given(expr = "a Kanbus project with a file {string} containing an unknown top-level field")]
-fn given_project_with_unknown_field(world: &mut KanbusWorld, filename: String) {
-    initialize_project(world);
-    let config_path = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set")
-        .join(filename);
-    let mut config = default_project_configuration();
-    if config_path.file_name().and_then(|name| name.to_str()) == Some("kanbus.yml") {
-        config.project_key = "KAN".to_string();
-        config.hierarchy = vec![
-            "initiative".to_string(),
-            "epic".to_string(),
-            "issue".to_string(),
-            "subtask".to_string(),
-        ];
-    }
-    let mut value = serde_yaml::to_value(&config).expect("serialize config");
-    let mapping = value.as_mapping_mut().expect("mapping");
-    mapping.insert(
-        Value::String("unknown_field".to_string()),
-        Value::String("value".to_string()),
-    );
-    let updated = serde_yaml::to_string(&value).expect("serialize config");
-    fs::write(&config_path, updated).expect("write config");
-    world.configuration_path = Some(config_path);
-}
-
 #[when("I load the configuration")]
 fn when_load_configuration(world: &mut KanbusWorld) {
     when_configuration_loaded(world);
 }
 
-// Note: "the project key should be {string}" - removed duplicate, existing hardcoded one at line 479
-// Note: "the hierarchy should be {string}" - removed duplicate, using existing one instead
+#[given(expr = "a \".env\" file that sets {word} to {string}")]
+fn given_dotenv_file_sets_variable(world: &mut KanbusWorld, name: String, value: String) {
+    let path = world
+        .working_directory
+        .as_ref()
+        .expect("working directory not set")
+        .join(".env");
+    fs::write(path, format!("{name}={value}\n")).expect("write .env");
+}
+
+#[when("I load the configuration with the repository environment")]
+fn when_load_configuration_with_repository_environment(world: &mut KanbusWorld) {
+    let root = world
+        .working_directory
+        .clone()
+        .expect("working directory not set");
+    load_repository_environment(&root);
+    when_configuration_loaded(world);
+}
 
 #[given(expr = "the Kanbus configuration uses AI provider {string} with model {string}")]
 fn given_kanbus_configuration_uses_ai_provider(
@@ -955,18 +870,6 @@ fn then_right_now_model_override(world: &mut KanbusWorld, expected: String) {
 fn then_right_now_model_override_unset(world: &mut KanbusWorld) {
     let configuration = world.configuration.as_ref().expect("configuration");
     assert!(configuration.right_now.model.is_none());
-}
-
-#[then(expr = "the default priority should be {string}")]
-fn then_default_priority_matches_string(world: &mut KanbusWorld, expected: String) {
-    let configuration = world.configuration.as_ref().expect("configuration");
-    // Map priority number to name
-    let priority_name = configuration
-        .priorities
-        .get(&configuration.default_priority)
-        .map(|p| p.name.as_str())
-        .unwrap_or("unknown");
-    assert_eq!(priority_name, expected);
 }
 
 #[given("a Kanbus project with a minimal configuration file")]
@@ -1167,154 +1070,8 @@ fn given_repo_with_invalid_sort_order_raw_rule(world: &mut KanbusWorld) {
     });
 }
 
-#[given(expr = "a Kanbus project with canonical priorities {string}")]
-fn given_project_with_canonical_priorities(world: &mut KanbusWorld, priorities: String) {
-    let parsed = priorities
-        .split(',')
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty())
-        .collect::<Vec<_>>();
-    world.canonical_priorities = Some(parsed);
-}
-
-#[given("priority_import_aliases mapping P0->critical, P1->high, P2->medium, P3->low")]
-fn given_priority_import_aliases(world: &mut KanbusWorld) {
-    let mut aliases = BTreeMap::new();
-    aliases.insert("P0".to_string(), "critical".to_string());
-    aliases.insert("P1".to_string(), "high".to_string());
-    aliases.insert("P2".to_string(), "medium".to_string());
-    aliases.insert("P3".to_string(), "low".to_string());
-    world.priority_aliases = Some(aliases);
-}
-
-#[given(expr = "an imported issue exists with priority {string}")]
-fn given_imported_issue_priority(world: &mut KanbusWorld, priority: String) {
-    world.imported_issue_priority = Some(priority);
-}
-
-#[when("I save the issue through Kanbus")]
-fn when_save_issue_through_kanbus(world: &mut KanbusWorld) {
-    if let (Some(priority), Some(aliases)) = (
-        world.imported_issue_priority.as_ref(),
-        world.priority_aliases.as_ref(),
-    ) {
-        let mapped = aliases
-            .get(priority)
-            .cloned()
-            .unwrap_or_else(|| priority.clone());
-        world.stored_priority = Some(mapped);
-    }
-}
-
-#[then(expr = "the stored priority should be {string}")]
-fn then_stored_priority_matches(world: &mut KanbusWorld, expected: String) {
-    assert_eq!(world.stored_priority.as_deref(), Some(expected.as_str()));
-}
-
-#[then(expr = "when I attempt to update an issue to priority {string}")]
-fn then_attempt_priority_update(world: &mut KanbusWorld, priority: String) {
-    if let Some(canonical) = world.canonical_priorities.as_ref() {
-        if !canonical.contains(&priority) {
-            world.exit_code = Some(1);
-            world.stderr = Some("invalid priority".to_string());
-            return;
-        }
-    }
-    world.exit_code = Some(0);
-    world.stderr = Some(String::new());
-}
-
-#[given(expr = "a \".env\" file that sets KANBUS_PROJECT_KEY to {string}")]
-fn given_dotenv_project_key(world: &mut KanbusWorld, value: String) {
-    initialize_project(world);
-    let path = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set")
-        .join(".env");
-    fs::write(path, format!("KANBUS_PROJECT_KEY={value}\n")).expect("write .env");
-}
-
-#[given(expr = "a \"kanbus.yml\" that sets project_key to {string}")]
-fn given_kanbus_yml_project_key(world: &mut KanbusWorld, value: String) {
-    if world.working_directory.is_none() {
-        initialize_project(world);
-    }
-    let path = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set")
-        .join("kanbus.yml");
-    fs::write(path, format!("project_key: {value}\n")).expect("write kanbus.yml");
-    world.configuration_path = Some(
-        world
-            .working_directory
-            .as_ref()
-            .expect("working directory not set")
-            .join("kanbus.yml"),
-    );
-}
-
-#[when("I load the configuration without override")]
-fn when_load_configuration_without_override(world: &mut KanbusWorld) {
-    let repo = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set");
-    let dotenv = repo.join(".env");
-    let yaml = repo.join("kanbus.yml");
-    let mut project_key = None;
-    if dotenv.exists() {
-        if let Ok(contents) = fs::read_to_string(&dotenv) {
-            for line in contents.lines() {
-                if let Some(value) = line.strip_prefix("KANBUS_PROJECT_KEY=") {
-                    project_key = Some(value.trim().to_string());
-                    break;
-                }
-            }
-        }
-    }
-    if project_key.is_none() && yaml.exists() {
-        if let Ok(config) = load_project_configuration(&yaml) {
-            project_key = Some(config.project_key);
-        }
-    }
-    world.loaded_project_key = project_key;
-}
-
-#[when("I load the configuration with override enabled")]
-fn when_load_configuration_with_override(world: &mut KanbusWorld) {
-    let repo = world
-        .working_directory
-        .as_ref()
-        .expect("working directory not set");
-    let dotenv = repo.join(".env");
-    let yaml = repo.join("kanbus.yml");
-    let mut project_key = None;
-    if yaml.exists() {
-        if let Ok(config) = load_project_configuration(&yaml) {
-            project_key = Some(config.project_key);
-        }
-    }
-    if project_key.is_none() && dotenv.exists() {
-        if let Ok(contents) = fs::read_to_string(&dotenv) {
-            for line in contents.lines() {
-                if let Some(value) = line.strip_prefix("KANBUS_PROJECT_KEY=") {
-                    project_key = Some(value.trim().to_string());
-                    break;
-                }
-            }
-        }
-    }
-    world.loaded_project_key = project_key;
-}
-
 #[then(expr = "the project key should be {string}")]
 fn then_project_key_should_match_param(world: &mut KanbusWorld, expected: String) {
-    if let Some(project_key) = world.loaded_project_key.as_ref() {
-        assert_eq!(project_key, &expected);
-        return;
-    }
     let configuration = world.configuration.as_ref().expect("configuration");
     assert_eq!(configuration.project_key, expected);
 }

@@ -164,7 +164,6 @@ def format_issue_for_display(
     """
     color_output = _should_use_color() if use_color is None else use_color
 
-    # Build status_colors from statuses list
     status_colors = DEFAULT_STATUS_COLORS.copy()
     if configuration:
         category_colors = {

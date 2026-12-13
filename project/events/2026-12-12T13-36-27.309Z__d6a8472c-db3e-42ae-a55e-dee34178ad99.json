@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "d6a8472c-db3e-42ae-a55e-dee34178ad99",
+  "issue_id": "kbs-d75be98d-7c11-4b40-876d-77b31704238c",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-12T13:36:27.309Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "labels": {
+        "from": [
+          "acceptance-review"
+        ],
+        "to": [
+          "acceptance-review",
+          "team-boards"
+        ]
+      },
+      "parent": {
+        "from": null,
+        "to": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38"
+      }
+    }
+  }
+}

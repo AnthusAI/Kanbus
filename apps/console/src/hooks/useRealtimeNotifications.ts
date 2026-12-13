@@ -47,10 +47,6 @@ export function useRealtimeNotifications({
                 };
                 snapshotRef.current = nextSnapshot;
                 setSnapshot(nextSnapshot);
-                console.info("[notifications] applied issue update immediately", {
-                  type: event.type,
-                  issueId: event.issue_id
-                });
                 break;
               }
             }
@@ -67,9 +63,6 @@ export function useRealtimeNotifications({
                 };
                 snapshotRef.current = nextSnapshot;
                 setSnapshot(nextSnapshot);
-                console.info("[notifications] applied issue deletion immediately", {
-                  issueId: event.issue_id
-                });
               } else {
                 fetchSnapshot(apiBase).then(setSnapshot).catch(console.error);
               }

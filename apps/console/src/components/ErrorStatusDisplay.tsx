@@ -39,7 +39,6 @@ export function ErrorStatusDisplay({ errorTime }: { errorTime: number }) {
       setDuration(formatDuration(elapsedSeconds));
     };
 
-    // Update immediately and then every second
     updateTime();
     animationRef.current = setInterval(updateTime, 1000);
 
@@ -50,13 +49,11 @@ export function ErrorStatusDisplay({ errorTime }: { errorTime: number }) {
     };
   }, []);
 
-  // Animate the duration text with GSAP when it changes
   useEffect(() => {
     if (!durationRef.current) {
       return;
     }
 
-    // Smooth crossfade animation
     gsap.fromTo(
       durationRef.current,
       {

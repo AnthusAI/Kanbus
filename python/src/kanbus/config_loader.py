@@ -78,7 +78,6 @@ def load_project_configuration(path: Path) -> ProjectConfiguration:
         raise ConfigurationError("configuration file not found")
 
     data = _load_configuration_data(path)
-    _validate_canonical_config_overrides(path, data)
     override = _load_override_configuration(path.parent / ".kanbus.override.yml")
     # Nested defaults are mutated by normalization and environment overrides;
     # keep each loaded project isolated from the process-wide template.
@@ -135,7 +134,7 @@ def load_project_configuration(path: Path) -> ProjectConfiguration:
                     "followed by s, m, or h"
                 ) from error
         if _has_unknown_fields(error):
-            raise ConfigurationError("unknown configuration fields") from error
+            raise ConfigurationError(_unknown_fields_message(error)) from error
         raise ConfigurationError(str(error)) from error
 
     errors = validate_project_configuration(configuration)
@@ -333,15 +332,6 @@ def _load_dotenv(path: Path) -> None:
     load_dotenv_file(path)
 
 
-def _validate_canonical_config_overrides(path: Path, data: dict) -> None:
-    if path.name != "kanbus.yml":
-        return
-    if "hierarchy" in data:
-        canonical = ["initiative", "epic", "issue", "subtask"]
-        if data["hierarchy"] != canonical:
-            raise ConfigurationError("hierarchy is fixed")
-
-
 def _validate_type_workflow_bindings(
     configuration: ProjectConfiguration,
 ) -> list[str]:
@@ -480,7 +470,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f'"{class_name}"'
                 )
 
-    # Validate categories
     if not configuration.categories:
         errors.append("categories must not be empty")
     else:
@@ -491,13 +480,11 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                 break
             category_names.add(category.name)
 
-    # Validate statuses
     if not configuration.statuses:
         errors.append("statuses must not be empty")
         _validate_sort_order(configuration, errors)
         return errors
 
-    # Validate status categories
     if configuration.categories:
         category_names = {category.name for category in configuration.categories}
         for status in configuration.statuses:
@@ -506,7 +493,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f"status '{status.key}' references undefined category '{status.category}'"
                 )
 
-    # Check for duplicate status keys
     status_keys = set()
     status_names = set()
     for status in configuration.statuses:
@@ -519,7 +505,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
             break
         status_names.add(status.name)
 
-    # Build set of valid status keys
     valid_statuses = {s.key for s in configuration.statuses}
 
     if router is not None and router.enabled and router.workflow is not None:
@@ -535,13 +520,11 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                     f'router.workflow.terminal references undefined status "{status}"'
                 )
 
-    # Validate that initial_status exists in statuses
     if configuration.initial_status not in valid_statuses:
         errors.append(
             f"initial_status '{configuration.initial_status}' must exist in statuses"
         )
 
-    # Validate that all workflow states exist in statuses
     for workflow_name, workflow in configuration.workflows.items():
         for from_status, transitions in workflow.items():
             if from_status not in valid_statuses:
@@ -554,7 +537,6 @@ def validate_project_configuration(configuration: ProjectConfiguration) -> list[
                         f"workflow '{workflow_name}' references undefined status '{to_status}'"
                     )
 
-    # Validate transition labels
     if not configuration.transition_labels:
         errors.append("transition_labels must not be empty")
         _validate_sort_order(configuration, errors)
@@ -723,11 +705,15 @@ STANDUP_LOOKBACK_HOURS_MIGRATION_MESSAGE = (
 )
 
 
+EXTERNAL_PROJECTS_REMOVED_MESSAGE = (
+    "external_projects has been replaced by virtual_projects; "
+    "rename external_projects to virtual_projects in your configuration"
+)
+
+
 def _reject_legacy_fields(data: dict) -> None:
     if "external_projects" in data:
-        if "virtual_projects" not in data:
-            data["virtual_projects"] = data["external_projects"]
-        data.pop("external_projects", None)
+        raise ConfigurationError(EXTERNAL_PROJECTS_REMOVED_MESSAGE)
 
 
 def _reject_standup_lookback_hours(data: dict) -> None:
@@ -748,6 +734,19 @@ def _has_standup_lookback_hours(error: ValidationError) -> bool:
         ):
             return True
     return False
+
+
+def _unknown_fields_message(error: ValidationError) -> str:
+    """Name the first unknown key and suggest upgrading, matching the Rust text."""
+    unknown_key = next(
+        str(item["loc"][-1])
+        for item in error.errors()
+        if item.get("type") == "extra_forbidden"
+    )
+    return (
+        f"unknown configuration fields: {unknown_key}. A newer Kanbus may have "
+        "written this file; upgrade Kanbus (see docs/UPGRADING.md)."
+    )
 
 
 def _has_unknown_fields(error: ValidationError) -> bool:

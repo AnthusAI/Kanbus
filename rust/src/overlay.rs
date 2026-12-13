@@ -1076,7 +1076,6 @@ mod tests {
 
     #[test]
     fn resolve_issue_prefers_newer_overlay() {
-        // Use relative times so the test is stable regardless of wall clock.
         let now = Utc::now();
         let base_time = now - Duration::hours(2);
         let overlay_time = now - Duration::hours(1);

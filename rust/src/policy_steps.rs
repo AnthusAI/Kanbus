@@ -106,7 +106,6 @@ impl Default for StepRegistry {
 /// Build the list of all built-in step definitions.
 fn build_step_definitions() -> Vec<StepDefinition> {
     vec![
-        // Given steps (preconditions/filters)
         StepDefinition::new(
             "Filter by issue type",
             StepCategory::Given,
@@ -149,7 +148,6 @@ fn build_step_definitions() -> Vec<StepDefinition> {
             r#"^the custom field "([^"]+)" is set$"#,
             given_custom_field_is_set,
         ),
-        // When steps (trigger conditions)
         StepDefinition::new(
             "Filter by transition target",
             StepCategory::When,
@@ -220,7 +218,6 @@ fn build_step_definitions() -> Vec<StepDefinition> {
             r"^listing ready issues$",
             when_listing_ready_issues,
         ),
-        // Then steps (assertions/policy rules)
         StepDefinition::new(
             "Assert field is set",
             StepCategory::Then,
@@ -336,8 +333,6 @@ fn build_step_definitions() -> Vec<StepDefinition> {
     ]
 }
 
-// Given step handlers
-
 fn given_issue_type_is(context: &PolicyContext, captures: &regex::Captures) -> StepResult {
     let expected_type = &captures[1];
     if context.issue().issue_type == expected_type {
@@ -381,8 +376,6 @@ fn given_issue_status_is(context: &PolicyContext, captures: &regex::Captures) ->
         Ok(StepOutcome::Skip)
     }
 }
-
-// When step handlers
 
 fn when_transitioning_to(context: &PolicyContext, captures: &regex::Captures) -> StepResult {
     let status = &captures[1];
@@ -476,8 +469,6 @@ fn when_listing_ready_issues(context: &PolicyContext, _captures: &regex::Capture
         Ok(StepOutcome::Skip)
     }
 }
-
-// Then step handlers
 
 fn then_issue_must_have_field(context: &PolicyContext, captures: &regex::Captures) -> StepResult {
     let field = &captures[1];

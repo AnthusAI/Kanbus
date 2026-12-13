@@ -77,7 +77,6 @@ def pull_from_jira(
     existing_ids = list_issue_identifiers(issues_dir)
     jira_key_index = _build_jira_key_index(existing_ids, issues_dir)
 
-    # Pre-assign Kanbus IDs to new issues so parent links can be resolved
     jira_key_to_kanbus_id: Dict[str, str] = dict(jira_key_index)
     new_issue_ids: Dict[str, str] = {}
     all_existing: Set[str] = set(existing_ids)
@@ -130,11 +129,6 @@ def pull_from_jira(
         print(f'{action}  {jira_key:<12}  {short_key:<14}  "{kanbus_issue.title}"')
 
         if not dry_run:
-            """
-            TODO(Epic 4): Route Jira sync issue writes through persist_issue_mutation.
-            Bulk pull/update paths emit no per-issue events today; routing requires
-            defining sync-specific mutation kinds without breaking jira_pull specs.
-            """
             write_issue_to_file(kanbus_issue, issue_path)
 
         if action == "updated":

@@ -64,8 +64,8 @@ sudo apt-get install -y build-essential perl pkg-config libssl-dev
 Run the CLI:
 
 ```bash
-./target/debug/kanbusr --version
-./target/debug/kanbusr doctor
+./target/debug/kbs --version
+./target/debug/kbs doctor
 ```
 
 ## Verify
@@ -87,7 +87,7 @@ Run locally:
 
 ```bash
 python tools/build_rust_release.py
-python tools/run_beads_interop_suite.py --bd-binary "$(command -v bd)" --rust-binary rust/target/release/kanbusr
+python tools/run_beads_interop_suite.py --bd-binary "$(command -v bd)" --rust-binary rust/target/release/kbs
 ```
 
 CI runs this suite in the `beads-interop` job after the standard quality gates.
@@ -108,8 +108,8 @@ Rust publish guardrails:
 ## Prebuilt Binaries
 
 Release artifacts include:
-- `kbs` (symlink to `kanbusr`): CLI for issue management (create, list, update, close, comment, etc.)
-- `kbsc` (symlink to `kanbus-console`): Web UI server for realtime kanban board visualization
+- `kbs`: CLI for issue management (create, list, update, close, comment, etc.)
+- `kbsc`: Web UI server for realtime kanban board visualization
 
 The console server provides a React-based UI with Server-Sent Events for live updates. Run it locally with:
 
@@ -118,6 +118,8 @@ CONSOLE_DATA_ROOT=/path/to/project kbsc
 ```
 
 Then open http://127.0.0.1:5174 in your browser to view your kanban board.
+
+`kbsc` listens on all interfaces (`0.0.0.0`) by default, so the board is also reachable from other devices on your network; reads are unauthenticated there and writes are accepted from localhost only. Set `CONSOLE_HOST=127.0.0.1` to restrict it to this machine.
 
 **macOS (Apple Silicon):** If `kbsc` is immediately killed (`zsh: killed kbsc`), macOS is likely killing a *copy* of the ad-hoc signed binary. Use a symlink instead of a copy so the same binary that was built is executed: `ln -sf $(pwd)/rust/target/release/kbsc ~/.cargo/bin/kbsc`. Or run the binary by path: `./rust/target/release/kbsc`.
 

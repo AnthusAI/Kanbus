@@ -100,7 +100,6 @@ def test_overlay_config_for_project_without_root_config(
 ) -> None:
     project_dir = tmp_path / "project"
     project_dir.mkdir(parents=True, exist_ok=True)
-    # no .kanbus.yml => disabled
     result = issue_lookup._overlay_config_for_project(project_dir, None)
     assert result.enabled is False
 
@@ -173,7 +172,6 @@ def test_load_issue_from_project_exact_match_and_overlay_virtual(
     assert result.issue_path.name == "kanbus-overlay.json"
     assert ".overlay" in str(result.issue_path)
 
-    # exact shared file exists but overlay resolution suppresses it (e.g. tombstone)
     write_issue(project_dir / "issues" / "kanbus-suppressed.json", "kanbus-suppressed")
     monkeypatch.setattr(issue_lookup, "load_overlay_issue", lambda *_args: None)
     monkeypatch.setattr(issue_lookup, "load_tombstone", lambda *_args: object())

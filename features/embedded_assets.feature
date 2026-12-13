@@ -5,7 +5,7 @@ Feature: Embedded console assets
   So that I can access the console without configuration
 
   Scenario: Zero-config console execution
-    Given I have the kanbus-console binary with embedded assets
+    Given I have the kbsc binary with embedded assets
     And CONSOLE_ASSETS_ROOT is not set
     When I start the console server
     Then the server starts successfully
@@ -17,7 +17,7 @@ Feature: Embedded console assets
     And API endpoint /api/config responds
 
   Scenario: Filesystem override takes precedence
-    Given I have the kanbus-console binary with embedded assets
+    Given I have the kbsc binary with embedded assets
     And I set CONSOLE_ASSETS_ROOT to a custom directory
     And I place custom assets in that directory
     When I start the console server

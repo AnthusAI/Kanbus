@@ -10,9 +10,17 @@
   "parent": "kbs-2e5a7e1d-e93d-421e-bbd6-e268d1923e97",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "67c5e9ff-0665-463c-ba76-3adc73a6a310",
+      "author": "unknown",
+      "text": "2026-12-12: in the Team boards epic kbs-86a353d0 these scenarios are met through kanbus-api import and export routes (see the note on kbs-d75be98d). 'Copied to the canonical S3 prefix' is done by the service on behalf of an authorized caller; no client holds AWS credentials.",
+      "created_at": "2026-12-12T14:09:26.833437279Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-10-14T00:23:16.814934Z",
-  "updated_at": "2026-10-14T00:23:16.843670Z",
+  "updated_at": "2026-12-12T14:09:26.833816751Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

@@ -176,8 +176,7 @@ export function SettingsPanel({
           options={[
             { id: "full", label: "Full" },
             { id: "reduced", label: "Reduced" },
-            { id: "off", label: "Off" },
-            { id: "debug", label: "Debug" }
+            { id: "off", label: "Off" }
           ]}
         />
       </div>

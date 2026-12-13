@@ -2,7 +2,7 @@
   "id": "tskl-kf6.1",
   "title": "Automate crates.io publish via GitHub Actions",
   "description": "",
-  "type": "task",
+  "type": "sub-task",
   "status": "closed",
   "priority": 1,
   "assignee": "ryan.porter",

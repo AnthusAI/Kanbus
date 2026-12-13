@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "f6e722d3-eb68-479c-ba60-83dd44a73722",
+  "issue_id": "kbs-68c0831f-2f63-4cf8-8621-5b348037eaf0",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T14:09:09.632Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Trial kbs sync on real repositories and decide on the cloud steps",
+    "description": "Checkpoint between git sync and the cloud steps of epic kbs-86a353d0. Do this after kbs sync and kbs resolve are released.\n\n- Use kbs sync for normal work in the repositories on Ryan M1 that share boards (survey in the project files under kanbus-integration-survey).\n- Confirm the generated agent instructions tell agents to run kbs sync instead of git pull.\n- Record what went wrong and what was awkward as a comment here, and file bugs.\n- Ask Ryan whether to continue to the cloud steps (5 to 8 in the epic), reorder them, or stop.\n\nAcceptance: findings are recorded here and Ryan has decided. No cloud step starts before this closes.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

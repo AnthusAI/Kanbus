@@ -12,7 +12,7 @@
   "dependencies": [
     {
       "target": "tskl-mel",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [

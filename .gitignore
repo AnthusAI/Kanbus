@@ -4,7 +4,6 @@ __pycache__/
 .coverage
 .venv/
 .ruff_cache/
-.taskulus.override.yml
 .kanbus.override.yml
 .env
 
@@ -12,22 +11,19 @@ __pycache__/
 rust/target/
 worktrees/
 
-# Taskulus
 project/.cache/
 project/.overlay/
 project/**/.overlay/
 tools/tmp/
-tools/tmp/*
+examples/
 tmp/
 coverage-python/
 coverage-rust/cobertura.xml
 python/coverage.xml
 rust/cobertura.xml
-examples/
 .kanbus/telemetry/
 
 # Docs
-site/
 
 # Node / Gatsby
 node_modules/
@@ -48,8 +44,6 @@ AGENTS.override.md
 .DS_Store
 
 # Development scripts
-setup-paths.sh
-update-node-path.sh
 
 # Log files
 console.log
@@ -70,9 +64,6 @@ apps/kanb.us/test-browser.js
 videos/test.wav
 
 # Agent scripts
-parse_transcripts.py
-recover_files.py
-search_history.py
 
 # CodeQL local artifacts
 .codeql/

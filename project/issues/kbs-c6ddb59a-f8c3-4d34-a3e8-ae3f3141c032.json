@@ -1,0 +1,33 @@
+{
+  "id": "kbs-c6ddb59a-f8c3-4d34-a3e8-ae3f3141c032",
+  "title": "Serve large boards and their history from kanbus-api",
+  "description": "As a team with a mature board, I want kanbus-api to serve it completely, so moving a real board to the cloud store works.\n\nFound in the 2026-12-12 critique at commit ecc08b7. The history route lists every event file on the board and fails once it has seen more than 1,000 (services/kanbus-api/src/lib.rs, objects() and events()). An unfiltered issue list is capped at 1,000 catalog candidates. The Kanbus board itself has 1,114 issues and 685 event files, so it does not fit. Reading every event for one issue history is also the only request whose cost grows with the whole board.\n\nScope: read history by issue (an event index in the catalog or a per-issue key layout that keeps canonical file paths unchanged) and page it; let a client page through a whole board of at least 5,000 issues with bounded requests. Keep the per-request budgets. Any route change must be announced to the Chatticus session before it ships (see kbs-f4ecb4a8).\n\nFeature: Large boards\n  Scenario: History on a large board\n    Given a board with 5,000 issues and 20,000 event files\n    When a client reads the history of one issue\n    Then it receives that issue complete history in pages\n    And the request cost does not grow with the number of other issues\n  Scenario: Page through a whole board\n    Given a board with 5,000 issues\n    When a client lists issues page by page with no filter\n    Then it receives every issue exactly once\n  Scenario: Budgets still apply\n    Given a single request that would exceed the per-request budget\n    When it is made\n    Then it is refused with query_budget_exceeded as today\n\nNot in scope: policies and hooks. Boards that use them are handled by the sync-target design in kbs-b2f4481a, where they run on the client.",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+  "labels": [
+    "team-boards"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "06f92da6-0b3a-4d24-92ef-01482ff820c2",
+      "author": "unknown",
+      "text": "2026-12-12 audit (kbs-4af07f35): confirmed by running kanbus-api-local against a copy of this repository's board (1,111 issues, 711 event files, develop at the PR 584 base). \n- Unfiltered issue list, limit=100: refused with 422 query_budget_exceeded, limit collected_summaries, 1,100 summaries collected before refusal, 11 catalog requests. So no client can page through the Kanbus board at all; the cap is on the whole walk, not per page.\n- Filtered lists work: status=closed, status=open, type=epic and type=task&status=closed each returned 100 issues with a cursor.\n- History of one issue worked at 711 event files. After I added copies to reach 1,100 event files, the same request failed with 422 query_budget_exceeded, limit listed_paths, 1,100 paths listed. The cost is listing every event file on the board, as the critique said. The limit is MAX_CANDIDATES = 1000 (src/lib.rs).\n- Fix direction unchanged: per-issue history keys or a catalog event index, plus whole-board paging.",
+      "created_at": "2026-12-12T15:49:58.337622245Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-12T14:09:09.730114602Z",
+  "updated_at": "2026-12-12T15:49:58.338197406Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {
+    "project_label": "kbs",
+    "source": "shared"
+  }
+}

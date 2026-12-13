@@ -88,7 +88,6 @@ def then_beads_jsonl_contains_status(
 def then_beads_jsonl_not_contains(context: object, identifier: str) -> None:
     issues_path = _issues_path(context)
     contents = issues_path.read_text(encoding="utf-8")
-    # Check that the identifier doesn't exist as an issue ID in the JSON
     for line in contents.splitlines():
         if not line.strip():
             continue

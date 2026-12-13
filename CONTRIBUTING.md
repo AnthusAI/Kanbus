@@ -47,6 +47,10 @@ Python code carries Sphinx docstrings and Rust public items carry doc comments. 
 
 Coding agents follow [CONTRIBUTING_AGENT.md](CONTRIBUTING_AGENT.md), which is assembled from the methodologies configured in `.kanbus.yml`.
 
+## Conduct and direction
+
+Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). See the [roadmap](ROADMAP.md) for direction and for what is deliberately out of scope. The pull request template mirrors the checklist above.
+
 ## Security
 
 Do not open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md).

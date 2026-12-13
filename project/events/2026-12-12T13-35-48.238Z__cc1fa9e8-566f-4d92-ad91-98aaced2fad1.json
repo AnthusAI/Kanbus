@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "cc1fa9e8-566f-4d92-ad91-98aaced2fad1",
+  "issue_id": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T13:35:48.238Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Team boards: safe sharing over git, then the S3 store",
+    "description": "Ryan chose this as the next track on 2026-12-12, to start once the overall-review epic kbs-e4ce1f0b is finished. Goal: a team can share one Kanbus board without losing edits, first over git (how every team uses Kanbus today), then on the S3 and DynamoDB store behind kanbus-api.\n\nState on develop at 25e5024: the hosted EFS console is gone (stacks and console_lambda removed), so \"files in the cloud\" means a shared git repository. Two clones editing one issue get a JSON merge conflict and there is no kbs sync or merge tool. kanbus-api serves many tenants and boards with revision conflicts and idempotent writes, but kbs and the local console cannot read an S3 board, there is no import command, and the catalog rebuild is manual.\n\nWork in this order, one step in progress at a time. Rust and Python stay full implementations at parity, spec first.\n\n1. Git sync with field-level merge: kbs-5929699d and kbs-fd3e4cb2 (one design, one pull request series). No AWS needed.\n2. Import, export and catalog rebuild for the S3 store: kbs-d75be98d, with the Milestone 3 stories kbs-b2276ee6 and kbs-047ba6ad (they stay under kbs-2e5a7e1d). Test against a local S3 and DynamoDB stand-in in CI. The one real AWS proof needs the account-choice task in this epic first.\n3. Audit kbs-e048a6ef against the current kanbus-api and close or narrow it (task in this epic).\n4. Let kbs and the local console use a board stored in kanbus-api (story in this epic). Largest piece; do not start before steps 1 to 3 land.\n5. Bring the Preview documentation in line (kbs-26131eb4) as each gap closes.\n\nAWS rules: cloud threads never get AWS credentials. Any AWS step runs on Ryan's M1 through Remote Control after he signs in to the Endymion SSO. Ryan said on 2026-12-12 that AWS has been split into several accounts since October, so an account must be chosen before any AWS step. Routine deploys go through CI, not manual CLI.\n\nOut of scope: mutex, Issue Router, GitHub webhooks, Prospectus CRM milestones 1 and 4, the workspace split. Never remove router.workflow.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "team-boards"
+    ]
+  }
+}

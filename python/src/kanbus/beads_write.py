@@ -289,7 +289,6 @@ def update_beads_issue(
         if assignee is not None:
             record["assignee"] = assignee
 
-        # Handle label operations
         if set_labels is not None:
             record["labels"] = list(set_labels)
         elif add_labels is not None or remove_labels is not None:
@@ -368,7 +367,6 @@ def add_beads_comment(root: Path, identifier: str, author: str, text: str) -> No
     for record in records:
         if record.get("id") == identifier:
             found = True
-            # Add comment to comments array
             if "comments" not in record:
                 record["comments"] = []
             comment_id = len(record["comments"]) + 1
@@ -381,14 +379,12 @@ def add_beads_comment(root: Path, identifier: str, author: str, text: str) -> No
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
             record["comments"].append(comment)
-            # Update updated_at timestamp
             record["updated_at"] = datetime.now(timezone.utc).isoformat()
             break
 
     if not found:
         raise BeadsWriteError("not found")
 
-    # Write back all records
     with issues_path.open("w", encoding="utf-8") as handle:
         for record in records:
             json.dump(record, handle, separators=(",", ":"))
@@ -622,12 +618,9 @@ def add_beads_dependency(
     found = False
     existing_ids = {record.get("id") for record in records if record.get("id")}
 
-    # Validate target exists
     if target not in existing_ids:
         raise BeadsWriteError(f"target issue {target} not found")
 
-    # Check for circular dependencies with parent-child relationships
-    # Find the records for both issues
     source_record = None
     target_record = None
     for record in records:
@@ -636,20 +629,16 @@ def add_beads_dependency(
         if record.get("id") == target:
             target_record = record
 
-    # If target is a child of identifier (or vice versa), it's circular
     if source_record and target_record:
-        # Check if target is a child of identifier
         if target_record.get("parent") == identifier:
             raise BeadsWriteError(
                 "circular dependency: cannot depend on your own child"
             )
-        # Check if identifier is a child of target
         if source_record.get("parent") == target:
             raise BeadsWriteError(
                 "circular dependency: cannot depend on your own parent"
             )
 
-    # Add dependency to the issue
     for record in records:
         if record.get("id") == identifier:
             found = True
@@ -657,7 +646,6 @@ def add_beads_dependency(
             if not isinstance(dependencies, list):
                 dependencies = []
 
-            # Check if dependency already exists
             for dep in dependencies:
                 if (
                     dep.get("type") == dependency_type
@@ -667,7 +655,6 @@ def add_beads_dependency(
                         f"dependency {dependency_type} to {target} already exists"
                     )
 
-            # Add the new dependency
             dependencies.append({"type": dependency_type, "depends_on_id": target})
             record["dependencies"] = dependencies
             record["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -676,7 +663,6 @@ def add_beads_dependency(
     if not found:
         raise BeadsWriteError("not found")
 
-    # Write back all records
     with issues_path.open("w", encoding="utf-8") as handle:
         for record in records:
             json.dump(record, handle, separators=(",", ":"))
@@ -728,7 +714,6 @@ def remove_beads_dependency(
     records = _load_beads_records(issues_path)
     found = False
 
-    # Remove dependency from the issue
     for record in records:
         if record.get("id") == identifier:
             found = True
@@ -736,7 +721,6 @@ def remove_beads_dependency(
             if not isinstance(dependencies, list):
                 dependencies = []
 
-            # Filter out the dependency to remove
             new_dependencies = [
                 dep
                 for dep in dependencies
@@ -758,7 +742,6 @@ def remove_beads_dependency(
     if not found:
         raise BeadsWriteError("not found")
 
-    # Write back all records
     with issues_path.open("w", encoding="utf-8") as handle:
         for record in records:
             json.dump(record, handle, separators=(",", ":"))

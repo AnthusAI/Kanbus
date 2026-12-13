@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "9798c3d3-05e5-495a-b55e-b23686e7b9dc",
+  "issue_id": "kbs-1ed695cd-19e5-414a-84aa-b449bc5047d8",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-10T20:16:55.953Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Add format versioning and friendlier forward compatibility for config and issue files",
+    "description": "An older CLI reading a board written by a newer one fails without explaining why.\n\nEvidence:\n- Adding one unknown key to `.kanbus.yml` gives `Error: unknown configuration fields` without naming the field (`rust/src/config_loader.rs:796`, `python/src/kanbus/config_loader.py:138`).\n- Issue files carry no format version; only events do (`rust/src/event_history.rs:17`).\n- The `kanbus-version` pin exists (`rust/src/kanbus_version.rs:84`, `docs/CLI_REFERENCE.md:13-30`) but `kbs init` does not write it.\n- Unknown issue fields now survive a rewrite in Rust (verified with `future_field`), which is good and should be specified.\n\nChange (specify in Gherkin first, both implementations): name the offending keys in the unknown-field error and suggest upgrading when `kanbus-version` is newer than the running CLI; have `init` write `kanbus-version`; add a scenario that unknown issue fields round-trip unchanged in both implementations; write a short compatibility policy (what a minor release may add, how old CLIs behave) in the new Upgrading page.\n\nDone when: the error names the unknown key, a freshly initialized project has a version pin, and the round-trip scenario passes in both implementations and in the parity lane.\n\nFound by the December 2026 overall review of develop at fd2d8f8 (kbs 0.41.0). Full review: https://claude.ai/artifact/JKXYNEFq2PA7nRzcKY9P1Q",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-e4ce1f0b-9fac-41d2-964e-43d0bc07e6f1",
+    "labels": [
+      "overall-review",
+      "compatibility"
+    ]
+  }
+}

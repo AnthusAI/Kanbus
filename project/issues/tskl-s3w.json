@@ -14,7 +14,7 @@
   "dependencies": [
     {
       "target": "tskl-oju",
-      "type": "blocks"
+      "type": "blocked-by"
     }
   ],
   "comments": [

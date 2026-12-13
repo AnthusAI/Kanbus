@@ -10,7 +10,7 @@ Classifications:
 - **test hook**: only honoured by the test suites. Python ignores these unless `KANBUS_ENABLE_TEST_HOOKS=1`; Rust ignores them unless built with `cfg(test)` or the `test-hooks` cargo feature (`rust/src/test_hooks.rs`). A release `kbs`/`kbsc` built with default features ignores every `KANBUS_TEST_*` variable, and the `*_for_testing` and `set_test_daemon_*` helpers in `daemon_client.rs` and `daemon_server.rs` are compiled only with the same gate. `tools/check_test_switch_gating.py` (run in CI) fails on any `KANBUS_TEST_*` read outside the gates and on any use of `PYTEST_CURRENT_TEST`.
 - **single-runtime**: only one runtime has the feature, on purpose.
 - **gap**: user-facing behaviour that one runtime lacks and that has not been closed.
-- **legacy-cloud**: serves only the retired Cognito/IoT cloud console (its AWS stacks were deleted under kbs-14a848). The code is still present and slated for removal in a follow-up.
+- **legacy-cloud**: serves only the `kbs cloud token` commands for the retired Cognito/IoT cloud console (its AWS stacks were deleted under kbs-14a848). The code is slated for removal under kbs-10953815.
 
 Settings that map to `.kanbus.yml` keys (the realtime, coordination, and overlay groups) are
 described in [Configuration](CONFIGURATION.md); an environment value always wins over the YAML
@@ -28,12 +28,14 @@ value. Any variable can also live in `~/.kanbus.env` (`kbs setup env NAME --valu
 | `KANBUS_COORDINATION_MUTEX_API_BEARER_TOKEN` | Bearer token for the mutex API | `config_loader.rs:868` | `config_loader.py:142` | shared | Credential; keep in `~/.kanbus.env` |
 | `KANBUS_DAEMON` | `1`, `true`, or `yes` enables the index daemon; unset or any other value leaves it off. The CLI never spawns or waits for the daemon unless this is set | `daemon_client.rs` (`is_daemon_enabled`) | `daemon_client.py` (`is_daemon_enabled`) | shared | Daemon sockets use a 1 second connect timeout and a 30 second read/write timeout; the daemon drops a stalled connection after 10 seconds. See [Troubleshooting](TROUBLESHOOTING.md) |
 | `KANBUS_FORCE_INTERACTIVE` | `1` treats the session as interactive even without a TTY | `cli.rs:1558`, `agents_management.rs` (`confirm_overwrite`) | `cli.py:338`, `agents_management.py:378` | shared | Used by the specs to feed prompts through pipes |
-| `KANBUS_NON_INTERACTIVE` | `1` makes prompts fail instead of asking (currently `setup agents` overwrite) | `agents_management.rs` (`confirm_overwrite`) | `agents_management.py:374` | shared | Rust gained this in the PR that created this page |
+| `KANBUS_NON_INTERACTIVE` | `1` makes prompts fail instead of asking (`setup agents` overwrite, `create` with `new_issue_project: ask`) | `agents_management.rs` (`confirm_overwrite`), `cli.rs` (`resolve_create_project`) | `agents_management.py:374`, `cli.py` (`_resolve_create_project`) | shared | Rust gained this in the PR that created this page |
 | `KANBUS_GITHUB_API_BASE` | GitHub API base URL | `github_security_sync.rs:29` | `github_security_sync.py:42` | shared | Points sync at a test server |
 | `KANBUS_SNYK_API_BASE` | Snyk API base URL | `snyk_sync.rs:33` | `snyk_sync.py:42` | shared | Points sync at a test server |
 | `KANBUS_METHODOLOGY_DIRECTORY` | Exported to methodology tools with the bundle directory | `methodology_bundles.rs:32` | `methodology_bundles.py:29` | shared | Set by Kanbus, read by the tool |
 | `KANBUS_NO_GUIDANCE` | Disable policy guidance output (`1`, `true`, `yes`, `on`) | `policy_guidance.rs:25` | `policy_guidance.py:35` | shared | |
 | `KANBUS_NO_HOOKS` | Disable lifecycle hooks (`1`, `true`, `yes`, `on`) | `hooks.rs:131` | `hooks.py:199` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md) |
+| `KANBUS_TRUST_HOOKS` | Treat every repository's hooks as approved (`1`, `true`, `yes`, `on`); for CI that runs repositories you control | `hook_trust.rs` | `hook_trust.py` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code) |
+| `KANBUS_HOOK_TRUST_FILE` | Location of the hook approval store; default `~/.kanbus/trusted-hooks.json` | `hook_trust.rs` | `hook_trust.py` | shared | See [Lifecycle Hooks](LIFECYCLE_HOOKS.md#trust-and-executed-code) |
 | `KANBUS_OVERLAY_ENABLED` | Enable the overlay | `config_loader.rs:933` | `config_loader.py:181` | shared | Overrides `overlay.enabled` |
 | `KANBUS_OVERLAY_TTL_S` | Overlay time to live in seconds | `config_loader.rs:938` | `config_loader.py:185` | shared | Overrides `overlay.ttl_s` |
 | `KANBUS_REALTIME_AUTOSTART` | Start the local broker automatically (console and `gossip watch` only; the CLI never autostarts) | `config_loader.rs:887` | `config_loader.py:155` | shared | See [Realtime](REALTIME.md) |
@@ -47,30 +49,26 @@ value. Any variable can also live in `~/.kanbus.env` (`kbs setup env NAME --valu
 | `KANBUS_REALTIME_WARN_MOSQUITTO` | Control the warning when no Mosquitto broker is reachable | `gossip.rs:1913` | `gossip.py:1105` | shared | |
 | `KANBUS_STANDUP_REPORT_TIME` | Default stand-up report time of day | `standup_window.rs:17` | `standup_window.py:19` | shared | |
 | `KANBUS_USER` | Override the acting user name (blank is ignored) | `users.rs:7` | `users.py:14` | shared | Falls back to `USER` |
-| `KANBUS_SNYK_DEBUG` | `1` prints debug lines during Snyk sync | `snyk_sync.rs:100` | none | gap | Debug output only; not ported, see Gaps |
 | `KANBUS_ROUTER_MQTT_DIAGNOSTICS` | `1` prints MQTT transport diagnostics when the router listener fails to connect | none | `coordination_runtime.py:68` | gap | Consumed only by `tools/issue_router_integration_harness.py`; not ported, see Gaps |
 
 ## Legacy-cloud variables
 
-All read by Rust only. They configure the retired Cognito/IoT cloud console (`console_lambda`
-binary and `kbs cloud token` commands). Remove together with that code.
+All read by Rust only. They configure the `kbs cloud token` commands.
 
 | Name | Purpose | Rust | Python | Class |
 | --- | --- | --- | --- | --- |
-| `KANBUS_API_STAGE` | API Gateway stage prefix stripped from request paths | `bin/console_lambda.rs:127` | none | legacy-cloud |
-| `KANBUS_AUTH_MODE` | `none` or Cognito PKCE | `bin/console_lambda.rs:170`, `:225` | none | legacy-cloud |
 | `KANBUS_CLOUD_API_BASE_URL` | Base URL for `kbs cloud token` | `cli.rs:4838` | none | legacy-cloud |
 | `KANBUS_CLOUD_ID_TOKEN` | Admin ID token for `kbs cloud token` | `cli.rs:4856` | none | legacy-cloud |
-| `KANBUS_COGNITO_CLIENT_ID` | Cognito app client | `bin/console_lambda.rs:189` | none | legacy-cloud |
-| `KANBUS_COGNITO_DOMAIN_URL` | Cognito hosted UI domain | `bin/console_lambda.rs:188` | none | legacy-cloud |
-| `KANBUS_COGNITO_ISSUER` | Token issuer | `bin/console_lambda.rs:192` | none | legacy-cloud |
-| `KANBUS_COGNITO_LOGOUT_URI` | Logout redirect | `bin/console_lambda.rs:191` | none | legacy-cloud |
-| `KANBUS_COGNITO_REDIRECT_URI` | Login redirect | `bin/console_lambda.rs:190` | none | legacy-cloud |
-| `KANBUS_IDENTITY_POOL_ID` | Cognito identity pool | `bin/console_lambda.rs:193` | none | legacy-cloud |
-| `KANBUS_IOT_DATA_ENDPOINT` | AWS IoT data endpoint for realtime presigning | `bin/console_lambda.rs:330` | none | legacy-cloud |
-| `KANBUS_MQTT_CUSTOM_AUTHORIZER_NAME` | IoT custom authorizer name | `bin/console_lambda.rs:345` | none | legacy-cloud |
-| `KANBUS_TENANT_ACCOUNT_CLAIM_KEY` | Token claim holding the account (default `custom:account`) | `bin/console_lambda.rs:202` | none | legacy-cloud |
-| `KANBUS_TENANT_PROJECT_CLAIM_KEY` | Token claim holding the project (default `custom:project`) | `bin/console_lambda.rs:207` | none | legacy-cloud |
+
+## Console server variables
+
+Read by the Rust `kbsc` console server only; the Python package has no console. These do not use the
+`KANBUS_` prefix.
+
+| Name | Purpose | Rust | Python | Class | Note |
+| --- | --- | --- | --- | --- | --- |
+| `CONSOLE_HOST` | Interface `kbsc` listens on. Unset or empty means every interface (`0.0.0.0`), so other devices on the local network can open the board. `localhost` means `127.0.0.1`. Any other value must be an IP address; an invalid value stops `kbsc` at startup with exit status 1 and an error naming the value. | `bin/console_local.rs` (`resolve_bind_host`) | none | single-runtime | Reads are unauthenticated on the network; writes (comments, status changes, assignments) are accepted from localhost only. Set `CONSOLE_HOST=127.0.0.1` to listen on loopback only. See [Open the console](getting-started/local-files.md#7-open-the-console) |
+| `CONSOLE_PORT` | Port `kbsc` listens on; overrides `console_port` in `.kanbus.yml` (default 5174 when neither is set) | `bin/console_local.rs` | none | single-runtime | Give each repository its own port |
 
 ## Test hooks
 
@@ -132,12 +130,13 @@ undocumented; they do not need Rust/Python parity.
 | --- | --- |
 | Hosted API (`services/kanbus-api`, `packages/cdk`, `packages/api-client`) | `KANBUS_BACKEND`, `KANBUS_OBJECT_BUCKET`, `KANBUS_CATALOG_TABLE`, `KANBUS_SERVICE_PRINCIPALS`, `KANBUS_ARCHIVE_RETENTION_DAYS`, `KANBUS_REQUIRED_GROUP`, `KANBUS_NAMESPACE`, `KANBUS_ROOT`, `KANBUS_TENANT`, `KANBUS_PROJECT`, `KANBUS_PORT`, `KANBUS_LOCAL_TOKEN`, `KANBUS_API_URL`, `KANBUS_SERVICE_API_URL`, `KANBUS_API_LOCAL_BINARY`, `KANBUS_API_LOCAL_CONFIGURATION` |
 | Console app and UI package | `KANBUS_PYTHON`, `KANBUS_PYTHONPATH`, `KANBUS_PYTHON_ARGS`, `KANBUS_THEME`, `KANBUS_THEMES`, `KANBUS_THEME_FONTS`, `KANBUS_UI_SCREENSHOT_DIRECTORY`, `KANBUS_REFRESH_SNAPSHOT__`, `KANBUS_TEST_STANDUP_FAIL`, `KANBUS_TEST_WIKI_RATE_LIMIT_MAX` |
+| Console server (`kbsc`) | `CONSOLE_ROOT` (project root override), `CONSOLE_DATA_ROOT` (data root, takes precedence over `CONSOLE_ROOT`), `CONSOLE_ASSETS_ROOT` (serve assets from this directory instead of the embedded bundle), `CONSOLE_DEV_ORIGIN` (allow this origin during development), `CONSOLE_LOG_PATH` (write the telemetry log to this file), `KBSC_TRACE_FILE` (write startup trace lines to this file) |
 | Integration harnesses (`tools/`) | `KANBUS_RUN_LIVE_COORDINATION_HARNESS`, `KANBUS_RUN_LIVE_ROUTER_HARNESS`, `KANBUS_RUN_LIVE_ROUTER_CONTAINER_HARNESS`, `KANBUS_HARNESS_*` (board CLI, fake adapter, MQTT, mutex API, tenant, workers), `KANBUS_LIVE_BEDROCK`, `KANBUS_PARITY_STRICT`, `KANBUS_SOURCE_PATTERN` (a Python constant) |
 | Test runners and CI | `KANBUS_CUCUMBER_FEATURE_FILTER`, `KANBUS_CUCUMBER_INCLUDE_CONSOLE`, `KANBUS_CUCUMBER_ONLY_CONSOLE`, `KANBUS_ENABLE_COVERAGE_HELPER`, `KANBUS_RUST_BINARY` |
+| External sync credentials | `JIRA_API_TOKEN`, `JIRA_USER_EMAIL`, `SNYK_TOKEN`, `GITHUB_TOKEN` (or `GH_TOKEN`); see [Syncing from Jira, Snyk and GitHub](EXTERNAL_SYNC.md) |
 | Scripts and fixtures | `KANBUS_DEMO_KEEP`, `KANBUS_COMPACTION_HOOK_TIMEOUT_SECONDS`, `KANBUS_PROJECT_KEY` (written to `.env` by configuration specs), `KANBUS_GITHUB_TOKEN` (a name used by router specs, not read by the runtimes), `KANBUS_OFFERS` (marketing site) |
 
 ## Gaps
 
 - **`KANBUS_NON_INTERACTIVE` and `KANBUS_FORCE_INTERACTIVE`** (closed): Rust ignored `KANBUS_NON_INTERACTIVE` and prompted on a piped stdin. Scenarios in `features/agents/agents_management.feature` now cover non-interactive mode ignoring a piped confirmation, piped stdin without forced interactivity refusing to prompt, and forced interactivity accepting a piped confirmation. The first two failed in Rust before the fix. `kbs setup agents` now refuses to prompt, with Python's exact message and exit code, when `KANBUS_NON_INTERACTIVE=1` or when stdin is not a terminal and `KANBUS_FORCE_INTERACTIVE` is not `1`. The Rust steps spawn `kbs` with a piped stdin (never a TTY) and add or remove `KANBUS_FORCE_INTERACTIVE`, the same mechanism the Python steps use through `CliRunner`.
-- **`KANBUS_SNYK_DEBUG`** (not ported): Rust prints developer debug lines while syncing Snyk (the sample project line depends on `HashMap` iteration order and the format uses Rust `Debug` quoting), and Python has a Snyk sync without them. No spec covers Snyk output and exercising it needs a fake Snyk server in both runtimes, so it stays listed as a gap.
 - **`KANBUS_ROUTER_MQTT_DIAGNOSTICS`** (not ported): Python emits a JSON snapshot of its MQTT transport state when the router listener cannot connect. It is harness diagnostics, consumed only by `tools/issue_router_integration_harness.py`. The Rust router has MQTT coordination but no transport-diagnostics model, so porting needs new Rust state plus harness changes.
