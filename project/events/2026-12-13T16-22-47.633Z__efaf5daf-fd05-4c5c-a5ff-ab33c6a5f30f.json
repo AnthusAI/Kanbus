@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "efaf5daf-fd05-4c5c-a5ff-ab33c6a5f30f",
+  "issue_id": "kbs-e15879e2-2178-4952-aaeb-2a9521980c6a",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-13T16:22:47.633Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "kbs sync validation warnings cover the whole board and repeat on every sync",
+    "description": "docs/GIT_SYNC.md says validation checks every issue the sync changed. In the trial, deleting an epic with 22 children made every later sync, including syncs that merged nothing related, print one 'has a parent that does not exist' line per child, plus the blocked-by cycle warnings, every time. Expected: only issues changed by this merge, or one summary line with a count and a pointer to kbs validate. Also kbs doctor reports neither orphan parents nor blocked-by cycles although the doc says it shows the same problems (kbs validate does show orphans).",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ],
+    "agent": {
+      "platform": "claude",
+      "model": "sonnet-5.5",
+      "name": "kbs-sync-trial"
+    }
+  }
+}

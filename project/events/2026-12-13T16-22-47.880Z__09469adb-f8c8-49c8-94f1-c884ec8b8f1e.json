@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "09469adb-f8c8-49c8-94f1-c884ec8b8f1e",
+  "issue_id": "kbs-4f322860-d142-4400-b0b3-602c807de06d",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-13T16:22:47.880Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "kbs sync --dry-run and sync output do not name conflicting fields or delete-versus-edit cases",
+    "description": "docs/GIT_SYNC.md says --dry-run reports which fields would conflict, and that an issue edited on one side and deleted on the other is kept and reported. Trial: --dry-run listed only the issue id. A real sync printed 'Both sides changed title ...; kept the later edit' (good), but a delete-versus-edit merge printed only 'Resolved 1 issue' and the issue id, with no note that the deletion was overridden. Expected: dry-run lists fields per issue; delete-vs-edit is reported explicitly.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ],
+    "agent": {
+      "platform": "claude",
+      "model": "sonnet-5.5",
+      "name": "kbs-sync-trial"
+    }
+  }
+}

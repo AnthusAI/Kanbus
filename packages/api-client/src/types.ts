@@ -58,10 +58,15 @@ export interface KanbusIssueEvent {
   [field: string]: unknown;
 }
 
+export interface KanbusEventsQuery {
+  limit?: number;
+  before?: string;
+}
+
 export interface KanbusIssueEvents {
   issue_id: string;
   events: KanbusIssueEvent[];
-  next_before: null;
+  next_before: string | null;
   cost: Record<string, number>;
 }
 
@@ -110,7 +115,7 @@ export interface KanbusIssueQuery {
   label?: string;
   parent?: string;
   search?: string;
-  sort?: "priority" | "updated_at";
+  sort?: "priority" | "updated_at" | "id";
   limit?: number;
   cursor?: string;
   fields?: KanbusFieldPredicate[];

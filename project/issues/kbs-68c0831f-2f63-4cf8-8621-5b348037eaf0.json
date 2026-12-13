@@ -12,9 +12,22 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e0db2c4c-5698-40c7-ae07-b4b3d0e347e1",
+      "author": "home",
+      "text": "Trial 2026-12-13 on scratch clones of Markus and Caducus (bare local remotes, two clones each): concurrent edits to one issue (title, labels, priority, assignee, comments, status), delete versus edit, simultaneous creates, blocked-by cycle, orphaned parent, protected-branch push, no upstream, non-board dirty file, concurrent syncs, untracked duplicate event files, plain git pull with the merge driver, and kbs resolve after a plain merge all behaved as GIT_SYNC.md describes and both clones converged byte for byte. Bugs filed: kbs-550352, kbs-e15879, kbs-4f3228, kbs-9a9032 (all minor reporting issues). Recommendation: go on to the cloud steps.",
+      "created_at": "2026-12-13T16:22:55.337357Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude",
+        "model": "sonnet-5.5",
+        "name": "kbs-sync-trial"
+      }
+    }
+  ],
   "created_at": "2026-12-12T14:09:09.583010910Z",
-  "updated_at": "2026-12-12T14:09:09.632346257Z",
+  "updated_at": "2026-12-13T16:22:55.337669Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

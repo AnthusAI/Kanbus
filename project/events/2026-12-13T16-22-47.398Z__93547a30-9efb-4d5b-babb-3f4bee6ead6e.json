@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "93547a30-9efb-4d5b-babb-3f4bee6ead6e",
+  "issue_id": "kbs-550352a8-3a76-4da9-b0d8-114c393a6b45",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-13T16:22:47.398Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "kbs sync reports 'remote kept changing' when the push is rejected for another reason",
+    "description": "Found trialling kbs sync against a bare remote. A pre-receive hook that rejects the push with a non-protected-branch message (stderr 'some other rejection', exit 1) makes sync print 'The remote kept changing during sync; run kbs sync again' after the retries. Protected-branch (GH006) rejections are classified correctly. Expected: show git's actual rejection text for rejections that are not non-fast-forward. Repro: scratch clone of a board repo plus a pre-receive hook in the bare remote.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-86a353d0-129f-45ee-a81b-debb6f10fe38",
+    "labels": [
+      "team-boards"
+    ],
+    "agent": {
+      "platform": "claude",
+      "model": "sonnet-5.5",
+      "name": "kbs-sync-trial"
+    }
+  }
+}
