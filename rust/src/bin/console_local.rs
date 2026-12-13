@@ -1713,6 +1713,21 @@ async fn post_render_d2(body: Bytes) -> Response {
         })
 }
 
+#[derive(Debug, Deserialize)]
+struct DiagramRenderRequest {
+    #[serde(default)]
+    source: Option<String>,
+    #[serde(default)]
+    theme: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum TelemetryBody {
+    Fields(serde_json::Map<String, JsonValue>),
+    Other(JsonValue),
+}
+
 fn render_d2_diagram_blocking(body: Bytes) -> Response {
     let d2_available = Command::new("which")
         .arg("d2")
@@ -1727,20 +1742,17 @@ fn render_d2_diagram_blocking(body: Bytes) -> Response {
         );
     }
 
-    let request: JsonValue = match serde_json::from_slice(&body) {
-        Ok(json) => json,
+    let request: DiagramRenderRequest = match serde_json::from_slice(&body) {
+        Ok(request) => request,
         Err(_) => return error_response("Invalid JSON", StatusCode::BAD_REQUEST),
     };
 
-    let source = match request.get("source").and_then(|s| s.as_str()) {
-        Some(s) => s,
+    let source = match request.source.as_deref() {
+        Some(source) => source,
         None => return error_response("Missing 'source' field", StatusCode::BAD_REQUEST),
     };
 
-    let theme = request
-        .get("theme")
-        .and_then(|t| t.as_str())
-        .unwrap_or("light");
+    let theme = request.theme.as_deref().unwrap_or("light");
 
     eprintln!("D2 render request: theme={}", theme);
 
@@ -1948,8 +1960,11 @@ fn parse_json_body(body: &Bytes) -> JsonValue {
     if body.is_empty() {
         return JsonValue::Null;
     }
-    serde_json::from_slice(body)
-        .unwrap_or_else(|_| JsonValue::String(String::from_utf8_lossy(body).to_string()))
+    match serde_json::from_slice::<TelemetryBody>(body) {
+        Ok(TelemetryBody::Fields(fields)) => JsonValue::Object(fields),
+        Ok(TelemetryBody::Other(other)) => other,
+        Err(_) => JsonValue::String(String::from_utf8_lossy(body).to_string()),
+    }
 }
 
 fn resolve_repo_root() -> PathBuf {
