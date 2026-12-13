@@ -41,10 +41,17 @@
       "text": "Found while building kbs-c6ddb59a: the relations control record is seeded from one scan of every canonical issue (services/kanbus-api/src/relations.rs seed_relations_from_canonical_issues), which is capped at 1,000 listed paths, so the first touch of a parent or dependency target on an imported board with more than 1,000 issues fails. The rebuild route here should build relations records in resumable batches, as POST /api/board/history-index/rebuild now does for history, and the board needs a marker like history-state.json so no scan fallback remains.",
       "created_at": "2026-12-13T17:45:06.890989919Z",
       "comment_type": "default"
+    },
+    {
+      "id": "65214f55-52c7-42c0-bc93-42daf69b0251",
+      "author": "unknown",
+      "text": "Found while building kbs-c6ddb59a: the relations control record is seeded from one scan of every canonical issue (services/kanbus-api/src/relations.rs seed_relations_from_canonical_issues), capped at 1,000 listed paths, so the first touch of a parent or dependency target on an imported board with more than 1,000 issues fails. The rebuild route here should build relations records in resumable batches, as POST /api/board/history-index/rebuild now does for history, with a board marker so no scan fallback remains.",
+      "created_at": "2026-12-13T17:45:21.624188259Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-16T14:23:59.888938364Z",
-  "updated_at": "2026-12-13T17:45:06.891924966Z",
+  "updated_at": "2026-12-13T17:45:21.624517035Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
