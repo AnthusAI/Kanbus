@@ -103,7 +103,7 @@ from that tagged source tree.
 Rust publish guardrails:
 - The crate version in `rust/Cargo.toml` must match the `kanbus-rust-*` tag.
 - Steps: `cargo fmt --check`, `cargo clippy --locked -- -D warnings`, `cargo test --locked`, `cargo package --locked`, `cargo publish --locked`.
-- Requires repository secret `CARGO_REGISTRY_TOKEN`.
+- Publishes through crates.io Trusted Publishing: the job exchanges its GitHub OIDC identity for a short-lived token, so no long-lived registry secret exists. The trusted publisher on crates.io must name `release.yml` in this repository.
 
 ## Prebuilt Binaries
 
