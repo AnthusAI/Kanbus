@@ -390,8 +390,8 @@ mod tests {
         let warning = format_agent_provenance_warning("kanbus-aaa", None, None);
         assert!(warning.contains("agent provenance is incomplete (missing: platform, model, name)"));
         assert!(warning.contains("CONTRIBUTING_AGENT.md"));
-        assert!(warning.contains("kbs update kanbus-aaa --agent-platform \"Cursor\""));
-        assert!(warning.contains("--agent-name \"Cloud Agent\""));
+        assert!(warning.contains("kbs update kanbus-aaa --agent-platform \"<platform>\""));
+        assert!(warning.contains("--agent-name \"<name>\""));
     }
 
     #[test]

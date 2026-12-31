@@ -221,7 +221,7 @@ def test_setup_ai_prompts_interactively(
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli, "terminal_is_interactive", lambda: True)
     monkeypatch.setattr(cli.click, "prompt", lambda *_a, **_k: "prompted-value")
     result = _run(["setup", "ai"])
     assert result.exit_code == 0, result.output
@@ -326,7 +326,7 @@ def test_offer_llm_provider_setup_stores_key_when_interactive_and_accepted(
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli, "terminal_is_interactive", lambda: True)
     monkeypatch.setattr(cli.click, "confirm", lambda *args, **kwargs: True)
     monkeypatch.setattr(cli.click, "prompt", lambda *args, **kwargs: "sk-test")
     cli._offer_llm_provider_setup(tmp_path)
@@ -340,7 +340,7 @@ def test_offer_llm_provider_setup_declined_stores_nothing(
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli, "terminal_is_interactive", lambda: True)
     monkeypatch.setattr(cli.click, "confirm", lambda *args, **kwargs: False)
     cli._offer_llm_provider_setup(tmp_path)
     assert not (home / ".kanbus.env").exists()
@@ -452,7 +452,7 @@ def test_setup_env_prompts_interactively(
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setattr(cli, "_terminal_is_interactive", lambda: True)
+    monkeypatch.setattr(cli, "terminal_is_interactive", lambda: True)
     monkeypatch.setattr(cli.click, "prompt", lambda *_a, **_k: "prompted-value")
     result = _run(["setup", "env", "KANBUS_REALTIME_BROKER"])
     assert result.exit_code == 0, result.output

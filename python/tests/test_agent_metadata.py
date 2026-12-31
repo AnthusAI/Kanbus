@@ -193,9 +193,9 @@ def test_format_agent_provenance_warning_includes_follow_up() -> None:
     warning = format_agent_provenance_warning("kanbus-aaa", None)
     assert "agent provenance is incomplete (missing: platform, model, name)" in warning
     assert "CONTRIBUTING_AGENT.md" in warning
-    assert 'kbs update kanbus-aaa --agent-platform "Cursor"' in warning
-    assert '--agent-model "Composer 2.5"' in warning
-    assert '--agent-name "Cloud Agent"' in warning
+    assert 'kbs update kanbus-aaa --agent-platform "<platform>"' in warning
+    assert '--agent-model "<model>"' in warning
+    assert '--agent-name "<name>"' in warning
     assert "--no-agent-provenance" in warning
 
 
