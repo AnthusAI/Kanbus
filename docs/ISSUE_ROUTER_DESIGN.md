@@ -1,5 +1,7 @@
 # Issue Router design
 
+> **Experimental.** The issue router may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 The Issue Router is an optional reconciliation loop that dispatches bounded Kanbus issue packages to a coding agent. Kanbus issues and event history remain the durable source of truth. The router decides when work may start and provides an isolated worktree and claim. Every provider turn is recorded as a durable `router.conversation` event before any optional structured result is interpreted. A result validator is therefore an automation aid, never a visibility gate.
 
 The router is agent-neutral: Codex was the first adapter and OpenCode is the second (models on Amazon Bedrock and others). An adapter is one registry entry per runtime. The router does not ask a model to choose work, assign work, or perform review approval. Planning, package boundaries, capacity, retries, claim fencing, and GitHub lifecycle are deterministic.

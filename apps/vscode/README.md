@@ -1,5 +1,7 @@
 # Kanbus Board
 
+> **Experimental.** The VS Code extension is early and may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../../ROADMAP.md#core-and-experimental).
+
 View your [Kanbus](https://github.com/AnthusAI/Kanbus) kanban board directly inside VSCode.
 
 ## Usage

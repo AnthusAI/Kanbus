@@ -1,5 +1,7 @@
 # Syncing from Jira, Snyk and GitHub
 
+> **Experimental.** Jira, Snyk and GitHub sync may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 Three commands import work from other systems into the board. They only pull; nothing is written back. Each accepts `--dry-run` to show what would change without writing files.
 
 | Command | Imports | Credentials |

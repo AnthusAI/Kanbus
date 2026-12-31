@@ -1,5 +1,7 @@
 # Coordination
 
+> **Experimental.** Coordination and mutual exclusion may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 When several workers, such as agents on different machines, may pick up the same work, coordination lets exactly one of them hold it. A claim is a soft lease recorded in Git, so it works with no central server.
 
 ```bash

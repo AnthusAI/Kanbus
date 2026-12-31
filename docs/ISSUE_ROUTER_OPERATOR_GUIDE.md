@@ -1,5 +1,7 @@
 # Issue Router operator guide
 
+> **Experimental.** The issue router may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 This guide covers the Issue Router, which dispatches to Codex or OpenCode. Router configuration is optional. A project without `router:` can use every existing Kanbus command; router commands report that the router is not configured.
 
 ## Configure a project
