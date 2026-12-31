@@ -683,9 +683,9 @@ Initialized Kanbus in this repository.
   .claude/, .vscode/, .cursorignore
                   keep AI assistants and editors out of the raw board files
   CONTRIBUTING_AGENT.template.md
-                  instructions for coding agents, used by "kanbus setup agents"
+                  instructions for coding agents, used by the setup agents command
   .gitignore      ignores temporary board files
-Next: create your first issue with: kanbus create "My first task"
+Next: create your first issue with the create command.
 """
 
 LLM_PROVIDER_DISCLOSURE = (
