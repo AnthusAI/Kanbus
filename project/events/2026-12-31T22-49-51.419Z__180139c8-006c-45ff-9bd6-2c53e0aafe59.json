@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "event_id": "180139c8-006c-45ff-9bd6-2c53e0aafe59",
+  "issue_id": "kbs-37cfc1e6-62a6-4c48-af1b-a4dbc9da51ab",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-31T22:49:51.419Z",
+  "actor_id": "unknown",
+  "payload": {
+    "comment_id": "f38922ad-408b-4e89-95e2-f61d65e9cb4a",
+    "comment_author": "unknown",
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}
