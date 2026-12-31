@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "event_id": "e85e2f7a-2e74-4e66-bfb8-dc193d6080cb",
+  "issue_id": "tskl-eo2.5.4",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-31T21:22:40.117Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "priority": {
+        "from": 2,
+        "to": 3
+      },
+      "labels": {
+        "from": [],
+        "to": [
+          "parked"
+        ]
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "description": "Parts of the merged P1 tasks that were deliberately left for follow-up (see the PR bodies for #417 through #423):\n- CI/release (kbs-9fe83b63): pin platform-ci by SHA; develop ruleset and required-check changes (needs admin); PyPI Trusted Publishing (registry side).\n- Cloud auth (kbs-e6aa4c29): verify the MQTT authorizer; scope the Cognito identity-pool role; webhook secrets; map error types to HTTP statuses.\n- Local console (kbs-7e29e0da): decide the default bind host story (kbsc binds 0.0.0.0).\n- File fidelity (kbs-232185): golden cross-runtime parity test (overlaps kbs-eb1788eb).\n- Board load (kbs-73f796e3): remaining quadratic callers (ready, dep add, dep tree, update --type).",
   "type": "task",
   "status": "blocked",
-  "priority": 1,
+  "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": "kbs-267634df-710b-4f10-9b93-5f13b20df1b7",
@@ -50,7 +50,7 @@
     }
   ],
   "created_at": "2026-10-17T19:41:45.021043975Z",
-  "updated_at": "2026-11-03T16:00:08.248832Z",
+  "updated_at": "2026-12-31T21:22:39.481375669Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

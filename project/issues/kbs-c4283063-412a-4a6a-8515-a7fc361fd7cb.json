@@ -4,7 +4,7 @@
   "description": "origin/main contains released 0.27.0 work that is not in origin/develop, while develop also has substantial unique work. Build a clean main-to-develop synchronization PR from current remote refs, inventory conflicts by feature, preserve released behavior, run full CI, and never merge or cherry-pick the dirty legacy develop worktree.",
   "type": "chore",
   "status": "backlog",
-  "priority": 1,
+  "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": null,
@@ -25,7 +25,7 @@
     }
   ],
   "created_at": "2026-09-16T03:56:31.047416Z",
-  "updated_at": "2026-09-16T03:56:45.626361Z",
+  "updated_at": "2026-12-31T21:22:47.482736728Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

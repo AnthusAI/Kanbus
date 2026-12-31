@@ -4,7 +4,7 @@
   "description": "Follow-ups from the code-level engineering review of develop at b6dd747 (doc: https://claude.ai/code/artifact/9740d727-91b0-4ed3-a0db-3c6b743e8f20). Yesterday's acceptance review (label acceptance-review) tested the product from the outside; this epic goes underneath it: performance root causes, security gaps in the local and cloud consoles, data-integrity gaps between the Rust and Python runtimes, router process hygiene, CI and release drift, and documentation that disagrees with the code. Each child task is written so a worker can pick it up without the doc. Order: data integrity and security first (tasks marked priority 1), then speed, then process and hygiene.",
   "type": "epic",
   "status": "open",
-  "priority": 1,
+  "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": null,
@@ -36,7 +36,7 @@
     }
   ],
   "created_at": "2026-10-17T16:34:12.974124898Z",
-  "updated_at": "2026-12-11T08:29:39.460831689Z",
+  "updated_at": "2026-12-31T21:22:38.464776845Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

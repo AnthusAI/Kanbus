@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "d1c145ca-301f-457b-8b6f-a836bd9e6213",
+  "issue_id": "kbs-747421c8-480b-4425-ab36-14e07e11e586",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:23:13.424Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "kbs update writes the runtime fields custom.project_label and custom.source into issue files",
+    "description": "Seen on 2026-12-31 with the Rust kbs built from develop: after kbs update in this repository, every touched issue file gained custom: {project_label: kbs, source: shared}, which the committed files do not have. Those look like values added at load time. Reproduce, then make sure they are never persisted.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": []
+  }
+}

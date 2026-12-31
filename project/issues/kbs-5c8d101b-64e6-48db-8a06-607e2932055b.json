@@ -3,12 +3,14 @@
   "title": "Activate the approved canonical Accounts directory through main",
   "description": "Given the explicitly approved two-runtime Accounts scope and verified Linux packaging, when the canonical directory and JWT BFF are integrated through the existing main Amplify pipeline, then staff CRM data and Google sign-in remain unchanged, anonymous and unauthorized callers are denied, account/member reads stay isolated, and Google identity resolution grants no membership automatically. Packaging must pass before activation. Exact IAM inventory and live verification evidence remain in the private deployment review; public progress is deidentified.",
   "type": "story",
-  "status": "blocked",
-  "priority": 2,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -42,7 +44,7 @@
     }
   ],
   "created_at": "2026-10-15T17:57:02.887785Z",
-  "updated_at": "2026-12-11T08:29:39.070449926Z",
+  "updated_at": "2026-12-31T21:22:47.865780670Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

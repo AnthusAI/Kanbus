@@ -3,12 +3,14 @@
   "title": "Add router markers and canonical semantics to Python and Rust configuration",
   "description": "Extend the Python and Rust status-definition models with router: boolean defaulting to false, and extend the canonical semantic categories to todo, in_progress, in_review, blocked, and done. Validate semantic-category values and router marker uniqueness with matching errors. When a router is enabled, require exactly one router-marked status for each canonical category. Remove router.workflow from both router configuration models and reject it as an unknown field. Preserve provider, class, WIP, retry, watch, forge, and coordination settings under the top-level router block. Acceptance: both runtimes load and validate the same YAML cases with parity-identical errors and parsed values.",
   "type": "story",
-  "status": "open",
-  "priority": 1,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-8d1cd759-8137-49e5-a3f4-cb9eb60b0c5c",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [
     {
       "target": "kbs-b8f9e123-1a9b-4cd7-846f-a01e19cf693e",
@@ -30,7 +32,7 @@
     }
   ],
   "created_at": "2026-09-18T16:17:36.181716Z",
-  "updated_at": "2026-10-16T19:07:49.676114Z",
+  "updated_at": "2026-12-31T21:22:44.494306561Z",
   "closed_at": null,
   "right_now_summary": "Work is stopped because the ticket wrongly removes router.workflow, which must stay.",
   "right_now_updated_at": "2026-10-16T19:07:51.304473Z",
