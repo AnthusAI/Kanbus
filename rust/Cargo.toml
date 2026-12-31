@@ -1,6 +1,6 @@
 [package]
 name = "kanbus"
-version = "0.41.0"
+version = "0.42.0"
 edition = "2021"
 rust-version = "1.88"
 description = "High-performance CLI and web console for the Kanbus issue tracker. Includes the kbs and kanbus command line and the kbsc console server."
