@@ -4,11 +4,13 @@
   "description": "## Context\nThis is the verification slice under the Event-driven GitHub integrations for Kanbus initiative. A signed GitHub push webhook can keep a cloud tenant's Git-backed Kanbus data fresh and emit a notification for downstream features. It is useful for changes initiated in GitHub, but it is not needed for the current single-worker Issue Router dispatch path.\n\n## Start with evidence reconciliation\nThe deployed cloud-backend epic records webhook/sync validation as complete, while this task's older note says signed ingress was blocked on access to the webhook secret. Inspect the existing validation artifacts and deployment/runbook first. Do not rebuild the webhook, queue, worker, or EFS path if the prior evidence already proves them.\n\n## Remaining work\nIf evidence is incomplete, run one signed test delivery and trace it through signature verification, SQS, the correct tenant's EFS checkout, and the published Kanbus/IoT change event. Confirm duplicate delivery and retry behavior do not create unsafe duplicate effects, and record the precise least-privilege permission needed for the test. If evidence is already complete, link it and close this task.\n\n## Acceptance\n- The end-to-end signed-event result is reproducible or existing evidence is linked.\n- Tenant isolation, retry/DLQ behavior, and the resulting change notification are accounted for.\n- Any missing credential permission is recorded as a precise owner/action, not left as an unexplained blocker.\n- Future PR, review, or CI webhook actions are separate scoped issues under the initiative.",
   "type": "task",
   "status": "backlog",
-  "priority": 2,
+  "priority": 3,
   "assignee": null,
   "creator": "ryan.porter",
   "parent": "kbs-953d7962-b827-47b7-8072-6223d7407c36",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -83,7 +85,7 @@
     }
   ],
   "created_at": "2026-03-07T06:05:00.953952Z",
-  "updated_at": "2026-09-18T10:49:39.390591Z",
+  "updated_at": "2026-12-31T21:22:40.117529407Z",
   "closed_at": null,
   "right_now_summary": "Worker and API paths are validated; signed webhook testing awaits secret access and evidence review.",
   "right_now_updated_at": "2026-09-18T10:49:41.874604Z",

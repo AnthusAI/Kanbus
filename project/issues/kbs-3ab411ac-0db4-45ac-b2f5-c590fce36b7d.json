@@ -3,16 +3,18 @@
   "title": "Reuse configured feeds and lists with the same Kanbus interactions",
   "description": "As a vertical app builder, I want boards, feeds, lists and filtered lists to share Kanbus data and interactions so domain behavior stays in application configuration.\n\nFeature: Shared Kanbus views\n  Scenario: Consistent configured views\n    Given configured issue types, stage labels and the same issue collection\n    When a host renders a board, feed, list and filtered list\n    Then each view represents the same full issue identities and configured labels\n    And selection and permitted edits use the same host-owned interaction contract\n  Scenario: Domain configuration remains outside the shared implementation\n    Given two hosts with different type and stage configurations\n    When each renders the shared views\n    Then each uses its own configuration without adding domain-specific tables or APIs",
   "type": "story",
-  "status": "open",
-  "priority": 1,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-fbfec688-e9dc-4dfd-8670-cfbc5c26ff80",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [],
   "created_at": "2026-10-14T00:23:15.832763Z",
-  "updated_at": "2026-10-14T00:23:15.863933Z",
+  "updated_at": "2026-12-31T21:22:37.707088063Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

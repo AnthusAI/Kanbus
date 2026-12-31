@@ -4,11 +4,13 @@
   "description": "Deliver a separate Prospectus application consuming actual shared Kanbus UI, generic issue operations and Virtuus storage. Configure prospect records, sales-funnel stages, salesperson ownership/follow-up and customer-success follow-up. Use ordinary type/status/assignee/custom-field queries, not specialized CRM tables or APIs. Demonstrate create, stage transition and reload against a real writable backend. Keep development tracking separate from CRM records. Public contact/demo intake is narrow and reveals no CRM records. Done when local and deployed proofs are explicit and all milestone stories pass.",
   "type": "epic",
   "status": "open",
-  "priority": 1,
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -20,7 +22,7 @@
     }
   ],
   "created_at": "2026-10-13T23:46:21.007765Z",
-  "updated_at": "2026-10-16T23:49:14.102905724Z",
+  "updated_at": "2026-12-31T21:22:45.808465769Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

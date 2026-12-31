@@ -3,8 +3,8 @@
   "title": "Cut the board: park paused work and cap priority 1 at five items",
   "description": "Move to backlog with label parked: the mutex initiative kbs-4a9419c4 and its children, unstarted Issue Router stories under kbs-753e71c7, and the Prospectus and CRM stories (kbs-9727655b, kbs-df1fc256, kbs-fcd104da, kbs-3ab411ac, kbs-e29acb9d and their siblings). Nothing is deleted. router.workflow is not touched and must never be removed. Then lower priorities until at most five unfinished items are priority 0 or 1, all of them under this epic or kbs-fe3974be. Close items that are done or obsolete with a one-line reason. Done when kbs list shows no more than five priority 1 items and every open item is scheduled, parked or closed. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
   "type": "chore",
-  "status": "open",
-  "priority": 1,
+  "status": "closed",
+  "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
@@ -12,16 +12,24 @@
     "outside-users"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "5ed913d6-2886-4433-bd0b-2069f8062634",
+      "author": "unknown",
+      "text": "Parked 39 issues (label parked): the mutex initiative, unstarted router work, the Prospectus and CRM initiative, webhook ingestion and unshipped Team boards cloud work. Priority 0 and 1 is now five items. router.workflow is untouched.",
+      "created_at": "2026-12-31T21:23:07.675098435Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T21:12:38.213643Z",
-  "updated_at": "2026-12-31T21:12:38.299882Z",
-  "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
+  "updated_at": "2026-12-31T21:23:07.822477088Z",
+  "closed_at": "2026-12-31T21:23:07.752812187Z",
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",
     "name": "inversion-review"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }

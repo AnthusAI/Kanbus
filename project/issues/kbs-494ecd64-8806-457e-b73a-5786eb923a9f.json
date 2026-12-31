@@ -3,12 +3,14 @@
   "title": "Replace the 8-project cap with a cross-project query budget that does not limit how many boards a tenant has",
   "description": "MAX_PROJECTS = 8 (services/kanbus-api/src/lib.rs:25) limits both the allowlist size (with_projects) and multi-project query selection. It exists as a Preview bound on exhaustive query fan-out (32 project/type streams, 1,000 catalog candidates), not as a storage constraint. Separate the two: the number of projects a tenant may own is unbounded; only a single cross-project query is bounded (and returns query_budget_exceeded with cost). Consider a tenant-level catalog index if org-wide cross-board views (all bots' cards) are needed.",
   "type": "story",
-  "status": "open",
-  "priority": 2,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-f4ecb4a8-4ada-4fa4-bf24-e82679b7652e",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -20,7 +22,7 @@
     }
   ],
   "created_at": "2026-10-20T03:45:06.191765Z",
-  "updated_at": "2026-10-20T10:28:25.185649Z",
+  "updated_at": "2026-12-31T21:22:37.324343951Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

@@ -3,12 +3,14 @@
   "title": "Keep public lead intake separate from private CRM access",
   "description": "As a brand operator, I want public visitors to submit requests while only authorized users can access CRM records.\n\nFeature: Private Prospectus access\n  Scenario: Anonymous visitor cannot browse CRM\n    Given an unauthenticated visitor at the deployed domain or API\n    When they request a board, list, individual issue, history or content object\n    Then CRM record data is not disclosed\n  Scenario: Public intake has a narrow capability\n    Given a configured public contact or demo intake path\n    When a visitor submits a valid request\n    Then the system records it in the configured tenant and project\n    And the response provides no listing, arbitrary issue read or update capability\n  Scenario: Authorized CRM usage\n    Given a verified authorized CRM identity\n    When the user accesses the configured tenant\n    Then permitted issue reads and mutations succeed\n    And forged or cross-tenant credentials and object references are rejected",
   "type": "story",
-  "status": "open",
-  "priority": 1,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-3df9cc93-530f-4614-98a0-aa175012c1b5",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -31,7 +33,7 @@
     }
   ],
   "created_at": "2026-10-14T00:23:17.245666Z",
-  "updated_at": "2026-12-11T08:29:37.422448795Z",
+  "updated_at": "2026-12-31T21:22:37.887673457Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

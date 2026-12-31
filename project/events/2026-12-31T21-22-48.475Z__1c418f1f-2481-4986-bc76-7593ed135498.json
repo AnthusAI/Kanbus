@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "1c418f1f-2481-4986-bc76-7593ed135498",
+  "issue_id": "kbs-1953d9d9-a238-4bdc-96bc-99dd07c44fe2",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-31T21:22:48.475Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "labels": {
+        "from": [
+          "team-boards"
+        ],
+        "to": [
+          "team-boards",
+          "parked"
+        ]
+      }
+    }
+  }
+}

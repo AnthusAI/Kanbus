@@ -3,12 +3,14 @@
   "title": "Hand won prospects to customer success without losing issue history",
   "description": "As a customer-success owner, I want won prospects retained with their sales history so follow-up continues after a sale.\n\nFeature: Customer-success handoff\n  Scenario: Continue follow-up after a sale\n    Given a prospect with contact, salesperson ownership, comments and sales history\n    When an authorized user performs the configured customer transition and assigns customer-success follow-up\n    Then the same full Kanbus issue ID and prior history are preserved\n    And the customer-success view uses ordinary configured filters\n    And ownership and next follow-up survive a backend reload",
   "type": "story",
-  "status": "open",
-  "priority": 1,
+  "status": "backlog",
+  "priority": 3,
   "assignee": null,
   "creator": null,
   "parent": "kbs-3e6ec337-13dd-4caa-971d-938db415c2c5",
-  "labels": [],
+  "labels": [
+    "parked"
+  ],
   "dependencies": [],
   "comments": [
     {
@@ -43,7 +45,7 @@
     }
   ],
   "created_at": "2026-10-13T23:46:22.015355Z",
-  "updated_at": "2026-10-16T20:46:56.626981Z",
+  "updated_at": "2026-12-31T21:22:32.276681482Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",

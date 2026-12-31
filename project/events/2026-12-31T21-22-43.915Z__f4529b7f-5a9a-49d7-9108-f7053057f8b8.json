@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "event_id": "f4529b7f-5a9a-49d7-9108-f7053057f8b8",
+  "issue_id": "kbs-3b0e2564-f46c-424e-afe7-08b2e43c0ac9",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-31T21:22:43.915Z",
+  "actor_id": "unknown",
+  "payload": {
+    "changes": {
+      "priority": {
+        "from": 1,
+        "to": 2
+      }
+    }
+  }
+}
