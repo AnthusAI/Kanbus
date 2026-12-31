@@ -5,11 +5,12 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/infra/amplify"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     groups:
-      npm-root:
+      npm-infra-amplify:
         patterns:
           - "*"
         update-types:
@@ -18,72 +19,168 @@ updates:
 
   - package-ecosystem: "npm"
     directory: "/apps/console"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    groups:
+      npm-apps-console:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/apps/kanb.us"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    groups:
+      npm-apps-kanb-us:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/packages/ui"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      npm-packages-ui:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "pip"
     directory: "/python"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    groups:
+      pip-python:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "cargo"
     directory: "/rust"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      cargo-rust:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      github-actions-root:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/apps/vscode"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      npm-apps-vscode:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/packages/api-client"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      npm-packages-api-client:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/packages/cdk"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      npm-packages-cdk:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "cargo"
     directory: "/services/kanbus-api"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    groups:
+      cargo-services-kanbus-api:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "pip"
     directory: "/docsite"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      pip-docsite:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "docker"
     directory: "/tools/issue_router_container"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 2
+    groups:
+      docker-tools-issue_router_container:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
