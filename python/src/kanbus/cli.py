@@ -169,6 +169,7 @@ from kanbus.agent_metadata import (
     AgentMetadataRequest,
     AgentMetadataResolutionError,
     emit_agent_provenance_warning,
+    terminal_is_interactive,
     format_agent_display_line,
     reject_agent_metadata_in_beads_mode,
     resolve_agent_metadata,
@@ -396,17 +397,6 @@ def _enforce_kanbus_version(context: click.Context) -> None:
         enforce_kanbus_version(root, __version__)
     except KanbusVersionError as error:
         raise click.ClickException(str(error)) from error
-
-
-def _terminal_is_interactive() -> bool:
-    if os.getenv("KANBUS_FORCE_INTERACTIVE") == "1":
-        return True
-    return bool(
-        getattr(sys.stdin, "isatty", None)
-        and sys.stdin.isatty()
-        and getattr(sys.stdout, "isatty", None)
-        and sys.stdout.isatty()
-    )
 
 
 def _maybe_prompt_project_repair(context: click.Context) -> None:
@@ -652,7 +642,7 @@ def _store_congregation_value(
         value = value_option
     elif from_stdin:
         value = sys.stdin.readline().strip()
-    elif _terminal_is_interactive():
+    elif terminal_is_interactive():
         value = click.prompt(f"Enter {variable}", hide_input=True)
     else:
         raise click.ClickException(no_value_message)
@@ -685,6 +675,19 @@ def _print_credential_status(variable: str, not_set_hint: str) -> None:
         click.echo(not_set_hint)
 
 
+INIT_SUMMARY = """\
+Initialized Kanbus in this repository.
+  project/        your board: issues, their history and a wiki
+  .kanbus.yml     board configuration
+  kanbus-version  the Kanbus release this board expects
+  .claude/, .vscode/, .cursorignore
+                  keep AI assistants and editors out of the raw board files
+  CONTRIBUTING_AGENT.template.md
+                  instructions for coding agents, used by "kanbus setup agents"
+  .gitignore      ignores temporary board files
+Next: create your first issue with: kanbus create "My first task"
+"""
+
 LLM_PROVIDER_DISCLOSURE = (
     "Kanbus sends issue text to your LLM provider to write summaries; "
     "see docs/DATA_FLOW.md."
@@ -698,7 +701,7 @@ def _offer_llm_provider_setup(root: Path) -> None:
     """
     if resolve_api_key_source(root) is not CredentialSource.NONE:
         return
-    if not _terminal_is_interactive():
+    if not terminal_is_interactive():
         click.echo(
             'Hint: no OPENAI_API_KEY found. Run "kanbus setup ai" to store one '
             "in ~/.kanbus.env.",
@@ -738,6 +741,7 @@ def init(create_local: bool) -> None:
         initialize_project(root, create_local)
     except InitializationError as error:
         raise click.ClickException(str(error)) from error
+    click.echo(INIT_SUMMARY, nl=False)
     _maybe_run_setup_agents(root)
     _offer_llm_provider_setup(root)
 
@@ -869,7 +873,7 @@ def _resolve_create_project(
     except ProjectMarkerError as error:
         raise click.ClickException(str(error)) from error
     available = ", ".join(labels)
-    if os.getenv("KANBUS_NON_INTERACTIVE") == "1" or not _terminal_is_interactive():
+    if os.getenv("KANBUS_NON_INTERACTIVE") == "1" or not terminal_is_interactive():
         raise click.ClickException(
             "new_issue_project is 'ask' but this session is not interactive. "
             f"Re-run with --project <label> (available: {available})."
@@ -2127,7 +2131,7 @@ def delete(
         except MigrationError:
             issue_for_hooks = None
         if not yes_flag:
-            if not _terminal_is_interactive():
+            if not terminal_is_interactive():
                 raise click.ClickException(
                     "delete requires confirmation (re-run with --yes)"
                 )
@@ -2184,7 +2188,7 @@ def delete(
         return
 
     if not yes_flag:
-        if not _terminal_is_interactive():
+        if not terminal_is_interactive():
             raise click.ClickException(
                 "delete requires confirmation (re-run with --yes)"
             )

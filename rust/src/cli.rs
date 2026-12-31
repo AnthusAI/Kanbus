@@ -13,7 +13,7 @@ use std::collections::HashSet;
 
 use crate::agent_metadata::{
     emit_agent_provenance_warning, format_agent_display_line, reject_agent_metadata_in_beads_mode,
-    resolve_agent_metadata, AgentMetadataRequest,
+    resolve_agent_metadata, terminal_is_interactive, AgentMetadataRequest,
 };
 use crate::agents_management::ensure_agents_file;
 use crate::beads_write::{
@@ -1653,13 +1653,6 @@ fn is_valid_environment_variable_name(name: &str) -> bool {
     chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
 }
 
-/// Whether interactive prompting is allowed: either both stdin and stdout are
-/// a TTY, or `KANBUS_FORCE_INTERACTIVE` is set to exactly `"1"`.
-fn force_interactive_or_tty() -> bool {
-    std::env::var("KANBUS_FORCE_INTERACTIVE").ok().as_deref() == Some("1")
-        || (std::io::stdin().is_terminal() && std::io::stdout().is_terminal())
-}
-
 /// Decide which project label `create` writes to.
 ///
 /// An explicit `--project` always wins. `--local` without `--project` stays in
@@ -1693,7 +1686,7 @@ fn resolve_create_project(
         .collect();
     let available = labels.join(", ");
     let non_interactive = std::env::var("KANBUS_NON_INTERACTIVE").ok().as_deref() == Some("1")
-        || !force_interactive_or_tty();
+        || !terminal_is_interactive();
     if non_interactive {
         return Err(KanbusError::IssueOperation(format!(
             "new_issue_project is 'ask' but this session is not interactive. \
@@ -1785,7 +1778,7 @@ fn execute_setup_env_value(
             .read_line(&mut input)
             .map_err(|error| KanbusError::Io(error.to_string()))?;
         input.trim().to_string()
-    } else if force_interactive_or_tty() {
+    } else if terminal_is_interactive() {
         rpassword::prompt_password(format!("Enter {variable}: "))
             .map_err(|error| KanbusError::Io(error.to_string()))?
             .trim()
@@ -1832,13 +1825,24 @@ fn execute_setup_ai(
 const LLM_PROVIDER_DISCLOSURE: &str =
     "Kanbus sends issue text to your LLM provider to write summaries; see docs/DATA_FLOW.md.";
 
+const INIT_SUMMARY: &str = r#"Initialized Kanbus in this repository.
+  project/        your board: issues, their history and a wiki
+  .kanbus.yml     board configuration
+  kanbus-version  the Kanbus release this board expects
+  .claude/, .vscode/, .cursorignore
+                  keep AI assistants and editors out of the raw board files
+  CONTRIBUTING_AGENT.template.md
+                  instructions for coding agents, used by "kbs setup agents"
+  .gitignore      ignores temporary board files
+Next: create your first issue with: kbs create "My first task""#;
+
 /// Offers to store an LLM provider key right after `init`. Non-interactive runs only print a
 /// one-line hint so scripts and CI never block.
 fn offer_llm_provider_setup(root: &Path) -> Result<(), KanbusError> {
     let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
     if !interactive {
-        eprintln!(
-            "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env."
+        crate::rich_text_signals::emit_stderr_message(
+            "Hint: no OPENAI_API_KEY found. Run \"kbs setup ai\" to store one in ~/.kanbus.env.",
         );
         return Ok(());
     }
@@ -2107,6 +2111,10 @@ fn execute_command(
         Commands::Init { local } => {
             ensure_git_repository(root)?;
             initialize_project(root, local)?;
+            let prompts_follow = terminal_is_interactive();
+            if prompts_follow {
+                println!("{INIT_SUMMARY}");
+            }
             if crate::ai_credentials::resolve_api_key_source(
                 Some(root),
                 crate::ai_credentials::DEFAULT_API_KEY_VARIABLE,
@@ -2114,7 +2122,7 @@ fn execute_command(
             {
                 offer_llm_provider_setup(root)?;
             }
-            Ok(None)
+            Ok((!prompts_follow).then(|| INIT_SUMMARY.to_string()))
         }
         Commands::Repair { yes } => {
             let plan = detect_repairable_project_issues(root, false)?;
@@ -5880,13 +5888,13 @@ mod additional_cli_tests {
         // cargo test runs with non-TTY stdin/stdout, so only the env var
         // value determines the result here.
         std::env::set_var("KANBUS_FORCE_INTERACTIVE", "true");
-        assert!(!force_interactive_or_tty());
+        assert!(!terminal_is_interactive());
         std::env::set_var("KANBUS_FORCE_INTERACTIVE", "0");
-        assert!(!force_interactive_or_tty());
+        assert!(!terminal_is_interactive());
         std::env::set_var("KANBUS_FORCE_INTERACTIVE", "1");
-        assert!(force_interactive_or_tty());
+        assert!(terminal_is_interactive());
         std::env::remove_var("KANBUS_FORCE_INTERACTIVE");
-        assert!(!force_interactive_or_tty());
+        assert!(!terminal_is_interactive());
 
         match saved {
             Some(value) => std::env::set_var("KANBUS_FORCE_INTERACTIVE", value),
