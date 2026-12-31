@@ -1,0 +1,27 @@
+{
+  "id": "kbs-f8814e12-1682-45f6-80d3-d399343362c7",
+  "title": "Release the Rust crate at the same version as the Python package",
+  "description": "PyPI has kanbus 0.42.0 (2026-12-13) and crates.io has 0.41.0 (2026-10-26), although SECURITY.md says they are released together, so cargo install cannot deliver kbs sync. Done when: crates.io and PyPI carry the same version; the release workflow fails when one registry publish succeeds and the other does not, or a scheduled check fails when the two registries differ; UPGRADING.md notes any gap that shipped. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+  "labels": [
+    "inversion-review"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-31T20:30:46.441537Z",
+  "updated_at": "2026-12-31T20:30:46.519652Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "inversion-review"
+  }
+}

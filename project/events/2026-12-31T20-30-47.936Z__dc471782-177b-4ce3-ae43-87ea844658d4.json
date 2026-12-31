@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "dc471782-177b-4ce3-ae43-87ea844658d4",
+  "issue_id": "kbs-27301882-a46d-4d71-8294-d3c22a9b6a75",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T20:30:47.936Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "First run is noisy for a person trying Kanbus",
+    "description": "Measured with pip install kanbus 0.42.0 in an empty git repository on 2026-12-31. init opens with a hint about a missing OPENAI_API_KEY and adds eight top-level entries (.claude/, .vscode/, .cursorignore, .gitignore, .kanbus.yml, CONTRIBUTING_AGENT.template.md, kanbus-version, project/). The first create prints an agent provenance warning that suggests tagging the user as a Cursor agent. LLM features stay on by default (Ryan, 2026-12-10); this task is about wording and order, not about turning them off. Done when: init says what it created and why in a few lines; editor and agent files are explained or offered; the provenance warning appears only when the caller looks like an agent; the LLM hint comes after the first success. Same behavior in both runtimes, spec first. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+    "labels": [
+      "inversion-review"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

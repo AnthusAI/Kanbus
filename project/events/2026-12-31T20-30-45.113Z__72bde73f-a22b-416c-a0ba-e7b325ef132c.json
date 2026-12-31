@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "72bde73f-a22b-416c-a0ba-e7b325ef132c",
+  "issue_id": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T20:30:45.113Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Inversion review: clear the stall and make the board trustworthy",
+    "description": "Follow-ups from the 2026-12-31 inversion review that need no owner decision. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31). Strategic items in the review (parking initiatives, core versus experimental, outside users, MCP, weekly heartbeat, hosting bar) wait for Ryan and are not filed here.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [
+      "inversion-review"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}
