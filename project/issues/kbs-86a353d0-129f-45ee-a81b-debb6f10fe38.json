@@ -12,9 +12,17 @@
     "team-boards"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "ba48c5e8-6f8a-4483-9e3d-81317c1db575",
+      "author": "unknown",
+      "text": "Paused by Ryan's decision of 2026-12-31: new cloud work stops once PRs 621 and 622 land and resumes only after the 2027-02-14 checkpoint in epic kbs-a88250b7. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+      "created_at": "2026-12-31T21:12:48.228002Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T13:35:48.124536527Z",
-  "updated_at": "2026-12-12T14:39:04.179176607Z",
+  "updated_at": "2026-12-31T21:12:48.253031Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "891a5fa4-0596-4adf-8fd4-00f6023a611c",
+  "issue_id": "kbs-88c5e291-83b6-4290-a48b-8187ea4d0121",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:44.697Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Launch: article, demo video and posts where agent users gather",
+    "description": "One article on kanb.us on why the board belongs in the repository, using the accepted position sentence and the existing demo video, plus short posts for the places agent users read. Fable drafts; Ryan reviews and posts under his own name in the week of 2027-01-19. Nothing is posted outside the project without Ryan. Do after the watched installs. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

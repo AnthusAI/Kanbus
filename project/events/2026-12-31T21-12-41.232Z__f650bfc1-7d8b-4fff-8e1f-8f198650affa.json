@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "f650bfc1-7d8b-4fff-8e1f-8f198650affa",
+  "issue_id": "kbs-832b2946-7de9-4d9c-b0ef-d14f7cf9d0a9",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:41.232Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Claude Code plugin that installs the Kanbus skill and compaction hook in one step",
+    "description": "As a developer using Claude Code, I can add Kanbus to my agent with one install so the agent knows the board commands and gets kbs now after compaction. Package the existing material (docs/claude-code-compaction-right-now, the agent instructions that init writes) as a plugin: a skill file and hook settings only, with no new CLI code, so nothing needs Python and Rust parity. Document the install in Getting Started and on kanb.us. An MCP server is out of scope; Ryan decides on it at the 2027-02-14 checkpoint. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

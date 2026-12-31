@@ -1,0 +1,27 @@
+{
+  "id": "kbs-4313112d-3a4a-4a0f-8905-320f83f70e6f",
+  "title": "Write the bar for hosting other people's data into the cloud deployment doc",
+  "description": "Ryan's rule (2026-12-31): no outside tenant on a Kanbus cloud that Anthus operates until a restore from backup has been tested, tenant isolation tests pass, monitoring and an incident and disclosure plan exist, and terms of service are published. Add this as a checklist in docs/CLOUD_DEPLOYMENT.md and reference it from the kanb.us pricing page status. Documentation only; cloud feature work is paused. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+  "labels": [
+    "outside-users"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-31T21:12:46.429182Z",
+  "updated_at": "2026-12-31T21:12:46.524050Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "inversion-review"
+  }
+}

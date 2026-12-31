@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "ddadbfdb-b779-45de-9df1-4e4b94447663",
+  "issue_id": "kbs-8e2e078c-44b9-4c7f-8bb5-682fb8b8979f",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:42.099Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Give outside users a place to ask: GitHub Discussions and a how-to-report page",
+    "description": "Turn on GitHub Discussions for AnthusAI/Kanbus (repository setting), add a short docs page and README line on where to ask questions and how to report a problem, and check the issue templates read well to a stranger. Outside questions get an answer within a day during the six weeks. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

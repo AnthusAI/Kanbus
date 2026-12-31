@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "5b4a8ac2-4c4e-47c3-be24-6a6d699f16d5",
+  "issue_id": "kbs-8342c964-cea9-4ded-a0d1-d348497ffe19",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:47.561Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Tell Chatticus and Prospectus about the kanbus-api route changes",
+    "description": "PR 616 changed GET .../events to page newest first with limit, before and next_before; existing boards return 409 history_index_not_built until POST .../api/board/history-index/rebuild runs; sort=id was added for whole-board paging. PR 621, once merged, adds a one-time relations rebuild. Write the notice with the exact upgrade steps, put it in docs/UPGRADING.md, and hand it to the coordinator to pass to the Chatticus and Prospectus projects. Overdue since 2026-12-13. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

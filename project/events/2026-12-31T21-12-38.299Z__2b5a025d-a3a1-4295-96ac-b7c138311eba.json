@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "2b5a025d-a3a1-4295-96ac-b7c138311eba",
+  "issue_id": "kbs-aa3bc7fb-958e-407a-8813-eae45b70cc26",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:38.299Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Cut the board: park paused work and cap priority 1 at five items",
+    "description": "Move to backlog with label parked: the mutex initiative kbs-4a9419c4 and its children, unstarted Issue Router stories under kbs-753e71c7, and the Prospectus and CRM stories (kbs-9727655b, kbs-df1fc256, kbs-fcd104da, kbs-3ab411ac, kbs-e29acb9d and their siblings). Nothing is deleted. router.workflow is not touched and must never be removed. Then lower priorities until at most five unfinished items are priority 0 or 1, all of them under this epic or kbs-fe3974be. Close items that are done or obsolete with a one-line reason. Done when kbs list shows no more than five priority 1 items and every open item is scheduled, parked or closed. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "chore",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}
