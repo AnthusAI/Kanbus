@@ -1,5 +1,7 @@
 # GitHub Issue Sync
 
+> **Experimental.** This sync tool may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 `tools/sync_github_issues.py` is a repository tool, not part of the `kbs` or `kanbus` command line. It syncs the Kanbus plan repository (issue JSON files under `project/issues/`) with GitHub Issues in both directions. Each GitHub issue links back to the source JSON file so users can jump from the issue to the file in the repo. It has no behavior specification and no CI schedule; run it by hand.
 
 ## Link format and discovery

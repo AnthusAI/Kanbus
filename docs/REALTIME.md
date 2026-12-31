@@ -1,5 +1,7 @@
 # Realtime Collaboration (Gossip + Overlay Cache)
 
+> **Experimental.** Realtime updates over MQTT gossip may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../ROADMAP.md#core-and-experimental).
+
 Kanbus adds a realtime gossip channel plus a speculative overlay cache. Git is still the source of truth. Gossip is for immediate visibility; overlay lets you show updates before Git pulls land.
 
 ![Realtime Collaboration architecture diagram](images/realtime-collaboration-diagram.svg)

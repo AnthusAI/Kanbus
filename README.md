@@ -34,9 +34,15 @@ kbs commit                # commit board changes to git
 | --- | --- | --- | --- |
 | Where the board lives | `project/` in your working tree | `project/` in a shared git repository | A private S3 bucket indexed by DynamoDB |
 | Who writes to it | You and your agents | Everyone with a clone, plus CI and cloud sandboxes | Signed-in users of a web application, through the Kanbus API |
-| Status | Stable | Early; live updates over MQTT are optional | Preview |
+| Status | Stable | Early; live updates over MQTT are optional and experimental | Preview, experimental |
 
 All three use the same issue format, configuration, workflows, and validation. [Getting Started](docs/GETTING_STARTED.md) compares them and has a guide for each.
+
+## Core and experimental
+
+**Core**, where the effort goes: both CLIs, the console, git sync, the wiki and methodologies.
+
+**Experimental**, usable but getting fixes only for now: the issue router, coordination and mutual exclusion, MQTT gossip, Jira, Snyk and GitHub sync, the VS Code extension, and the cloud API (Preview). The [roadmap](ROADMAP.md#core-and-experimental) says why and for how long.
 
 ## Why files
 
@@ -66,7 +72,7 @@ Prebuilt `kbs` and `kbsc` binaries are published for Linux, macOS (Apple Silicon
 - [Concepts and data model](docs/CONCEPTS.md)
 - [CLI reference](docs/CLI_REFERENCE.md) and [configuration](docs/CONFIGURATION.md), both generated from the code
 - [Methodologies](docs/METHODOLOGIES.md): pluggable process guidance for your agents
-- [Realtime collaboration](docs/REALTIME.md), [wiki guide](docs/WIKI_GUIDE.md), [lifecycle hooks](docs/LIFECYCLE_HOOKS.md)
+- [Realtime collaboration](docs/REALTIME.md) (experimental), [wiki guide](docs/WIKI_GUIDE.md), [lifecycle hooks](docs/LIFECYCLE_HOOKS.md)
 - [Agent compaction and right-now summaries](docs/AGENT_COMPACTION_RIGHT_NOW.md); run `kbs setup ai` once to store an LLM key for AI features, and see [what leaves your machine](docs/DATA_FLOW.md)
 - [Architecture](docs/ARCHITECTURE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
 - [Roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)

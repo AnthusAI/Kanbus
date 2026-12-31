@@ -1,5 +1,7 @@
 # S3 and DynamoDB in the cloud
 
+> **Experimental.** The cloud API is in Preview and may still change. It gets fixes only until the 2027-02-14 checkpoint; see the [roadmap](../../ROADMAP.md#core-and-experimental).
+
 **Status: Preview.** The API and its storage work, but the CLI and the local console cannot read a board stored in S3, and the deployment steps below are manual.
 
 In this setup there is no git repository behind the board. The Kanbus API service runs as an AWS Lambda function and stores the board in a private S3 bucket, with a DynamoDB table as a query index. A web application signs users in and renders the board with the shared Kanbus UI. This is how you put a Kanbus board inside a product, for people who will never run `kbs`.
