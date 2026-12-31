@@ -40,7 +40,7 @@ All three use the same issue format, configuration, workflows, and validation. [
 
 ## Core and experimental
 
-**Core**, where the effort goes: both CLIs, the console, git sync, the wiki and methodologies.
+**Core**, where the effort goes: both CLIs, the console, git sync, the wiki, the issue hierarchy, workflows, policy rules, agent provenance and methodologies.
 
 **Experimental**, usable but getting fixes only for now: the issue router, coordination and mutual exclusion, MQTT gossip, Jira, Snyk and GitHub sync, the VS Code extension, and the cloud API (Preview). The [roadmap](ROADMAP.md#core-and-experimental) says why and for how long.
 

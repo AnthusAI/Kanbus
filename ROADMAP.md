@@ -4,7 +4,7 @@ Kanbus plans its work on its own board. This page says where it is heading and w
 
 ## Core and experimental
 
-**Core:** both CLIs, the console, git sync, the wiki and methodologies.
+**Core:** both CLIs, the console, git sync, the wiki, the issue hierarchy, workflows, policy rules, agent provenance and methodologies.
 
 **Experimental:** the issue router, coordination and mutual exclusion, MQTT gossip, Jira, Snyk and GitHub sync, the VS Code extension, and the cloud API (which stays Preview).
 
