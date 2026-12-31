@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "1a7d9a9b-b34c-40e3-9dd7-84d084ebf9a0",
+  "issue_id": "kbs-8bf3ca65-24d8-4ddc-b707-599b2a2b0763",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T20:30:47.230Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Board status events and issue files disagree on 24 issues",
+    "description": "At develop 845ff3c, 24 of the 170 issues that have state_transition events hold a status in project/issues that differs from the to_status of their latest event. Three are recent: kbs-143692be, kbs-5929699d and kbs-fd3e4cb2 were closed on 2026-12-13 in commit baeaac6, which contains only event files, so their issue files still say in_progress or open. The other 21 are from September and October and mostly show closed files whose last event is in_progress. Steps: 1. Find how a close was committed without its issue file (kbs commit staging, a merge that kept the older issue file, or an agent committing by hand) and fix that cause in both runtimes, spec first. 2. Add a check to kbs doctor (both runtimes) and to CI that fails when an issue file's status differs from its latest status event. 3. Correct the 24 issues. Done when the check passes on develop. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+    "labels": [
+      "inversion-review"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}

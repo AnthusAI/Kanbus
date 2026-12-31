@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "7dea897a-7260-4392-b38b-611b9b89d74b",
+  "issue_id": "kbs-cab2ad35-e62a-41e8-86cb-8ac066297882",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T20:30:48.659Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Rewrite the Beads comparison against Beads as it is today",
+    "description": "docs/VS_BEADS.md and the README argue against SQLite plus a single issues.jsonl file. The Beads README now describes Dolt as its database. Done when: VS_BEADS.md and MIGRATION.md are checked against the current Beads release and corrected; the README paragraph matches; the kanb.us comparison content is updated in Kanbus-web. Do not add claims about other tools that were not checked against their current docs. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+    "labels": [
+      "inversion-review"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}
