@@ -11,7 +11,11 @@
 
 ## Workflow
 
-1. Work in a git repository that has a `.beads/` directory containing `issues.jsonl`.
+1. Work in a git repository that has a `.beads/` directory containing `issues.jsonl`. Current Beads releases keep the board in a Dolt database and treat this file as an export, so write a fresh one first:
+
+   ```bash
+   bd export -o .beads/issues.jsonl
+   ```
 2. Run the migration:
 
    ```bash
@@ -37,20 +41,21 @@ The following table describes the mapping between Beads and Kanbus fields.
 |-------------|----------------|-------|
 | id | id | Preserved when possible; otherwise regenerated with prefix |
 | title | title | Required |
-| body | description | Markdown preserved |
-| type | type | Must exist in Kanbus config |
+| description | description | Markdown preserved |
+| issue_type | type | Must exist in Kanbus config |
 | status | status | Must be valid for the workflow |
 | priority | priority | Converted to numeric priority |
-| owner | assignee | String identifier |
-| creator | creator | String identifier |
-| parent | parent | Validated against hierarchy |
-| tags | labels | Free-form labels |
+| assignee | assignee | String identifier |
+| owner | custom.beads_owner | Kept for reference |
+| created_by | creator | String identifier |
+| parent-child dependency | parent | Validated against hierarchy |
+| labels | labels | Free-form labels |
 | dependencies | dependencies | Converted to outbound links |
 | comments | comments | Converted to Kanbus comment list |
 | created_at | created_at | RFC3339 UTC |
 | updated_at | updated_at | RFC3339 UTC |
 | closed_at | closed_at | RFC3339 UTC or null |
-| custom | custom | Preserved as key-value map |
+| notes, acceptance_criteria, close_reason | custom | Kept under `beads_` keys |
 
 ## Validation and corrections
 
