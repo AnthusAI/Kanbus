@@ -1,0 +1,27 @@
+{
+  "id": "kbs-37cfc1e6-62a6-4c48-af1b-a4dbc9da51ab",
+  "title": "Write the position sentence and rebuild the README top and home page around it",
+  "description": "One sentence saying who should choose Kanbus over Beads, Backlog.md, Linear and an agent's built-in task list. Step 1 (Fable): compare Kanbus feature by feature with the current Backlog.md and Beads docs, checked on the day, and propose the sentence to Ryan. Step 2 (after Ryan accepts): rewrite the first screen of README.md and the kanb.us home page (Kanbus-web) around it. Depends on kbs-cab2ad35 for the Beads facts. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+  "labels": [
+    "outside-users"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-31T21:12:40.004122Z",
+  "updated_at": "2026-12-31T21:12:40.098392Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "inversion-review"
+  }
+}

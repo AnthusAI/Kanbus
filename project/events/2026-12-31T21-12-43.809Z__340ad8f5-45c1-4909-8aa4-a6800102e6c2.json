@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "event_id": "340ad8f5-45c1-4909-8aa4-a6800102e6c2",
+  "issue_id": "kbs-f9357b8c-f7bf-41f6-959c-a93f50654088",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T21:12:43.809Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Run three watched installs with developers Ryan knows",
+    "description": "Ryan picks three developers who run coding agents. Each installs Kanbus in a repository of their own while saying aloud what confuses them, about 30 minutes each, in the week of 2027-01-12. Every snag is filed under this epic and fixed that week. Do after the first-run fix kbs-27301882 and the plugin story are released. Needs Ryan in person. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": "Ryan",
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": [
+      "outside-users"
+    ],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-fable-5-2",
+      "name": "inversion-review"
+    }
+  }
+}
