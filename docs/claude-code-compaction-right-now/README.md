@@ -1,6 +1,6 @@
 # Claude Code compaction right-now example
 
-**Example only.** Copy into your Kanbus project and adjust paths. This is not installed automatically.
+**Example only.** The [Kanbus plugin](../../plugins/kanbus/README.md) installs this behavior in one step. Use this example if you would rather copy a hook into one project and adjust it.
 
 Reinjects a short Kanbus WIP reminder after Claude Code compacts conversation context, using a SessionStart hook with matcher `compact`.
 

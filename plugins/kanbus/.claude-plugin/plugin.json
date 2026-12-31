@@ -1,0 +1,11 @@
+{
+  "name": "kanbus",
+  "description": "Teaches Claude Code the Kanbus board commands and restores work in progress after compaction",
+  "author": {
+    "name": "Anthus",
+    "url": "https://anth.us"
+  },
+  "homepage": "https://kanb.us",
+  "repository": "https://github.com/AnthusAI/Kanbus",
+  "license": "MIT"
+}
