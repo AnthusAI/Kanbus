@@ -3,7 +3,7 @@
   "title": "Add a safe board sync command (kbs sync)",
   "description": "Problem: the board lives in git and each checkout/worktree sees only its own copy. Comments added in another clone are invisible until pulled. Observed 2026-10-12/13 in the Papyrus repo: the primary checkout was 16 commits behind, and git pull --ff-only aborted because kbs had dirtied board files. Agents and sessions hand-merged the board from a clean clone three times using a three-way merge.\n\nEvidence not verified here: the Papyrus incidents (reported by Ryan). Verified: kbs 0.32.0 has no sync command (kbs --help lists none; kbs commit only stages project/issues/ per AGENTS.md).\n\nAcceptance:\n- One command (kbs sync or similar) that fetches the shared board branch, three-way merges board files (append-only event files unioned; issue JSON merged per field), commits and pushes.\n- Idempotent: running twice is a no-op the second time.\n- Safe: never touches non-board files; refuses with a clear message instead of overwriting uncommitted non-board changes; a dirty board working tree does not abort it.\n- Has a --dry-run that reports what would merge.\n- Gherkin scenario covering a comment added in a second clone appearing after sync.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -28,11 +28,18 @@
       "text": "2026-12-12, revised after the critique Ryan approved (https://claude.ai/artifact/22z3ywZsqz3RewpSeH5GBi). Do not start until the design in kbs-143692be is accepted; it replaces the one-line merge rule in the earlier note and decides what 'the shared board branch' means. Changes to the acceptance above: sync follows the accepted board-branch model, so on a branch that only takes pull requests it merges locally and reports that a pull request is needed instead of failing on push; a rejected push because the remote moved is retried a bounded number of times; kbs sync works with no merge driver configured; the generated agent instructions (methodology content) are updated to say kbs sync; both ports pass the shared merge fixture set with identical output bytes.",
       "created_at": "2026-12-12T14:09:26.683814732Z",
       "comment_type": "default"
+    },
+    {
+      "id": "c0520430-7940-4270-8a5c-7aca3d7ef155",
+      "author": "unknown",
+      "text": "Closed on 2026-12-13 in commit baeaac6, which committed only the event files. This restores the lost status.",
+      "created_at": "2026-12-31T23:14:01.522410853Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-13T11:17:52.881130Z",
-  "updated_at": "2026-12-31T21:22:50.245484477Z",
-  "closed_at": null,
+  "updated_at": "2026-12-31T23:14:01.524622903Z",
+  "closed_at": "2026-12-31T23:14:00.962764258Z",
   "agent": {
     "platform": "claude_code",
     "model": "claude-sonnet-5-5",

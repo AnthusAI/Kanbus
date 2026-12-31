@@ -3,7 +3,7 @@
   "title": "Board status events and issue files disagree on 24 issues",
   "description": "At develop 845ff3c, 24 of the 170 issues that have state_transition events hold a status in project/issues that differs from the to_status of their latest event. Three are recent: kbs-143692be, kbs-5929699d and kbs-fd3e4cb2 were closed on 2026-12-13 in commit baeaac6, which contains only event files, so their issue files still say in_progress or open. The other 21 are from September and October and mostly show closed files whose last event is in_progress. Steps: 1. Find how a close was committed without its issue file (kbs commit staging, a merge that kept the older issue file, or an agent committing by hand) and fix that cause in both runtimes, spec first. 2. Add a check to kbs doctor (both runtimes) and to CI that fails when an issue file's status differs from its latest status event. 3. Correct the 24 issues. Done when the check passes on develop. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
   "type": "bug",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,10 +12,18 @@
     "inversion-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "fd2cdde0-4c3b-492f-83f1-42af33229200",
+      "author": "unknown",
+      "text": "Cause: board changes were committed by hand with only some of their files. baeaac6 held events without their issue files, and the older entries are issue files without their events. kbs commit already stages both, so the fix is a check: kbs doctor and CI now fail on any disagreement. The 3 lost closes were redone; the other entries got a reconciliation event matching the issue file.",
+      "created_at": "2026-12-31T23:14:02.410847055Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T20:30:47.153807Z",
-  "updated_at": "2026-12-31T21:22:42.178009340Z",
-  "closed_at": null,
+  "updated_at": "2026-12-31T23:14:02.786282790Z",
+  "closed_at": "2026-12-31T23:14:02.580160814Z",
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",

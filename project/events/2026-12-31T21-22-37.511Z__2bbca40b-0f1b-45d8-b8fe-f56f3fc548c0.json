@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "2bbca40b-0f1b-45d8-b8fe-f56f3fc548c0",
+  "issue_id": "kbs-b6c014d7-a06a-4c72-b677-ee68484b844e",
+  "event_type": "state_transition",
+  "occurred_at": "2026-12-31T21:22:37.511Z",
+  "actor_id": "board-reconciliation",
+  "payload": {
+    "from_status": "in_progress",
+    "to_status": "open"
+  }
+}

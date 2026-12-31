@@ -3,7 +3,7 @@
   "title": "Land or close the pull requests stranded since 13 December",
   "description": "PRs 615 (back-merge main into develop), 617 (crates.io trusted publishing), 621 (import, export, rebuild routes) and 622 (login commands) have been open since 2026-12-13, and 28 Dependabot PRs are open, the oldest from 2026-09-01. npm audit has failed on main in the weekly Dependency audit runs of 12-21 and 12-28. Done when: each of the four PRs is merged or closed with a reason; develop contains main and reports the released version; Dependabot updates are grouped and each is merged or dismissed with a reason; the Dependency audit workflow is green on main. PR 622 cannot pass no-git-url-dependencies until the cli-login Rust crate is on crates.io, which needs Ryan's approval; ask once and record the answer here. This supersedes backlog chore kbs-c4283063. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -14,14 +14,14 @@
   "dependencies": [],
   "comments": [],
   "created_at": "2026-12-31T20:30:45.738824Z",
-  "updated_at": "2026-12-31T20:30:45.816703Z",
+  "updated_at": "2026-12-31T23:14:03.324472969Z",
   "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",
     "name": "inversion-review"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }

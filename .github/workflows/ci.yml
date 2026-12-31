@@ -120,6 +120,9 @@ jobs:
           kanbus setup agents --force
           git diff --exit-code -- AGENTS.md CONTRIBUTING_AGENT.md
 
+      - name: Check that board statuses match their events
+        run: kanbus doctor
+
       - name: Check generated CLI reference
         run: python tools/generate_cli_reference.py --check
 
