@@ -29,7 +29,7 @@ impl Board {
     }
 }
 
-fn board() -> Board {
+async fn board() -> Board {
     let directory = tempfile::tempdir().unwrap();
     let mut configuration = kanbus::config::default_project_configuration();
     configuration.project_key = "crm".into();
@@ -50,6 +50,10 @@ fn board() -> Board {
         Arc::new(move || *reader.lock().unwrap()),
     )
     .unwrap();
+    let mut provisioner = call("POST", "/api/board/relations/rebuild", json!({}), None);
+    provisioner.principal.provision = true;
+    let built = api.handle(provisioner).await.unwrap();
+    assert_eq!(built.body["complete"], true);
     Board {
         directory,
         api,
@@ -239,7 +243,7 @@ fn spawn_delete(
 
 #[tokio::test]
 async fn a_task_is_created_under_an_epic_and_blocks_deleting_it() {
-    let board = board();
+    let board = board().await;
     let epic = create(&board.api, json!({"title":"Epic","type":"epic"})).await;
     let epic_id = id_of(&epic);
     let task = create(
@@ -257,7 +261,7 @@ async fn a_task_is_created_under_an_epic_and_blocks_deleting_it() {
 
 #[tokio::test]
 async fn creating_under_a_missing_parent_is_rejected() {
-    let board = board();
+    let board = board().await;
     let missing = create_error(
         &board.api,
         json!({"title":"Task","type":"task","parent":"crm-missing"}),
@@ -269,7 +273,7 @@ async fn creating_under_a_missing_parent_is_rejected() {
 
 #[tokio::test]
 async fn creating_a_type_the_hierarchy_forbids_is_rejected() {
-    let board = board();
+    let board = board().await;
     let task = create(&board.api, json!({"title":"Task","type":"task"})).await;
     let forbidden = create_error(
         &board.api,
@@ -282,7 +286,7 @@ async fn creating_a_type_the_hierarchy_forbids_is_rejected() {
 
 #[tokio::test]
 async fn reparenting_moves_the_reference_between_both_parents() {
-    let board = board();
+    let board = board().await;
     let first = id_of(&create(&board.api, json!({"title":"A","type":"epic"})).await);
     let second = id_of(&create(&board.api, json!({"title":"B","type":"epic"})).await);
     let task = id_of(
@@ -305,7 +309,7 @@ async fn reparenting_moves_the_reference_between_both_parents() {
 
 #[tokio::test]
 async fn dependencies_can_be_added_and_removed() {
-    let board = board();
+    let board = board().await;
     let target = id_of(&create(&board.api, json!({"title":"Target","type":"bug"})).await);
     let source = id_of(&create(&board.api, json!({"title":"Source","type":"bug"})).await);
     patch(
@@ -329,7 +333,7 @@ async fn dependencies_can_be_added_and_removed() {
 
 #[tokio::test]
 async fn invalid_dependencies_are_rejected() {
-    let board = board();
+    let board = board().await;
     let source = id_of(&create(&board.api, json!({"title":"Source","type":"bug"})).await);
     assert_eq!(
         patch(
@@ -368,7 +372,7 @@ async fn invalid_dependencies_are_rejected() {
 
 #[tokio::test]
 async fn deleting_a_hierarchical_issue_without_children_succeeds() {
-    let board = board();
+    let board = board().await;
     let task = id_of(&create(&board.api, json!({"title":"Task","type":"task"})).await);
     delete(&board.api, &task).await.unwrap();
     assert!(read_issues(&board.directory).is_empty());
@@ -376,7 +380,7 @@ async fn deleting_a_hierarchical_issue_without_children_succeeds() {
 
 #[tokio::test]
 async fn a_stale_entry_blocks_deletion_inside_the_lease_and_is_pruned_after_it() {
-    let board = board();
+    let board = board().await;
     let epic = id_of(&create(&board.api, json!({"title":"Epic","type":"epic"})).await);
     let task = id_of(
         &create(
@@ -403,7 +407,7 @@ async fn a_stale_entry_blocks_deletion_inside_the_lease_and_is_pruned_after_it()
 
 #[tokio::test]
 async fn replayed_writes_are_idempotent() {
-    let board = board();
+    let board = board().await;
     let epic = id_of(&create(&board.api, json!({"title":"Epic","type":"epic"})).await);
     let operation = uuid::Uuid::new_v4().to_string();
     let mut first = call(
@@ -453,7 +457,7 @@ async fn replayed_writes_are_idempotent() {
 
 #[tokio::test]
 async fn type_changes_to_or_from_hierarchy_types_are_unsupported() {
-    let board = board();
+    let board = board().await;
     let task = id_of(&create(&board.api, json!({"title":"Task","type":"task"})).await);
     assert_eq!(
         patch(&board.api, &task, json!({"type":"bug"}))
@@ -466,7 +470,7 @@ async fn type_changes_to_or_from_hierarchy_types_are_unsupported() {
 
 #[tokio::test]
 async fn attach_in_flight_while_parent_is_deleted_never_leaves_an_orphan() {
-    let board = board();
+    let board = board().await;
     let epic = create(&board.api, json!({"title":"Epic","type":"epic"})).await;
     let epic_id = id_of(&epic);
     let mut held = board.objects.arm(PausePoint::BeforePut, "project/issues/");
@@ -485,7 +489,7 @@ async fn attach_in_flight_while_parent_is_deleted_never_leaves_an_orphan() {
 
 #[tokio::test]
 async fn delete_in_flight_while_a_child_attaches_leaves_no_orphan() {
-    let board = board();
+    let board = board().await;
     let epic = create(&board.api, json!({"title":"Epic","type":"epic"})).await;
     let epic_id = id_of(&epic);
     let mut held = board.objects.arm(PausePoint::AfterPut, "relations/");
@@ -504,7 +508,7 @@ async fn delete_in_flight_while_a_child_attaches_leaves_no_orphan() {
 
 #[tokio::test]
 async fn two_reparents_of_one_child_leave_exactly_one_parent() {
-    let board = board();
+    let board = board().await;
     let first = id_of(&create(&board.api, json!({"title":"A","type":"epic"})).await);
     let second = id_of(&create(&board.api, json!({"title":"B","type":"epic"})).await);
     let third = id_of(&create(&board.api, json!({"title":"C","type":"epic"})).await);
@@ -546,7 +550,7 @@ async fn two_reparents_of_one_child_leave_exactly_one_parent() {
 
 #[tokio::test]
 async fn a_crashed_attach_blocks_deletion_until_the_lease_expires() {
-    let board = board();
+    let board = board().await;
     let epic = id_of(&create(&board.api, json!({"title":"Epic","type":"epic"})).await);
     let mut held = board.objects.arm(PausePoint::BeforePut, "project/issues/");
     let crashing = spawn_create(
@@ -567,7 +571,7 @@ async fn a_crashed_attach_blocks_deletion_until_the_lease_expires() {
 
 #[tokio::test]
 async fn a_crashed_delete_flag_is_cleared_by_an_attach_after_the_lease() {
-    let board = board();
+    let board = board().await;
     let epic = create(&board.api, json!({"title":"Epic","type":"epic"})).await;
     let epic_id = id_of(&epic);
     let mut held = board.objects.arm(PausePoint::AfterPut, "relations/");

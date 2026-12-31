@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 use virtuus_store::{
-    compare_numbers, CatalogQuery, DeleteMutation, EventObject, JournaledStore, Mutation,
+    compare_numbers, Catalog, CatalogQuery, DeleteMutation, EventObject, JournaledStore, Mutation,
     ObjectStore, Scope, StoreError, StoredObject, WriteCondition,
 };
 
@@ -30,6 +30,7 @@ mod lifecycle;
 mod memberships;
 mod paging;
 mod relations;
+mod transfer;
 pub use discovery::{DiscoveryDocument, DISCOVERY_PATH, DISCOVERY_VARIABLE};
 pub use lifecycle::{BoardLifecycle, SweepReport, ARCHIVE_RETENTION_VARIABLE, SWEEP_BATCH_LIMIT};
 pub use memberships::{BoardRole, Identity, Memberships};
@@ -726,6 +727,7 @@ pub struct Api {
     object_store: Arc<dyn ObjectStore>,
     lifecycle: BoardLifecycle,
     memberships: Option<Memberships>,
+    catalog: Option<Arc<dyn Catalog>>,
     clock: Clock,
 }
 
@@ -736,6 +738,7 @@ pub type Clock = Arc<dyn Fn() -> chrono::DateTime<Utc> + Send + Sync>;
 struct ScopedApi {
     store: JournaledStore,
     object_store: Arc<dyn ObjectStore>,
+    catalog: Option<Arc<dyn Catalog>>,
     clock: Clock,
     scope: Scope,
     namespace: String,
@@ -820,8 +823,16 @@ impl Api {
             object_store: objects,
             lifecycle,
             memberships: None,
+            catalog: None,
             clock,
         })
+    }
+
+    /// Let provisioning principals rebuild catalog cards through the API; this must be the
+    /// catalog the journaled store projects into.
+    pub fn with_catalog(mut self, catalog: Arc<dyn Catalog>) -> Self {
+        self.catalog = Some(catalog);
+        self
     }
 
     /// Resolve board access from membership records as well as gateway grants.
@@ -880,6 +891,7 @@ impl Api {
                 ScopedApi {
                     store: self.store.clone(),
                     object_store: self.object_store.clone(),
+                    catalog: self.catalog.clone(),
                     clock: self.clock.clone(),
                     namespace: scope.namespace(),
                     scope,
@@ -922,6 +934,7 @@ impl Api {
         let scoped = ScopedApi {
             store: self.store.clone(),
             object_store: self.object_store.clone(),
+            catalog: self.catalog.clone(),
             clock: self.clock.clone(),
             namespace: first.namespace(),
             scope: first,
@@ -962,6 +975,9 @@ impl ScopedApi {
         if request.method == "PUT" && request.path.trim_matches('/') == "api/config" {
             return self.provision(&request).await;
         }
+        if request.method == "POST" && request.path.trim_matches('/') == "api/board/import" {
+            return ApiResponse::checked(200, self.import_objects(&request).await?);
+        }
         let configuration = self.configuration().await?;
         let segments: Vec<_> = request.path.trim_matches('/').split('/').collect();
         let result = match (request.method.as_str(), segments.as_slice()) {
@@ -995,6 +1011,13 @@ impl ScopedApi {
             ("GET", ["api", "issues", identifier, "events"]) => {
                 self.events(&configuration, identifier, &request.query)
                     .await?
+            }
+            ("GET", ["api", "board", "export"]) => self.export_objects(&request).await?,
+            ("POST", ["api", "board", "catalog", "rebuild"]) => {
+                self.rebuild_catalog(&configuration, &request).await?
+            }
+            ("POST", ["api", "board", "relations", "rebuild"]) => {
+                self.rebuild_relations(&configuration, &request).await?
             }
             ("POST", ["api", "board", "history-index", "rebuild"]) => {
                 self.rebuild_history_index(&configuration, &request).await?
@@ -1047,6 +1070,7 @@ impl ScopedApi {
         let configuration = parse_board_configuration(&bytes)
             .map_err(|message| ApiError::new(422, "invalid_configuration", message))?;
         self.mark_history_index_built().await?;
+        self.mark_relations_index_built().await?;
         let mutation = Mutation {
             path: ".kanbus.yml".into(),
             condition: WriteCondition::Absent,
@@ -1094,46 +1118,6 @@ impl ScopedApi {
             ));
         }
         Ok(stored)
-    }
-
-    async fn objects(
-        &self,
-        prefix: &str,
-        budget: &mut ReadBudget,
-    ) -> Result<Vec<(String, StoredObject)>, ApiError> {
-        let mut result = Vec::new();
-        let mut cursor = None;
-        loop {
-            let page = self
-                .store
-                .list(&self.scope, prefix, cursor.as_deref(), 100)
-                .await
-                .map_err(storage_error)?;
-            budget.listed_paths = budget.listed_paths.saturating_add(page.paths.len());
-            if budget.listed_paths > MAX_CANDIDATES {
-                return Err(budget.exceeded("listed_paths"));
-            }
-            for path in page.paths {
-                if !path.ends_with(".json") {
-                    continue;
-                }
-                budget.before_read()?;
-                if let Some(object) = self
-                    .store
-                    .get_bounded(&self.scope, &path, budget.maximum_bytes())
-                    .await
-                    .map_err(|error| budget.read_error(error))?
-                {
-                    budget.accept(&object)?;
-                    result.push((path, object));
-                }
-            }
-            cursor = page.next_cursor;
-            if cursor.is_none() {
-                break;
-            }
-        }
-        Ok(result)
     }
 
     async fn list_issues(
@@ -1684,8 +1668,7 @@ impl ScopedApi {
         }
         let issue: IssueData =
             serde_json::from_slice(&stored.bytes).map_err(|error| invalid(error.to_string()))?;
-        self.mark_relations_deleted(configuration, identifier)
-            .await?;
+        self.mark_relations_deleted(identifier).await?;
         if let Err(error) = self
             .ensure_no_live_references(configuration, identifier)
             .await
