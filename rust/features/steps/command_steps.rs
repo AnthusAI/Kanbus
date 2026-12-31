@@ -382,3 +382,26 @@ fn when_run_command_with_stdin_forced(
 fn when_run_command_with_response(world: &mut KanbusWorld, command: String, response: String) {
     run_cli_command_with_stdin(world, &command, &format!("{response}\n"));
 }
+
+#[given("a person is typing at a terminal")]
+fn given_person_is_typing_at_a_terminal(world: &mut KanbusWorld) {
+    let cleared_variables = [
+        "CLAUDECODE",
+        "CURSOR_AGENT",
+        "CODEX_THREAD_ID",
+        "GEMINI_CLI",
+        "KANBUS_AGENT_PLATFORM",
+        "KANBUS_AGENT_MODEL",
+        "KANBUS_AGENT_NAME",
+    ]
+    .map(|name| (name, ""));
+    for (name, value) in cleared_variables
+        .into_iter()
+        .chain([("KANBUS_FORCE_INTERACTIVE", "1")])
+    {
+        world
+            .jira_unset_env_vars
+            .push((name.to_string(), std::env::var(name).ok()));
+        std::env::set_var(name, value);
+    }
+}

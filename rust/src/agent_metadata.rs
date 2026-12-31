@@ -3,6 +3,7 @@
 use regex::Regex;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::io::IsTerminal;
 use std::sync::LazyLock;
 
 use crate::error::KanbusError;
@@ -196,11 +197,11 @@ pub fn agent_metadata_to_event_value(agent: &AgentMetadata) -> Value {
 }
 
 /// Example product name used in follow-up commands.
-pub const EXAMPLE_AGENT_PLATFORM: &str = "Cursor";
+pub const EXAMPLE_AGENT_PLATFORM: &str = "<platform>";
 /// Example model name used in follow-up commands.
-pub const EXAMPLE_AGENT_MODEL: &str = "Composer 2.5";
+pub const EXAMPLE_AGENT_MODEL: &str = "<model>";
 /// Example session name used in follow-up commands.
-pub const EXAMPLE_AGENT_NAME: &str = "Cloud Agent";
+pub const EXAMPLE_AGENT_NAME: &str = "<name>";
 /// Error when complete agent metadata would be replaced.
 pub const AGENT_METADATA_ALREADY_SET: &str = "agent metadata is already set";
 
@@ -281,6 +282,31 @@ To skip tagging this time, re-run with --no-agent-provenance."
     )
 }
 
+const CODING_AGENT_ENVIRONMENT_VARIABLES: [&str; 7] = [
+    "CLAUDECODE",
+    "CURSOR_AGENT",
+    "CODEX_THREAD_ID",
+    "GEMINI_CLI",
+    "KANBUS_AGENT_PLATFORM",
+    "KANBUS_AGENT_MODEL",
+    "KANBUS_AGENT_NAME",
+];
+
+/// Whether a person can be typing at this process: stdin and stdout are both
+/// terminals, or `KANBUS_FORCE_INTERACTIVE` is exactly `"1"`.
+pub fn terminal_is_interactive() -> bool {
+    std::env::var("KANBUS_FORCE_INTERACTIVE").ok().as_deref() == Some("1")
+        || (std::io::stdin().is_terminal() && std::io::stdout().is_terminal())
+}
+
+fn caller_looks_like_agent(agent: Option<&AgentMetadata>) -> bool {
+    agent.is_some()
+        || CODING_AGENT_ENVIRONMENT_VARIABLES
+            .iter()
+            .any(|name| std::env::var(name).is_ok_and(|value| !value.is_empty()))
+        || !terminal_is_interactive()
+}
+
 /// Write the incomplete-provenance warning to stderr when needed.
 pub fn emit_agent_provenance_warning(
     issue_identifier: &str,
@@ -288,7 +314,7 @@ pub fn emit_agent_provenance_warning(
     comment_id: Option<&str>,
     silenced: bool,
 ) {
-    if silenced || agent_provenance_is_complete(agent) {
+    if silenced || agent_provenance_is_complete(agent) || !caller_looks_like_agent(agent) {
         return;
     }
     crate::rich_text_signals::emit_stderr_message(&format_agent_provenance_warning(
@@ -364,8 +390,8 @@ mod tests {
         let warning = format_agent_provenance_warning("kanbus-aaa", None, None);
         assert!(warning.contains("agent provenance is incomplete (missing: platform, model, name)"));
         assert!(warning.contains("CONTRIBUTING_AGENT.md"));
-        assert!(warning.contains("kbs update kanbus-aaa --agent-platform \"Cursor\""));
-        assert!(warning.contains("--agent-name \"Cloud Agent\""));
+        assert!(warning.contains("kbs update kanbus-aaa --agent-platform \"<platform>\""));
+        assert!(warning.contains("--agent-name \"<name>\""));
     }
 
     #[test]

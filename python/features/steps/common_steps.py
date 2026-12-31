@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from kanbus.agent_metadata import CODING_AGENT_ENVIRONMENT_VARIABLES
 from behave import given, then
 from pathlib import Path
 
@@ -38,3 +39,11 @@ def given_remove_directory(context: object, path: str) -> None:
     full_path = Path(context.working_directory) / path
     if full_path.exists():
         shutil.rmtree(full_path)
+
+
+@given("a person is typing at a terminal")
+def given_person_is_typing_at_a_terminal(context: object) -> None:
+    context.environment_overrides.update(
+        {name: "" for name in CODING_AGENT_ENVIRONMENT_VARIABLES}
+    )
+    context.environment_overrides["KANBUS_FORCE_INTERACTIVE"] = "1"

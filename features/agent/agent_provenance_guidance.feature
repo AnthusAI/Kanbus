@@ -11,9 +11,9 @@ Feature: Agent provenance guidance
     And stderr should contain "agent provenance is incomplete"
     And stderr should contain "CONTRIBUTING_AGENT.md"
     And stderr should contain "kbs update"
-    And stderr should contain "--agent-platform \"Cursor\""
-    And stderr should contain "--agent-model \"Composer 2.5\""
-    And stderr should contain "--agent-name \"Cloud Agent\""
+    And stderr should contain "--agent-platform \"<platform>\""
+    And stderr should contain "--agent-model \"<model>\""
+    And stderr should contain "--agent-name \"<name>\""
     And stderr should contain "--no-agent-provenance"
 
   Scenario: Comment without provenance succeeds and warns with a comment update command
@@ -24,8 +24,8 @@ Feature: Agent provenance guidance
     And stdout should not contain "Agent:"
     And stderr should contain "agent provenance is incomplete"
     And stderr should contain "kbs comment update"
-    And stderr should contain "--agent-platform \"Cursor\""
-    And stderr should contain "--agent-name \"Cloud Agent\""
+    And stderr should contain "--agent-platform \"<platform>\""
+    And stderr should contain "--agent-name \"<name>\""
 
   Scenario: Create with platform and model but no name succeeds and warns for name only
     Given a Kanbus project with default configuration
@@ -34,7 +34,7 @@ Feature: Agent provenance guidance
     And the created issue should have agent metadata platform "cursor" and model "Composer 2.5"
     And stderr should contain "agent provenance is incomplete"
     And stderr should contain "missing: name"
-    And stderr should contain "--agent-name \"Cloud Agent\""
+    And stderr should contain "--agent-name \"<name>\""
     And stderr should not contain "--agent-platform"
 
   Scenario: Override silences the provenance warning
@@ -114,7 +114,7 @@ Feature: Agent provenance guidance
     And the latest comment should have agent platform "cursor" and model "Composer 2.5"
     And stderr should contain "agent provenance is incomplete"
     And stderr should contain "missing: name"
-    And stderr should contain "--agent-name \"Cloud Agent\""
+    And stderr should contain "--agent-name \"<name>\""
     And stderr should not contain "--agent-platform"
     And stdout should contain "Agent:"
 
@@ -144,3 +144,18 @@ Feature: Agent provenance guidance
     When I run "kanbus comment update kanbus-aaa abc123def456 --agent-platform cursor --agent-model x"
     Then the command should fail with exit code 1
     And stderr should contain "agent metadata requires native Kanbus issue storage"
+
+  Scenario: A person typing at a terminal is not warned about agent provenance
+    Given a Kanbus project with default configuration
+    And a person is typing at a terminal
+    When I run "kanbus create \"My own note\" --type task"
+    Then the command should succeed
+    And stderr should not contain "agent provenance is incomplete"
+
+  Scenario: A coding agent with a terminal is still warned
+    Given a Kanbus project with default configuration
+    And a person is typing at a terminal
+    And the environment variable "CLAUDECODE" is set to "1"
+    When I run "kanbus create \"Agent work\" --type task"
+    Then the command should succeed
+    And stderr should contain "agent provenance is incomplete"

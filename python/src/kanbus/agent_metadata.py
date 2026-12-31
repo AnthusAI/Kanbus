@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 from typing import Any, Dict, Optional
 
@@ -228,9 +229,9 @@ def agent_metadata_to_event_value(agent: AgentMetadata) -> Dict[str, Any]:
     return _serialize_agent_metadata(agent)
 
 
-EXAMPLE_AGENT_PLATFORM = "Cursor"
-EXAMPLE_AGENT_MODEL = "Composer 2.5"
-EXAMPLE_AGENT_NAME = "Cloud Agent"
+EXAMPLE_AGENT_PLATFORM = "<platform>"
+EXAMPLE_AGENT_MODEL = "<model>"
+EXAMPLE_AGENT_NAME = "<name>"
 AGENT_METADATA_ALREADY_SET = "agent metadata is already set"
 
 
@@ -318,6 +319,49 @@ def format_agent_provenance_warning(
     )
 
 
+CODING_AGENT_ENVIRONMENT_VARIABLES = (
+    "CLAUDECODE",
+    "CURSOR_AGENT",
+    "CODEX_THREAD_ID",
+    "GEMINI_CLI",
+    "KANBUS_AGENT_PLATFORM",
+    "KANBUS_AGENT_MODEL",
+    "KANBUS_AGENT_NAME",
+)
+
+
+def terminal_is_interactive() -> bool:
+    """Report whether a person can be typing at this process.
+
+    :return: True when both stdin and stdout are terminals, or
+        ``KANBUS_FORCE_INTERACTIVE`` is ``1``.
+    :rtype: bool
+    """
+    if os.getenv("KANBUS_FORCE_INTERACTIVE") == "1":
+        return True
+    return bool(
+        getattr(sys.stdin, "isatty", None)
+        and sys.stdin.isatty()
+        and getattr(sys.stdout, "isatty", None)
+        and sys.stdout.isatty()
+    )
+
+
+def caller_looks_like_agent(agent: Optional[AgentMetadata]) -> bool:
+    """Report whether a write appears to come from a coding agent.
+
+    :param agent: Metadata already stored or resolved for this write.
+    :type agent: Optional[AgentMetadata]
+    :return: True unless a person at a terminal made an untagged write.
+    :rtype: bool
+    """
+    return (
+        agent is not None
+        or any(os.getenv(name) for name in CODING_AGENT_ENVIRONMENT_VARIABLES)
+        or not terminal_is_interactive()
+    )
+
+
 def emit_agent_provenance_warning(
     issue_identifier: str,
     agent: Optional[AgentMetadata],
@@ -335,7 +379,11 @@ def emit_agent_provenance_warning(
     :param silenced: When True, do not emit a warning.
     :type silenced: bool
     """
-    if silenced or agent_provenance_is_complete(agent):
+    if (
+        silenced
+        or agent_provenance_is_complete(agent)
+        or not caller_looks_like_agent(agent)
+    ):
         return
     click.echo(
         format_agent_provenance_warning(issue_identifier, agent, comment_id),
