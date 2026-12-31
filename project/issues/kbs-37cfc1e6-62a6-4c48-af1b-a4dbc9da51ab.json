@@ -12,9 +12,22 @@
     "outside-users"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f38922ad-408b-4e89-95e2-f61d65e9cb4a",
+      "author": "unknown",
+      "text": "Step 1 draft (Fable, 2026-12-31), waiting for Ryan to accept. Proposed sentence: 'Kanbus is the issue tracker for agent work that is bigger than a task list: real project hierarchy, workflow rules the tool enforces, and a record of which agent did what, in plain files in your repository.' Short form: 'Project structure and rules your agents cannot skip, in plain files in your repository.' Reasoning and the comparison with Backlog.md 2.x and Beads 1.5.1 (read from their docs on 2026-12-31, not tested hands-on) are in the section 'Position: who should choose Kanbus' of https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz. Findings that matter for step 2: one file per issue, git history and no database no longer set Kanbus apart, because Backlog.md says the same, so they become supporting text; policies and workflows become the headline and count as core; the demo should show an agent breaking a rule and Kanbus refusing with a helpful message; init should offer one starter policy; Backlog.md removed its MCP server in 2.0 in favor of CLI instructions; Beads now stores data in Dolt and lives at gastownhall/beads. Do not start step 2 until Ryan accepts the sentence. Recheck any claim about another tool on the day it is published.",
+      "created_at": "2026-12-31T22:49:51.419264Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "claude-fable-5-2",
+        "name": "inversion-review"
+      }
+    }
+  ],
   "created_at": "2026-12-31T21:12:40.004122Z",
-  "updated_at": "2026-12-31T21:12:40.098392Z",
+  "updated_at": "2026-12-31T22:49:51.446455Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

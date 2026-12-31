@@ -1,0 +1,28 @@
+{
+  "id": "kbs-ba3ae446-af3c-457c-bb69-2526f36df41b",
+  "title": "Flaky Rust test: console_screenshot stub-node test fails intermittently in CI",
+  "description": "On PR 630 (board records only, head 1d26aa8) the rust job failed in 'Run Rust coverage': console_screenshot::tests::live_capture_with_stub_node_success_and_errors panicked at rust/src/console_screenshot.rs:569 (assertion on 'did not produce an output file'), and five other tests in the module then failed only because the shared test lock was poisoned. The same code passed on PRs 624 and 626 two hours earlier, so it is intermittent. Likely cause, not yet confirmed: the test rewrites the executable stub script 'node' with std::fs::write and runs it immediately while other test threads are forking processes; a forked child that still holds the write descriptor makes exec fail with 'Text file busy' (ETXTBSY), so the error is a spawn failure and not the expected message. Steps: 1. Make the assertion print the actual error so the cause is confirmed. 2. Give each scenario its own stub file written before use (or write to a temporary name, close, then rename), and retry the spawn on ETXTBSY in the test helper only. 3. Make test_lock recover from a poisoned lock so one failure does not report as six. Do not skip or quarantine the test. Job: https://github.com/AnthusAI/Kanbus/actions/runs/53051071954/job/164273364391",
+  "type": "bug",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "kbs-fe3974be-6c33-479e-8b71-eafcea344bb9",
+  "labels": [
+    "inversion-review",
+    "flaky-test"
+  ],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-31T23:10:06.717236Z",
+  "updated_at": "2026-12-31T23:10:06.884925Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "inversion-review"
+  }
+}
