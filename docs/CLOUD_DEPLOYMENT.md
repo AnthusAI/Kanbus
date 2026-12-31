@@ -1,6 +1,6 @@
 # Kanbus cloud: deployment shapes, sign-in contract and membership
 
-Status: design for kbs-cafe00e8 (team boards, step 6). Implemented so far: membership and tenant routes, the discovery document and `KanbusCloud`; not yet: approval pages, CLI commands, live deployment. The implementation order is at the end. The rule that governs every choice: no client, coding agent or CI job ever needs AWS credentials to use a cloud board. Clients speak only to the HTTPS API of one deployment, with a short-lived session obtained by signing in.
+Status: design for kbs-cafe00e8 (team boards, step 6). Implemented so far: membership and tenant routes, the discovery document, `KanbusCloud`, and the CLI commands (`login`, `logout`, `whoami`, `cloud board`, `cloud member`); not yet: approval pages, live deployment. The implementation order is at the end. The rule that governs every choice: no client, coding agent or CI job ever needs AWS credentials to use a cloud board. Clients speak only to the HTTPS API of one deployment, with a short-lived session obtained by signing in.
 
 ## One deployment, three ways to run it
 
@@ -85,7 +85,43 @@ Adding a person by email creates a pending invitation that binds to the first si
 
 ## Commands
 
-`kbs`/`kanbus`: `login`, `logout`, `whoami` (kbs-876d15b1), `cloud board create <tenant>/<project> --key <key>`, `cloud member add|list|remove`. `kbs cloud token` is removed: there is no `/api/tokens`, and per-board agent tokens are a later design (kbs-1953d9d9) built on the same sessions.
+`kbs` and `kanbus` implement the same commands, tested by the same specs in `features/cloud/`. Every command names the deployment by its https address (for example `https://boards.example.com`); nothing about a deployment is stored in `.kanbus.yml` or the environment.
+
+| Command | What it does |
+| --- | --- |
+| `login <deployment>` | Sign in with a browser on this machine (loopback PKCE). |
+| `login <deployment> --remote [--expect-email EMAIL]` | Print an approval URL and a matching code, then wait while the person approves on another device. With `--expect-email`, a different approver is refused and nothing is stored. |
+| `logout <deployment>` | Remove the stored session and revoke its refresh token, or report that revocation failed. |
+| `whoami <deployment>` | Ask `GET /api/me` for the signed-in subject, verified email and handle. |
+| `cloud board create <tenant>/<project> --deployment <url> --key <key>` | Create a board (needs the `tenant_owner` role). |
+| `cloud member list\|add\|remove <tenant>/<project> ... --deployment <url>` | Manage board members (`add` takes `--role` and optionally `--handle`). |
+
+`kbs cloud token` is removed: there is no `/api/tokens`, and per-board agent tokens are a later design (kbs-1953d9d9) built on the same sessions.
+
+How the session is kept:
+
+- The namespace is `kanbus` and the key is `cloud-<host>` (`cloud-<host>_<port>` when the address has a port), so `kbs` and `kanbus` read and renew one session: sign in with either and the other is signed in.
+- The refresh token lives only in the operating system's secure store (Keychain, Secret Service, kernel keyring, Credential Manager). No token is printed, logged, written to a repository, or passed through an environment variable or argument. The access token is held in memory and sent as `Authorization: Bearer` on every request to the deployment.
+- A missing or expired session ends a command with one line naming the sign-in command, for example ``No session; run `kbs login https://boards.example.com`.``
+- The CLI refuses a deployment whose published `api_endpoint` is not the address it was given, so a deployment cannot send a bearer token to another host.
+
+### A coding agent in a sandbox
+
+A sandbox usually has no browser and no desktop keyring. Sign in with `--remote`, naming the person who will approve so that a link relayed through chat cannot be approved by someone else:
+
+```
+kbs login https://boards.example.com --remote --expect-email person@example.com
+```
+
+The command prints an approval URL and a matching code. The person opens the URL on any device, checks that the page shows the same code, and approves. The sandbox then holds a renewable session.
+
+If the sandbox has neither a keyring nor a kernel keyring, the sign-in fails closed and says so; there is no plaintext fallback. Start the cli-login memory agent first, which keeps sessions in the memory of one process and loses them when it stops:
+
+```
+python -m cli_login.stores.agent serve --namespace kanbus --background
+```
+
+The agent serves one namespace, rejects other users, and is not available on Windows. `python -m cli_login.stores.agent status|stop --namespace kanbus` reports on it and stops it.
 
 ## Deployment and CI
 

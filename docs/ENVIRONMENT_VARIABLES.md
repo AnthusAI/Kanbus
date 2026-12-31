@@ -10,7 +10,6 @@ Classifications:
 - **test hook**: only honoured by the test suites. Python ignores these unless `KANBUS_ENABLE_TEST_HOOKS=1`; Rust ignores them unless built with `cfg(test)` or the `test-hooks` cargo feature (`rust/src/test_hooks.rs`). A release `kbs`/`kbsc` built with default features ignores every `KANBUS_TEST_*` variable, and the `*_for_testing` and `set_test_daemon_*` helpers in `daemon_client.rs` and `daemon_server.rs` are compiled only with the same gate. `tools/check_test_switch_gating.py` (run in CI) fails on any `KANBUS_TEST_*` read outside the gates and on any use of `PYTEST_CURRENT_TEST`.
 - **single-runtime**: only one runtime has the feature, on purpose.
 - **gap**: user-facing behaviour that one runtime lacks and that has not been closed.
-- **legacy-cloud**: serves only the `kbs cloud token` commands for the retired Cognito/IoT cloud console (its AWS stacks were deleted under kbs-14a848). The code is slated for removal under kbs-10953815.
 
 Settings that map to `.kanbus.yml` keys (the realtime, coordination, and overlay groups) are
 described in [Configuration](CONFIGURATION.md); an environment value always wins over the YAML
@@ -50,15 +49,6 @@ value. Any variable can also live in `~/.kanbus.env` (`kbs setup env NAME --valu
 | `KANBUS_STANDUP_REPORT_TIME` | Default stand-up report time of day | `standup_window.rs:17` | `standup_window.py:19` | shared | |
 | `KANBUS_USER` | Override the acting user name (blank is ignored) | `users.rs:7` | `users.py:14` | shared | Falls back to `USER` |
 | `KANBUS_ROUTER_MQTT_DIAGNOSTICS` | `1` prints MQTT transport diagnostics when the router listener fails to connect | none | `coordination_runtime.py:68` | gap | Consumed only by `tools/issue_router_integration_harness.py`; not ported, see Gaps |
-
-## Legacy-cloud variables
-
-All read by Rust only. They configure the `kbs cloud token` commands.
-
-| Name | Purpose | Rust | Python | Class |
-| --- | --- | --- | --- | --- |
-| `KANBUS_CLOUD_API_BASE_URL` | Base URL for `kbs cloud token` | `cli.rs:4838` | none | legacy-cloud |
-| `KANBUS_CLOUD_ID_TOKEN` | Admin ID token for `kbs cloud token` | `cli.rs:4856` | none | legacy-cloud |
 
 ## Console server variables
 

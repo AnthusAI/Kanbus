@@ -86,6 +86,17 @@ from kanbus.issue_listing import (
     list_issues_with_context,
 )
 from kanbus.queries import QueryError
+from kanbus.cloud_sign_in import (
+    CloudSignInError,
+    add_cloud_board_member,
+    create_cloud_board,
+    describe_signed_in_identity,
+    list_cloud_board_members,
+    remove_cloud_board_member,
+    sign_in_to_cloud_deployment,
+    sign_out_of_cloud_deployment,
+    system_cloud_environment,
+)
 from kanbus.daemon_client import DaemonClientError, request_shutdown, request_status
 from kanbus.daemon_paths import remember_project_directory
 from kanbus.users import get_current_user
@@ -4257,6 +4268,126 @@ def migrate(target: str | None, into_existing: bool) -> None:
     except MigrationError as error:
         raise click.ClickException(str(error)) from error
     click.echo(f"migrated {result.issue_count} issues")
+
+
+@cli.command("login")
+@click.argument("deployment")
+@click.option(
+    "--remote",
+    is_flag=True,
+    help="Sign in through an approval page on another device, for machines with no browser.",
+)
+@click.option(
+    "--expect-email",
+    "expect_email",
+    default=None,
+    help="With --remote, refuse the sign-in unless this person approves it.",
+)
+def login(deployment: str, remote: bool, expect_email: Optional[str]) -> None:
+    """Sign in to a Kanbus cloud deployment."""
+    try:
+        output = sign_in_to_cloud_deployment(
+            system_cloud_environment(), deployment, remote, expect_email
+        )
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cli.command("logout")
+@click.argument("deployment")
+def logout(deployment: str) -> None:
+    """Sign out of a Kanbus cloud deployment and revoke the refresh token."""
+    try:
+        output = sign_out_of_cloud_deployment(system_cloud_environment(), deployment)
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cli.command("whoami")
+@click.argument("deployment")
+def whoami(deployment: str) -> None:
+    """Show who is signed in to a Kanbus cloud deployment."""
+    try:
+        output = describe_signed_in_identity(system_cloud_environment(), deployment)
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cli.group("cloud")
+def cloud() -> None:
+    """Manage boards and members on a Kanbus cloud deployment."""
+
+
+@cloud.group("board")
+def cloud_board() -> None:
+    """Create boards on a cloud deployment."""
+
+
+@cloud_board.command("create")
+@click.argument("board")
+@click.option("--deployment", required=True, help="Deployment address.")
+@click.option("--key", required=True, help="Project key used in issue identifiers.")
+def cloud_board_create(board: str, deployment: str, key: str) -> None:
+    """Create a board in a tenant."""
+    try:
+        output = create_cloud_board(system_cloud_environment(), deployment, board, key)
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cloud.group("member")
+def cloud_member() -> None:
+    """Manage the members of a cloud board."""
+
+
+@cloud_member.command("list")
+@click.argument("board")
+@click.option("--deployment", required=True, help="Deployment address.")
+def cloud_member_list(board: str, deployment: str) -> None:
+    """List the members of a board."""
+    try:
+        output = list_cloud_board_members(system_cloud_environment(), deployment, board)
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cloud_member.command("add")
+@click.argument("board")
+@click.argument("member")
+@click.option("--deployment", required=True, help="Deployment address.")
+@click.option("--role", required=True, help="Role: reader, member or board_owner.")
+@click.option("--handle", default=None, help="Handle shown as assignee and author.")
+def cloud_member_add(
+    board: str, member: str, deployment: str, role: str, handle: Optional[str]
+) -> None:
+    """Add a member to a board, or change their role."""
+    try:
+        output = add_cloud_board_member(
+            system_cloud_environment(), deployment, board, member, role, handle
+        )
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
+
+
+@cloud_member.command("remove")
+@click.argument("board")
+@click.argument("member")
+@click.option("--deployment", required=True, help="Deployment address.")
+def cloud_member_remove(board: str, member: str, deployment: str) -> None:
+    """Remove a member from a board."""
+    try:
+        output = remove_cloud_board_member(
+            system_cloud_environment(), deployment, board, member
+        )
+    except CloudSignInError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(output)
 
 
 @cli.command("daemon-status")

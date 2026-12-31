@@ -3,7 +3,7 @@
   "title": "Remove the legacy cloud console code paths (console_lambda and kbs cloud token)",
   "description": "The legacy cloud console stacks were deleted under kbs-14a848 and infra/cloud was removed in PR #532, but Rust still carries the code that served them. Readers of the 14 legacy-cloud KANBUS_* variables documented in docs/ENVIRONMENT_VARIABLES.md: rust/src/bin/console_lambda.rs (KANBUS_API_STAGE, KANBUS_AUTH_MODE, KANBUS_COGNITO_DOMAIN_URL, KANBUS_COGNITO_CLIENT_ID, KANBUS_COGNITO_REDIRECT_URI, KANBUS_COGNITO_LOGOUT_URI, KANBUS_COGNITO_ISSUER, KANBUS_IDENTITY_POOL_ID, KANBUS_TENANT_ACCOUNT_CLAIM_KEY, KANBUS_TENANT_PROJECT_CLAIM_KEY, KANBUS_IOT_DATA_ENDPOINT, KANBUS_MQTT_CUSTOM_AUTHORIZER_NAME) and rust/src/cli.rs (KANBUS_CLOUD_API_BASE_URL, KANBUS_CLOUD_ID_TOKEN for the kbs cloud token commands). Confirm nothing in the current kanbus-api or @kanbus/cdk path uses them, remove the binary, commands, their specs and docs, and update the inventory. Spec-first: remove the scenarios together with the code.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 3,
   "assignee": null,
   "creator": null,
@@ -17,11 +17,18 @@
       "text": "The console_lambda binary, its Dockerfile, the lambda_http dependency and the console_lambda env var rows were removed under kbs-bca62e. The kbs cloud token commands and their two KANBUS_CLOUD_* variables remain.",
       "created_at": "2026-12-10T20:58:54.631620299Z",
       "comment_type": "default"
+    },
+    {
+      "id": "e96f6f41-88fb-45ce-8983-a6ab4a1498f3",
+      "author": "unknown",
+      "text": "The kbs cloud token commands, cloud_tokens.rs, the two KANBUS_CLOUD_* variables and their docs are removed in the login commands change for kbs-876d15b1.",
+      "created_at": "2026-12-13T20:47:50.181292586Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-25T18:30:07.253440Z",
-  "updated_at": "2026-12-10T20:58:54.632135314Z",
-  "closed_at": null,
+  "updated_at": "2026-12-13T20:47:50.589620173Z",
+  "closed_at": "2026-12-13T20:47:50.360883128Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}

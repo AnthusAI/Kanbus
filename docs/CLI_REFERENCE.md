@@ -705,6 +705,51 @@ Close an issue.
 - `--comment` `TEXT`: Add a comment before closing.
 - `--json`: Print machine-readable JSON instead of text.
 
+### `kanbus cloud`
+
+Manage boards and members on a Kanbus cloud deployment.
+
+#### `kanbus cloud board`
+
+Create boards on a cloud deployment.
+
+##### `kanbus cloud board create`
+
+Create a board in a tenant.
+
+- `BOARD` (argument)
+- `--deployment` `TEXT`: Deployment address.
+- `--key` `TEXT`: Project key used in issue identifiers.
+
+#### `kanbus cloud member`
+
+Manage the members of a cloud board.
+
+##### `kanbus cloud member add`
+
+Add a member to a board, or change their role.
+
+- `BOARD` (argument)
+- `MEMBER` (argument)
+- `--deployment` `TEXT`: Deployment address.
+- `--role` `TEXT`: Role: reader, member or board_owner.
+- `--handle` `TEXT`: Handle shown as assignee and author.
+
+##### `kanbus cloud member list`
+
+List the members of a board.
+
+- `BOARD` (argument)
+- `--deployment` `TEXT`: Deployment address.
+
+##### `kanbus cloud member remove`
+
+Remove a member from a board.
+
+- `BOARD` (argument)
+- `MEMBER` (argument)
+- `--deployment` `TEXT`: Deployment address.
+
 ### `kanbus comment`
 
 Add a comment to an issue.
@@ -1149,6 +1194,20 @@ Move a shared issue into project-local.
 
 - `IDENTIFIER` (argument)
 
+### `kanbus login`
+
+Sign in to a Kanbus cloud deployment.
+
+- `DEPLOYMENT` (argument)
+- `--remote`: Sign in through an approval page on another device, for machines with no browser.
+- `--expect-email` `TEXT`: With --remote, refuse the sign-in unless this person approves it.
+
+### `kanbus logout`
+
+Sign out of a Kanbus cloud deployment and revoke the refresh token.
+
+- `DEPLOYMENT` (argument)
+
 ### `kanbus methodology`
 
 Work with the methodologies configured in .kanbus.yml.
@@ -1462,6 +1521,12 @@ Validate project integrity.
 
 - `--json`: Print machine-readable JSON instead of text.
 
+### `kanbus whoami`
+
+Show who is signed in to a Kanbus cloud deployment.
+
+- `DEPLOYMENT` (argument)
+
 ### `kanbus wiki`
 
 Manage wiki pages.
@@ -1517,14 +1582,6 @@ These commands exist in the Rust implementation and are not part of the Python c
 - `kbs comment update <issue> <comment-id> [text] [--agent-platform N] [--agent-model N] [--agent-name N] [--agent-settings JSON]` replaces a comment's text, with the same provenance flags as `kbs comment`. The comment id may be a prefix.
 - `kbs comment delete <issue> <comment-id>` removes a comment.
 - `kbs comment ensure-ids <issue>` assigns ids to legacy comments that lack them.
-
-### `kbs cloud token`
-
-Manages scoped API tokens used by CLI MQTT clients against a cloud deployment.
-
-- `kbs cloud token create --account <tenant> --project <project> [--scopes subscribe,read,publish] [--days 90] [--base-url URL] [--id-token JWT]`
-- `kbs cloud token list [--account <tenant>] [--project <project>] [--base-url URL] [--id-token JWT]`
-- `kbs cloud token revoke <token-id> [--base-url URL] [--id-token JWT]`
 
 ### `kbs daemon --root <path>`
 
