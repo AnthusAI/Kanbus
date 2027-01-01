@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "^12.7.0",
-    "@playwright/test": "^1.49.1",
+    "@playwright/test": "^1.66.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/js-yaml": "^4.0.9",
