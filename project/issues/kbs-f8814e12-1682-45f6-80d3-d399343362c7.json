@@ -3,7 +3,7 @@
   "title": "Release the Rust crate at the same version as the Python package",
   "description": "PyPI has kanbus 0.42.0 (2026-12-13) and crates.io has 0.41.0 (2026-10-26), although SECURITY.md says they are released together, so cargo install cannot deliver kbs sync. Done when: crates.io and PyPI carry the same version; the release workflow fails when one registry publish succeeds and the other does not, or a scheduled check fails when the two registries differ; UPGRADING.md notes any gap that shipped. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31).",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,9 +12,17 @@
     "inversion-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f0c7da86-e4b8-45a2-8939-4ae61b24d396",
+      "author": "unknown",
+      "text": "2027-01-01: release.yml now publishes through crates.io Trusted Publishing (#617). Re-running 0.42.0 failed with 403 at the token exchange, so the trusted publisher entry for the kanbus crate needs checking by Ryan. Still to do after that: fail or flag when the two registries differ, and note the gap in UPGRADING.md.",
+      "created_at": "2027-01-01T01:53:38.010655160Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T20:30:46.441537Z",
-  "updated_at": "2026-12-31T21:22:45.236643004Z",
+  "updated_at": "2027-01-01T01:53:38.364309064Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",
