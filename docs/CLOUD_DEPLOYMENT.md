@@ -93,6 +93,16 @@ Adding a person by email creates a pending invitation that binds to the first si
 
 The stack deploys through CI with GitHub OIDC into the account chosen in kbs-832a2110: a deploy role trusted only by this repository's release workflow, with no long-lived keys. A person with AWS access is needed once, from the M1, to bootstrap CDK and the OIDC role.
 
+## Bar for hosting other people's data
+
+Anthus does not take an outside tenant onto a Kanbus cloud that it operates until every item below is done. This applies to the hosted and dedicated shapes. Ryan set the rule on 2026-12-31.
+
+- [ ] A restore from backup has been carried out and checked.
+- [ ] Tenant isolation tests pass.
+- [ ] Monitoring is in place.
+- [ ] An incident response and disclosure plan exists.
+- [ ] Terms of service are published.
+
 ## Implementation order
 
 1. Membership records, grants resolution, `GET /api/me`, member routes and board creation by a tenant owner, in kanbus-api with Gherkin and tests (no AWS needed).
