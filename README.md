@@ -54,7 +54,7 @@ All three use the same issue format, configuration, workflows, and validation. [
 - **A wiki that reads the board.** Markdown pages render with live issue data, so planning documents reflect the real state of the project.
 - **Agent provenance and WIP.** Writes can record which agent and model acted, and `kbs now` reinjects work in progress after an agent's context is compacted.
 
-Kanbus is a spiritual successor to [Beads](https://github.com/steveyegge/beads). It drops the secondary SQLite index and single JSONL file in favor of plain files, and it can read and import Beads data. See [Kanbus vs. Beads](docs/VS_BEADS.md) and [Migrating from Beads](docs/MIGRATION.md).
+Kanbus is a spiritual successor to [Beads](https://github.com/gastownhall/beads). Where Beads keeps the board in a Dolt database, Kanbus keeps it in plain files that are committed and reviewed with your code, and it imports Beads JSONL exports. See [Kanbus vs. Beads](docs/VS_BEADS.md) and [Migrating from Beads](docs/MIGRATION.md).
 
 ## Two implementations
 
