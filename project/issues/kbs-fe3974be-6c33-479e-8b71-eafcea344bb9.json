@@ -3,7 +3,7 @@
   "title": "Inversion review: clear the stall and make the board trustworthy",
   "description": "Follow-ups from the 2026-12-31 inversion review that need no owner decision. Review: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (2026-12-31). Strategic items in the review (parking initiatives, core versus experimental, outside users, MCP, weekly heartbeat, hosting bar) wait for Ryan and are not filed here.",
   "type": "epic",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -14,7 +14,7 @@
   "dependencies": [],
   "comments": [],
   "created_at": "2026-12-31T20:30:45.033139Z",
-  "updated_at": "2026-12-31T21:22:39.295183636Z",
+  "updated_at": "2026-12-31T23:14:03.836437626Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",

@@ -3,7 +3,7 @@
   "title": "Concurrent edits to one issue produce git merge conflicts in its JSON with no Kanbus way to resolve them",
   "description": "Found while testing the shared-repository setup. Two clones change the same issue between pushes (one changes status, one adds a comment); git pull stops with a content conflict in project/issues/<id>.json. Agents are told never to edit issue JSON, so the only recovery is git checkout --theirs and redoing the change, which is now documented in docs/getting-started/cloud-files.md. A git merge driver or a kbs resolve command that merges field-level changes and comment lists would remove this.",
   "type": "bug",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -27,11 +27,18 @@
       "text": "2026-12-12, revised after the critique. Deliver a kbs resolve command that fixes a conflicted issue file with the merge rules from kbs-143692be; this is what a person runs when a pull request shows a board conflict, because GitHub does not run custom merge drivers. The git merge driver is an optional per-clone extra (same opt-in approach as hooks, kbs-3c1964) and nothing may depend on it.",
       "created_at": "2026-12-12T14:09:26.731041811Z",
       "comment_type": "default"
+    },
+    {
+      "id": "0cfb793a-3174-4d66-8df3-000bce233a3b",
+      "author": "unknown",
+      "text": "Closed on 2026-12-13 in commit baeaac6, which committed only the event files. This restores the lost status.",
+      "created_at": "2026-12-31T23:14:02.244950471Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-16T14:22:49.618866688Z",
-  "updated_at": "2026-12-31T21:22:44.302224636Z",
-  "closed_at": null,
+  "updated_at": "2026-12-31T23:14:02.247148835Z",
+  "closed_at": "2026-12-31T23:14:01.687879567Z",
   "agent": {
     "platform": "claude-code",
     "model": "Claude",
