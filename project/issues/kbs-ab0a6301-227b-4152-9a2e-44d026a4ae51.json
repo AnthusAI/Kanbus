@@ -3,7 +3,7 @@
   "title": "Start the weekly heartbeat run",
   "description": "A scheduled run every Monday morning (Ryan's time zone) that: merges green Dependabot updates; compares the PyPI and crates.io versions; checks the Dependency audit workflow and the board status check from kbs-8bf3ca65; lists pull requests open more than 3 days; counts outside users, PyPI and crates.io downloads and site visits; and posts a short report of what waits on Ryan. Ryan approved the schedule on 2026-12-31. The coordinator creates the scheduled task; a cheaper model runs it. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -14,14 +14,14 @@
   "dependencies": [],
   "comments": [],
   "created_at": "2026-12-31T21:12:42.870611Z",
-  "updated_at": "2026-12-31T21:22:42.978192883Z",
-  "closed_at": null,
+  "updated_at": "2027-01-01T00:14:52.070986Z",
+  "closed_at": "2027-01-01T00:14:51.985499Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",
     "name": "inversion-review"
-  },
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {}
+  }
 }
