@@ -79,6 +79,10 @@ Prebuilt `kbs` and `kbsc` binaries are published for Linux, macOS (Apple Silicon
 - [Architecture](docs/ARCHITECTURE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
 - [Roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)
 
+## Questions and problems
+
+Ask in [GitHub Discussions](https://github.com/AnthusAI/Kanbus/discussions), or see [Getting help](docs/GETTING_HELP.md) for how to report a problem.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).

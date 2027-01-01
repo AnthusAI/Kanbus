@@ -3,7 +3,7 @@
   "title": "Give outside users a place to ask: GitHub Discussions and a how-to-report page",
   "description": "Turn on GitHub Discussions for AnthusAI/Kanbus (repository setting), add a short docs page and README line on where to ask questions and how to report a problem, and check the issue templates read well to a stranger. Outside questions get an answer within a day during the six weeks. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -12,16 +12,24 @@
     "outside-users"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "d8db6158-93d6-45cf-aeee-a87acd5f4ace",
+      "author": "unknown",
+      "text": "Help page, README line and issue templates are in a pull request. Still open: turning on GitHub Discussions, which is a repository setting that only Ryan can change from here.",
+      "created_at": "2027-01-01T00:32:15.186414111Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T21:12:42.009007Z",
-  "updated_at": "2026-12-31T21:12:42.099441Z",
+  "updated_at": "2027-01-01T00:32:15.187048090Z",
   "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",
     "name": "inversion-review"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }

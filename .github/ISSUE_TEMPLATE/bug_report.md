@@ -8,6 +8,8 @@ labels: bug
 
 **What you expected**
 
+Remove anything private (issue titles, paths, keys) from output you paste.
+
 **Steps to reproduce**
 
 **Environment**
@@ -16,3 +18,4 @@ labels: bug
 - Which CLI (Rust `kbs` or Python `kanbus`):
 - Operating system:
 - Where the board lives (local files, files in the cloud, S3 and DynamoDB):
+- Output of `kbs doctor` or `kanbus doctor`:

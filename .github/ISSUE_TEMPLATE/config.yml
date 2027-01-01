@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Question or first impression
+    url: https://github.com/AnthusAI/Kanbus/discussions
+    about: Ask how to do something, or tell us what was confusing.
   - name: Security vulnerability
     url: https://github.com/AnthusAI/Kanbus/security/advisories/new
     about: Report vulnerabilities privately, not as a public issue.

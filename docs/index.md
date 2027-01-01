@@ -30,6 +30,7 @@ Pages marked experimental describe features that get fixes only for now. See [co
 - [Wiki Guide](WIKI_GUIDE.md)
 - [Upgrading](UPGRADING.md)
 - [Troubleshooting](TROUBLESHOOTING.md)
+- [Getting help](GETTING_HELP.md)
 - [Migration from Beads](MIGRATION.md)
 - [Kanbus vs. Beads](VS_BEADS.md)
 - [Architecture](ARCHITECTURE.md)
