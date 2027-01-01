@@ -12,9 +12,17 @@
     "inversion-review"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "9f985e2e-3504-482c-863a-bafbe0d12616",
+      "author": "unknown",
+      "text": "2027-01-01: PRs 615, 617 and 621 are merged. Compatible Dependabot updates landed in #637 and the rest are closed with reasons on each. The npm audit fix (#625) reaches main with the next release. Still open: PR 622, which needs the cli-login crate on crates.io (Ryan approved publishing on 2026-12-14; the first publish needs a token step from Ryan).",
+      "created_at": "2027-01-01T01:53:37.705045064Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T20:30:45.738824Z",
-  "updated_at": "2026-12-31T23:14:03.324472969Z",
+  "updated_at": "2027-01-01T01:53:37.708753779Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",
