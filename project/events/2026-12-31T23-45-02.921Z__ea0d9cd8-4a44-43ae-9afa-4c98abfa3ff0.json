@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "ea0d9cd8-4a44-43ae-9afa-4c98abfa3ff0",
+  "issue_id": "kbs-822ff0d9-6dff-4715-ab73-fff9fd6be74e",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-31T23:45:02.921Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "kbs now needs an LLM key to list work in progress",
+    "description": "Seen on 2026-12-31. On a fresh board with no OPENAI_API_KEY and one issue in progress, `kbs now --json --list` fails with 'OPENAI_API_KEY is not set'. A new user's first look at work in progress should not need an LLM key. `kbs now --raw` works and is what the Claude Code plugin uses. Decide whether a missing key should show titles without summaries, specify it in Gherkin, and change both CLIs.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "kbs-a88250b7-6dab-4640-b343-3ad1c45a4a10",
+    "labels": []
+  }
+}

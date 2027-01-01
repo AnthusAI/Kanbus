@@ -26,6 +26,8 @@ kbs show <id>
 kbs commit                # commit board changes to git
 ```
 
+Claude Code users can add the [Kanbus plugin](plugins/kanbus/README.md) with `/plugin marketplace add AnthusAI/Kanbus` and `/plugin install kanbus@kanbus`.
+
 [Building from source](docs/dev/building-from-source.md) covers developer installs, and [Getting Started](docs/GETTING_STARTED.md) walks through your first board.
 
 ## Three ways to run it

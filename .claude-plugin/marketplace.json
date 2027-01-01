@@ -1,0 +1,15 @@
+{
+  "name": "kanbus",
+  "description": "Claude Code plugins for the Kanbus issue board",
+  "owner": {
+    "name": "Anthus",
+    "url": "https://anth.us"
+  },
+  "plugins": [
+    {
+      "name": "kanbus",
+      "source": "./plugins/kanbus",
+      "description": "Teaches Claude Code the Kanbus board commands and restores work in progress after compaction"
+    }
+  ]
+}

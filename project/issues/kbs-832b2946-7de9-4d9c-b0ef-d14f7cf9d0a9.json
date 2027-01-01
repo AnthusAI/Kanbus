@@ -3,7 +3,7 @@
   "title": "Claude Code plugin that installs the Kanbus skill and compaction hook in one step",
   "description": "As a developer using Claude Code, I can add Kanbus to my agent with one install so the agent knows the board commands and gets kbs now after compaction. Package the existing material (docs/claude-code-compaction-right-now, the agent instructions that init writes) as a plugin: a skill file and hook settings only, with no new CLI code, so nothing needs Python and Rust parity. Document the install in Getting Started and on kanb.us. An MCP server is out of scope; Ryan decides on it at the 2027-02-14 checkpoint. Plan: https://claude.ai/artifact/KCYmJtVgVonibsCnaAMwcz (section 'The plan'). Ryan approved it as recommended on 2026-12-31.",
   "type": "story",
-  "status": "open",
+  "status": "in_progress",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -12,16 +12,24 @@
     "outside-users"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e2edfb0a-4ff3-44dc-a57b-3c47d8a3724d",
+      "author": "unknown",
+      "text": "Plugin and docs are in a pull request. Still open: the plugin installs from main, so it works for users after develop is released there, and the kanb.us install instructions wait for that release.",
+      "created_at": "2026-12-31T23:45:02.763833911Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-31T21:12:41.139986Z",
-  "updated_at": "2026-12-31T21:12:41.232540Z",
+  "updated_at": "2026-12-31T23:45:02.764376230Z",
   "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "claude-fable-5-2",
     "name": "inversion-review"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }

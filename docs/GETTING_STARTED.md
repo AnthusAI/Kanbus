@@ -91,6 +91,7 @@ The key goes in `~/.kanbus.env` (mode `600`). Setting `OPENAI_API_KEY` in your s
 
 ## Next steps
 
+- [Claude Code plugin](../plugins/kanbus/README.md): install the Kanbus skill and compaction hook in one step
 - [CLI reference](CLI_REFERENCE.md)
 - [Configuration](CONFIGURATION.md): types, workflows, statuses, realtime, and coordination settings
 - [Realtime collaboration](REALTIME.md)

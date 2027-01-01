@@ -145,6 +145,15 @@ This writes Kanbus instructions into `AGENTS.md` and `CONTRIBUTING_AGENT.md` and
 
 Kanbus's own guidance covers only the board. How your team writes specifications and uses branches comes from methodologies, and `bdd` and `git-flow` are on by default. To change them, list the ones you want under `methodologies` in `.kanbus.yml`, run `kbs methodology list` to see what is active, and read [Methodologies](../METHODOLOGIES.md) to write your own.
 
+### Claude Code plugin
+
+Claude Code users can also install the [Kanbus plugin](../../plugins/kanbus/README.md). It teaches Claude the board commands and lists the work in progress again after Claude compacts its context.
+
+```text
+/plugin marketplace add AnthusAI/Kanbus
+/plugin install kanbus@kanbus
+```
+
 ## Optional: a private board next to the shared one
 
 Run `kbs init --local` in place of `kbs init`, at the start, to add a `project-local/` folder. If the project is already initialized, create the folder by creating an issue with `kbs create --local`; the command adds it when it is missing.
